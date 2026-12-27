@@ -9,9 +9,9 @@ KLEUR = dict(rijp='041146 1c6fc4 4aaee6 94dcf4 d8f6fa', vacht='041146 4582b5 90c
 LIJN = DRAADKLEUR = '041146'; ZACHT = ('vacht', 'rijp', 'schaduw', 'klauw'); PLOOI = .3; GEWICHT = dict(neus=2, oor=1.2, ijs=1.2, ijsl=1.4, ijsd=1.1, klauw=1.3, tand=1.5, glim=1.6); NAAD = [('klauw', ('vacht',))]+[(q, ('vacht', 'rijp')) for q in ('ijs', 'ijsd', 'ijsl', 'noord')]
 globals().update(oogset('streng', '041146', 'ffffff', '0355bd', '1ddefb', '89f7fb')); OOGMAAT = (5, 4)
 OOGPATROON = dict(open=['NNN..', 'NCCNN', '.BCCN', '..NN.'], half=['.....', 'NNN..', '.NCCN', '..NN.'], dicht=['.....', '.....', 'N...N', '.NNN.'], blij=['.....', '.NNN.', 'N...N', '.....'], knijp=['NN...', '..NN.', '..NN.', 'NN...'])
-SNUIT = dict(delen=('neus', 'mond', 'tand'), onder='vacht', breed=9, kleur=dict(H='5c6f96', N='020526', R='0a2968', P='2a6ead', W='ffffff'))
-BRUL = ['...HNN...', '..NNNNN..', '.NWRRRWN.', '.NRRRRRN.', '.NRPPPRN.', '.NWPPPWN.', '..NNNNN..']
-SNUITPATROON = dict(open=BRUL, groot=BRUL[:4]+BRUL[3:], dicht=['...HNN...', '..NNNNN..', '....N....', '.NNNNNNN.', '..W...W..'])
+SNUIT = dict(delen=('neus', 'mond', 'tand'), onder='vacht', breed=11, kleur=dict(H='5c6f96', N='020526', R='0a2968', P='2a6ead', W='ffffff'))
+BRUL = ['....HNN....', '...NNNNN...', '..NNNNNNN..', '.NWWRRRWWN.', '.NWRRRRRWN.', '.NRRRRRRRN.', '.NRRPPPRRN.', '.NRPPPPPRN.', '.NWRPPPRWN.', '.NWWNNNWWN.', '..NNNNNNN..']
+SNUITPATROON = dict(open=BRUL, groot=BRUL[:6]+BRUL[5:], dicht=['....HNN....', '...NNNNN...', '.....N.....', '..NNNNNNN..', '.NNWWWWWNN.', '..NNNNNNN..'])
 # waaier van noorderlicht-ijs: wortel, knik, punt, breedte. De eerste vier staan links (groot), de rest rechts (klein)
 WIEK = [((.45, .55, 3.75), (.8, 1.0, 4.45), (1.15, 1.65, 5.02), .3), ((.7, .65, 3.3), (1.35, 1.35, 4.15), (1.95, 2.3, 4.72), .46), ((.8, .7, 2.85), (1.4, 1.4, 3.15), (1.9, 2.05, 3.75), .28), ((.8, .7, 2.45), (1.45, 1.35, 2.72), (2.05, 2.1, 3.02), .21),
         ((-.45, .5, 3.7), (-.7, .75, 4.35), (-.95, 1.15, 4.85), .26), ((-.75, .55, 3.4), (-1.1, .85, 3.95), (-1.4, 1.2, 4.35), .24), ((-1.0, .5, 3.1), (-1.4, .75, 3.45), (-1.7, .95, 3.8), .2)]
@@ -36,12 +36,11 @@ def vuist(m, x, bot):
     for j in range(4):
         for i in range(Z): e = (i+1) % Z; f.append([j*Z+i, j*Z+e, (j+1)*Z+e, (j+1)*Z+i]); M.append((('ijsl', 'ijs', 'ijs'), ('ijs', 'ijsd', 'ijs'), ('ijsd', 'ijsd', 'ijsd'), ('ijsd', 'ijsd', 'ijsd'))[j][i % 3])
     f += [list(range(Z)), [4*Z+i for i in range(Z)]]; M += ['ijsl', 'ijsd']; m.erbij(vs, f, M, bot, .04)
-    for i in range(0, Z, 2): m.buis('glim', bot, [g(i, 2.42, .51), g(i, 1.98, .67), g(i, 1.6, .56)], [.012, .036, .02], 5)
-    for i in range(3): a = V((x*(1.4+.35*i), -.6+.06*abs(i-1), 0)); m.buis(('ijsl', 'ijs', 'ijsl')[i], bot, [a+V((0, .16, 2.12)), a+V((0, -.1, 1.96)), a+V((0, -.12, 1.62)), a+V((0, .12, 1.44))], [.14, .165, .155, .1], 6, extra=lambda p: -.45*max(0, 1.9-p.z))
-    for a, b, r in (((1.42, -.1, 2.45), (1.4, .02, 3.0), .19), ((1.98, -.2, 2.35), (2.12, -.1, 3.2), .25), ((1.75, .3, 2.35), (1.82, .55, 3.1), .24), ((2.15, .15, 2.1), (2.42, .4, 2.75), .22), ((1.8, .4, 1.95), (1.9, .9, 2.4), .2)): kristal(m, bot, zij(x, a), zij(x, b), r, 5, .35)
+    for i in range(3): a = V((x*(1.4+.35*i), -.6+.06*abs(i-1), 0)); m.buis('ijsd', bot, [a+V((0, .16, 2.12)), a+V((0, -.1, 1.96)), a+V((0, -.12, 1.62)), a+V((0, .12, 1.44))], [.15, .18, .17, .11], 5, extra=lambda p: -.12)
+    for a, b, r in (((1.45, -.05, 2.4), (1.38, .1, 3.0), .22), ((2.0, -.15, 2.3), (2.18, -.05, 3.2), .3), ((1.85, .35, 2.15), (2.0, .75, 2.85), .28)): kristal(m, bot, zij(x, a), zij(x, b), r, 5, .35)
 def bouw(m):
     rug = ['lijf', 'borst']; flank = lambda p: .1-.24*max(0, 1-p.z/3.4)-(.5*max(0, abs(p.x)-.5) if p.y < .2 and p.z < 3 else 0)+.04*ruis(p, 2)
-    m.lijf([((0, .02, 1.85), (.82, .72, .6)), ((0, -.18, 2.35), (.78, .78, .6)), ((0, -.12, 3.05), (1.12, .95, .68)), ((0, .2, 3.35), (.95, .72, .58))], 'vacht', rug, flank)
+    m.lijf([((0, .02, 1.85), (.82, .72, .6)), ((0, -.18, 2.35), (.78, .78, .6)), ((0, -.12, 3.05), (1.12, .95, .68)), ((0, .2, 3.35), (.95, .72, .58))], lambda p: 'schaduw' if p.y < .35 and p.z < 2.95 and abs(p.x) > .58+.2*max(0, 2.2-p.z) else 'vacht', rug, flank)
     bors, buik = m.voor(0, 2.95, -.02), m.voor(0, 2.2, -.02)
     # rug: drie lagen grote vachtpunten; voorkant glad met een V van spieren naar het midden
     for z, a, l, i in ((1.75, 6, .75, 1), (2.3, 6, .75, 2), (2.85, 6, .75, 3)): krans(m, 'vacht', rug, (0, .08, z), (.76, .66), a-i % 2, l, .4, -8+16*(i % 2), 188-16*(i % 2), .45, .06, i)
@@ -56,18 +55,18 @@ def bouw(m):
     for x in (1, -1): m.buis('ijsl' if x > 0 else 'ijs', 'lijf', [buik+V((x*.34, .06, .28)), buik+V((x*.16, -.05, .02)), buik+V((0, -.08, -.3))], [.07, .13, .05], 6)
     ruit(m, 'borst', (0, 1.3, 3.5), (0, 1, .35), .28, .72, .2); ruit(m, rug, (0, 1.12, 2.55), (0, 1, .1), .24, .4, .16)
     # kop: brullende bek, diep in de manen
-    m.lijf([((0, -.55, 4.12), (.5, .5, .44)), ((.28, -.52, 3.98), (.32, .42, .34)), ((-.28, -.52, 3.98), (.32, .42, .34)), ((0, -1.02, 4.12), (.26, .4, .18)), ((0, -.85, 3.68), (.24, .32, .13))], 'vacht', 'kop', lambda p: .14+.04*ruis(p, 3)-.35*max(0, 3.95-p.z), voxel=.04, glad=6)
+    m.lijf([((0, -.55, 4.12), (.5, .5, .44)), ((.28, -.52, 3.98), (.32, .42, .34)), ((-.28, -.52, 3.98), (.32, .42, .34)), ((0, -1.02, 4.12), (.26, .4, .18)), ((0, -.82, 3.56), (.27, .36, .13))], 'vacht', 'kop', lambda p: .14+.04*ruis(p, 3)-.35*max(0, 3.95-p.z), voxel=.04, glad=6)
     m.ankers['snuit'] = m.voor(0, 4.24); ogen(m, .27, 4.24, .14, .1, .4, scheef=20); m.bol('neus', 'kop', (0, -1.38, 4.24), (.14, .1, .1), n=12)
-    m.bol('mond', 'kop', (0, -.98, 3.9), (.24, .34, .17), n=14)
+    m.bol('mond', 'kop', (0, -.98, 3.84), (.26, .36, .25), n=14)
     krans(m, 'vacht', 'kop', (0, -.3, 4.3), (.4, .42), 5, .62, .3, 15, 165, .75, .08, 9)
     for x, z in kant:
-        for y, zz, d in ((-1.28, 4.0, -.14), (-1.05, 4.0, -.1), (-1.12, 3.78, .12)): m.buis('tand', 'kop', [(x*.17, y, zz), (x*.17, y-.02, zz+d)], [.05, .01], 6)
+        for y, zz, d in ((-1.28, 4.02, -.22), (-1.02, 4.0, -.15), (-1.12, 3.64, .2)): m.buis('tand', 'kop', [(x*.17, y, zz), (x*.17, y-.02, zz+d)], [.065, .012], 6)
         for a, b, r in (((.46, -.5, 4.12), (.95, -.25, 3.98), .2), ((.42, -.6, 3.9), (.84, -.42, 3.6), .22), ((.24, -.72, 3.72), (.42, -.7, 3.28), .2)): pels(m, 'vacht', 'kop', zij(x, a), zij(x, b), r, .6, (x*.3, -1, .2), extra=.1)
         O = V((x*.45, -.35, 4.5)); D = Matrix.Rotation(x*.4, 3, 'Z'); m.bol('vacht', 'oor1'+z, O, (.17, .12, .18), D, 14, .2); m.bol('oor', 'oor1'+z, O+D@V((0, -.08, -.02)), (.1, .06, .1), D, 10)
         # armen, vuisten, benen
-        m.bol('vacht', 'boven'+z, (x*1.12, .02, 3.08), (.44, .48, .46), n=18, extra=tint(3.3, .04, .7)); poot(m, 'vacht', ['boven'+z, 'onder'+z], [zij(x, p) for p in ((1.1, 0, 3.1), (1.45, .02, 2.85), (1.66, -.06, 2.45))], [.44, .42, .36], extra=tint(3.1, .06, .8), n=16)
+        m.bol('vacht', 'boven'+z, (x*1.12, .02, 3.08), (.44, .48, .46), n=18, extra=tint(3.3, .04, .7)); poot(m, lambda p, x=x: 'schaduw' if x*p.x < 1.2 and p.z < 3.05 else 'vacht', ['boven'+z, 'onder'+z], [zij(x, p) for p in ((1.1, 0, 3.1), (1.45, .02, 2.85), (1.66, -.06, 2.45))], [.44, .42, .36], extra=tint(3.1, .06, .8), n=16)
         vuist(m, x, 'hand'+z); bn = ['dij'+z, 'scheen'+z, 'voet'+z]
-        poot(m, 'vacht', bn, [zij(x, p) for p in ((.62, 0, 1.65), (.86, -.1, 1.05), (1.0, .05, .3))], [(.54, .64), (.5, .56), .42], extra=lambda p, x=x: .1-.5*max(0, .55-abs(p.x))-.22*max(0, 1-p.z/1.7), n=18)
+        poot(m, lambda p, x=x: 'schaduw' if x*p.x < .56 else 'vacht', bn, [zij(x, p) for p in ((.62, 0, 1.65), (.86, -.1, 1.05), (1.0, .05, .3))], [(.54, .64), (.5, .56), .42], extra=lambda p, x=x: .1-.5*max(0, .55-abs(p.x))-.22*max(0, 1-p.z/1.7), n=18)
         krans(m, 'vacht', bn[1:], (x*.98, .02, .72), (.42, .46), 7, .5, .3, 0, 360, .5, .06, 8)
         voet(m, 'vacht', 'voet'+z, (x*1.04, -.3), (.46, .6, .24), 3, 'vacht', .34, .02)
         for i in (-1, 0, 1): m.buis('klauw', 'voet'+z, [(x*1.04+i*.29, -.76, .28), (x*1.04+i*.31, -1.02, .22), (x*1.04+i*.32, -1.18, .03)], [.11, .1, .015], 7, extra=.1)
@@ -75,7 +74,7 @@ def bouw(m):
 ANIM = dict(STANDAARD, loop=dict(n=12, fps=10, richtingen=8), winst=dict(n=12, fps=9))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); kr = dict(rust=1, loop=1.3, winst=1.8, slaap=.5).get(naam, 0); op = 0; g = 1
-    if naam == 'rust': h.bij('hand.L', x=-5*s_(2*f)); h.bij('hand.R', x=5*s_(2*f)); h.snuit = 'dicht' if .55 < k/n < .95 else 'open'
+    if naam == 'rust': h.bij('hand.L', x=-5*s_(2*f)); h.bij('hand.R', x=5*s_(2*f)); h.snuit = 'dicht' if .68 < k/n < .92 else 'open'
     elif naam == 'loop':                                  # gewicht boven de steunvoet, zakt door na elke voetplaatsing; de zware vuisten slingeren er vertraagd achteraan
         h.schuif('lijf', x=.24*s_(f), z=L.L*(.045*c_(2*f+1.9)-.06)); h.draai('lijf', x=5, y=5*s_(f), z=-7*c_(f)); h.draai('borst', y=-3*s_(f), z=13*c_(f-.2)); h.draai('nek', x=-4, z=-5*c_(f-.2)); h.draai('kop', y=-2*s_(f), z=-1*c_(f))
         for x, z in kant: h.draai('boven'+z, x=x*23*c_(f-.3)+3, y=-x*11); h.draai('onder'+z, x=-16+10*x*c_(f-.9)); h.draai('hand'+z, x=x*12*c_(f-1.2))

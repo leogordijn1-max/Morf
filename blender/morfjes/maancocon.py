@@ -24,8 +24,10 @@ def bouw(m):
         pts = glad([(x*a, z, 0) for a, z in P], 28); m.buis('goud', zacht, [huls(q.x, q.y, .06) for q in pts], [r]*28, 8, extra=.04)
     pi = math.pi
     for x in (1, -1):
-        lint([(.4, 3.42), (.95, 3.1), (1.6, 2.4), (2.3, 1.62), (pi, 1.05)], x); lint([(.1, 3.02), (.55, 2.62), (1.1, 2.1), (1.6, 1.45), (2.2, .85), (2.9, .5)], x)
-        lint([(pi, 4.05), (2.6, 3.45), (2.0, 2.95), (1.4, 2.35), (.9, 1.65), (0, 1.06)], x); lint([(pi, 3.2), (2.6, 2.65), (2.1, 2.05), (1.6, 1.3), (1.0, .8), (.3, .5)], x); lint([(0, 4.3), (.45, 3.85), (.42, 3.55)], x, .05)
+        # banden lopen in vloeiende bogen naast elkaar en komen onder de vleugel samen, zonder ruitpatroon
+        lint([(.4, 3.42), (.95, 3.2), (1.35, 2.85), (1.6, 2.6)], x); lint([(0, 3.02), (.3, 2.66), (.85, 2.42), (1.35, 2.1), (1.8, 1.6), (2.4, 1.25), (pi, 1.05)], x)
+        lint([(1.3, 2.13), (1.1, 1.78), (.65, 1.45), (.25, 1.3), (0, 1.06)], x); lint([(.62, 1.44), (1.05, 1.3), (1.5, .98), (2.0, .66), (2.6, .46)], x)
+        lint([(pi, 4.05), (2.8, 3.62), (2.2, 3.2), (1.6, 2.6)], x); lint([(pi, 3.3), (2.8, 2.86), (2.25, 2.55), (1.7, 2.35)], x); lint([(pi, 2.5), (2.85, 2.1), (2.4, 1.75), (1.95, 1.47)], x); lint([(0, 4.3), (.45, 3.85), (.42, 3.55)], x, .05)
     lint([(0, 1.06), (0, .7), (0, .36)], 1); lint([(pi, 1.06), (pi, .7), (pi, .36)], 1); lint([(pi, 4.05), (pi, 4.2), (pi, 4.36)], 1)
     m.buis('goud', 'onder', [(0, 0, .46), (0, 0, .34), (0, 0, .24), (0, 0, .14), (0, 0, .0)], [.1, .19, .17, .09, .02], 14, extra=.05)
     m.bol('goud', 'kop', (0, 0, 4.36), .1, n=10)
@@ -40,14 +42,14 @@ def bouw(m):
         def vleugel(om, hart, bot, y):
             om = [(p.x, p.y) for p in glad([(*p, 0) for p in om+om[:1]], 33)[:-1]]; dicht = om+om[:1]
             def kleur(u, v): return 'gloor' if _lijn((u, v), hart) < .075 else 'zoom' if _lijn((u, v), dicht) < .075 else 'vleugel'
-            plak(m, kleur, bot, om, .035, res=.075, extra=lambda u, v: .1*s_(9*(v-.6*u))+.05, af=lambda u, v, w: af(u, v, w+y))
+            plak(m, kleur, bot, om, .035, res=.045, extra=lambda u, v: .22*s_(9*(v-.6*u))+.02, af=lambda u, v, w: af(u, v, w+y))
         vleugel([(-.05, -.06), (.28, .4), (.72, .7), (1.24, .84), (1.18, .42), (.92, .06), (.5, -.14)], [(.1, .02), (.4, .22), (.66, .42)], ['vleugel1'+z, 'vleugel2'+z], 0); vleugel([(.0, -.05), (.42, -.14), (.68, -.42), (.68, -.9), (.42, -.72), (.16, -.4)], [(.18, -.2), (.42, -.45)], 'onderv'+z, .07)
 ANIM = dict(STANDAARD)
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); u = k/n
     def licht(a, b=1, fl=0): h.maat('maan', a, 1, a); h.maat('ster', b, 1, b); q = max(.05, fl); h.maat('flits', q, max(.05, min(1, q*1.5)), q); h.schuif('flits', y=.5*(1-min(1, 2.5*q)))   # klein = weggestopt in de cocon
     if naam == 'rust': licht(1+.07*s_(f), 1+.12*s_(2*f), K(u, (.36, 0), (.46, 1), (.52, .9), (.64, 0))); h.bij('maan', y=7*s_(f)); h.bij('onder', y=5*s_(f), x=4*c_(f))
-    elif naam == 'loop': licht(1+.05*s_(2*f), 1+.1*s_(2*f)); h.bij('onder', x=2+4*s_(2*f), y=5*s_(f)); h.bij('lijf', z=9*s_(f)); h.bij('maan', y=9*s_(f))
+    elif naam == 'loop': h.zweef = L.zweef+.045*L.H*s_(f); licht(1+.05*s_(2*f), 1+.1*s_(2*f)); h.bij('onder', x=2+4*s_(f-1), y=5*s_(f-.8)); h.bij('lijf', z=7*s_(f)); h.bij('maan', y=9*s_(f-.6))      # het lijf dobbert een keer per lus, de vleugeltjes slaan twee keer
     elif naam == 'aanval': h.bij('lijf', z=-360*K(t, (.2, 0), (.62, 1))); licht(1, K(t, (0, 1), (.24, .8), (.62, 1.2), (1, 1)), K(t, (0, 0), (.14, .7), (.26, .1), (.52, 0), (.66, 1.25), (.84, .4), (1, 0))); h.bij('onder', x=-10*K(t, (.2, 0), (.6, 1), (1, 0)))   # draait als een tol en flitst bij de klap
     elif naam == 'geraakt': g = K(t, (0, .6), (.2, 1), (.6, .4), (1, 0)); licht(1-.25*g, 1-.4*g); h.bij('maan', y=24*s_(5*math.tau*t/2)*(1-t)); h.bij('onder', y=11*s_(2*math.tau*t)*(1-t))
     elif naam == 'winst': w = max(0, s_(2*f)); licht(1.06+.08*s_(4*f), 1.1, .5+.55*w); h.bij('lijf', z=22*s_(f)); h.bij('onder', y=12*s_(2*f)); h.bij('maan', y=12*s_(2*f))
