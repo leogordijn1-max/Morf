@@ -1,15 +1,15 @@
 """Canyonkolos, naar blender/creatures/canyonkolos/canyonkolos_ontwerp.png: reuzenkrab met een heel canyonlandschap op zijn rug. Links een grote knipschaar, rechts een rotshamer; hij verzet zich langzaam en slaat zwaar."""
 from anatomie import *
-from kiezelkrab import cel, schaar, duimbot, knip, knipas, krabpoot, kristal, _h
+from kiezelkrab import cel, duimbot, knip, knipas, krabpoot, kristal, _h
 ID, NAAM = 'canyonkolos', 'Canyonkolos'
 FRAME = (168, 136); PXU = 18.6; VOET = 24; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.9, 6.6
 KLEUR = dict(huid='220b17 441823 722731 a43e3a d05442', schaar='220b17 722731 a43e3a d05442 f68f40', wit='33111e 915d4a d58862 fac785 fddea2', wand='220b17 561f29 812d34 a43e3a ba493d', laag='220b17 722731 ba493d d05442 e46e42', top='441823 ba6a4e f3ac68 fac785 fddea2', plat='33111e 812d34 ba6a4e d58862 f3ac68', diep='0d0309 220b17 33111e 441823 561f29', amber='73462e de6c07 faac0f fdc52a ffe26a', amberl='73462e faac0f fdc52a ffdf5a fff0a8', amberd='73462e b85306 de6c07 f39a0b faac0f', mos='220b17 3a2a1c 534028 6d5a30 8a743c', punt='220b17 a43e3a e46e42 f68f40 f3ac68') | oogkleuren('0d0309', 'faac0f')
 TOON = (.42, .72, .97); HUID = 'huid'; LIJN = DRAADKLEUR = '220b17'; PLOOI = .3; ZACHT = ('wit', 'top', 'amber', 'amberl', 'amberd'); DRAAD = (); DRADEN = []; NAAD = [('wand', ('huid', 'wit', 'schaar')), ('laag', ('huid', 'wit', 'schaar')), ('schaar', ('huid', 'wit'))]; GEWICHT = dict(top=1.25, amber=1.2, amberl=1.4, diep=1.1)
 globals().update(oogset('streng', '0d0309', 'ffffff', '0d0309', 'faac0f', 'ffd84a'))
-OOGMAAT = (6, 4)
-P, T, SR = (1.5, -1.0, 1.42), (.85, -2.05, .3), .74
+OOGMAAT = (6, 4); LOOPDRAAI = 55                             # loopt schuin, zoals een krab
+P, T, SR = (1.72, -.95, 1.36), (.6, -2.02, .5), .72
 hamer = {'boven.R': ((-1.1, -.8, 1.35), (-1.6, -1.05, 1.15), 'lijf'), 'onder.R': ((-1.6, -1.05, 1.15), (-1.88, -1.2, 1.28), 'boven.R'), 'schaar.R': ((-1.88, -1.2, 1.28), (-2.6, -1.3, 1.95), 'onder.R')}
-L = Kruiper(midden=(.3, 1.3), kop=(-.8, 1.35), kruin=(-1.4, 2.1), poten=[((1.0, -.35, 1.1), (1.4, -.4, 1.3), (1.4, -.5, .1)), ((1.2, .25, 1.15), (1.85, .3, 1.35), (2.1, .3, .1)), ((1.15, .85, 1.15), (1.8, 1.1, 1.35), (2.05, 1.25, .1)), ((.9, 1.4, 1.1), (1.25, 1.85, 1.3), (1.4, 2.1, .1))], schaar=[(1.05, -.6, 1.35), (1.45, -.85, 1.45), P, T], aanval='schaar', zwaar=.85, pas=.42, til=.24, intrek=.25, slaapschaar=22, extra=hamer | {'schelp': ((0, .3, 1.7), (0, .3, 2.7), 'lijf'), 'duim.L': duimbot(P, T, SR)})
+L = Kruiper(midden=(.3, 1.3), kop=(-.8, 1.35), kruin=(-1.4, 2.1), poten=[((1.0, -.35, 1.1), (1.5, -.45, 1.42), (1.7, -.6, .1)), ((1.2, .25, 1.15), (1.95, .25, 1.5), (2.42, .25, .1)), ((1.15, .85, 1.15), (1.9, 1.1, 1.48), (2.35, 1.3, .1)), ((.9, 1.4, 1.1), (1.4, 1.9, 1.4), (1.72, 2.25, .1))], schaar=[(1.05, -.6, 1.35), (1.45, -.85, 1.45), P, T], aanval='schaar', zwaar=.85, pas=1.0, til=.34, zij=55, duty=.6, intrek=.25, slaapschaar=22, extra=hamer | {'schelp': ((0, .3, 1.7), (0, .3, 2.7), 'lijf'), 'duim.L': duimbot(P, T, SR)})
 KN = knipas(P, T); BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {}
 def terras(m, bot, c, rx, ry, z0, z1, zaad, kolom=17, golf=.07, uit=.1, tilt=0, rok=0, n=102):
     """Canyonwand: verticale kolommen, gekleurde lagen en een licht plateau. tilt: hoe ver de voorrand hoger ligt."""
@@ -39,8 +39,12 @@ def bouw(m):
     for x, z in kant:
         for i, g in enumerate(L.poten_, 1): krabpoot(m, 'schaar', 'punt', i, x, z, g, .25, 2, -.04)
     for p, r in (((1.1, -.62, 1.35), .36), ((1.35, -.8, 1.45), .4)): m.bol('schaar', 'boven.L', p, r, n=14, extra=-.08)
-    schaar(m, 'schaar', 'wit', 1, '.L', P, T, SR, 0, .72)
-    for a, b, r in (((1.72, -1.72, 1.02), (1.92, -2.0, 1.32), .13), ((1.6, -1.8, .8), (1.7, -2.1, .92), .1), ((1.78, -1.4, 1.2), (2.08, -1.55, 1.5), .11)): kristal(m, 'schaar.L', a, b, r)
+    # knipschaar: hoekige handpalm met twee kromme kaken die open naar voren en binnen wijzen; de binnenkant is licht
+    Q = lambda p: tuple(V((1.88, -1.36, .86))+(V(p)-V((1.76, -1.4, .9)))*.87)
+    m.lijf([(Q(p), tuple(.87*a for a in b)) for p, b in (((1.76, -1.32, 1.1), (.56, .55, .62)), ((1.72, -1.6, .8), (.48, .42, .48)), ((1.72, -1.6, 1.3), (.42, .42, .4)))], 'schaar', 'schaar.L', lambda p: -.04-(.26 if cel(p, 2.1, 6)[0] < .06 else 0), voxel=.06, glad=5); HART = V(Q((1.2, -2.1, .92)))
+    for b, G in (('duim.L', [(1.74, -1.5, 1.42), (1.4, -2.0, 1.66), (1.0, -2.42, 1.42), (.82, -2.56, .98)]), ('schaar.L', [(1.74, -1.5, .62), (1.42, -1.95, .26), (1.02, -2.38, .24), (.8, -2.56, .62)])):
+        A = glad([Q(p) for p in G], 13); m.buis(lambda p, A=A: 'wit' if min(range(13), key=lambda i: (A[i]-p).length) > 8 or (p-HART).length < min((a-HART).length for a in A)+.03 and (p-A[2]).length > .45 else 'schaar', b, A, [.35, .37, .37, .36, .34, .32, .3, .27, .23, .19, .15, .09, .03], 14, extra=.04)
+    for a, b, r in (((2.05, -1.55, 1.05), (2.36, -1.86, 1.3), .14), ((2.0, -1.72, .72), (2.22, -2.02, .8), .11), ((2.12, -1.25, 1.3), (2.44, -1.42, 1.58), .12)): kristal(m, 'schaar.L', a, b, r)
     # rotshamer
     for p, r, b in (((-1.15, -.8, 1.35), .28, 'boven.R'), ((-1.4, -.95, 1.22), .27, 'boven.R'), ((-1.66, -1.08, 1.18), .27, 'onder.R')): m.bol('schaar', b, p, r, n=12, extra=-.1)
     d = V((-.72, -.1, .66)).normalized(); C = V((-2.42, -1.3, 1.8)); u = V((0, -1, 0)); w = d.cross(u)
@@ -57,8 +61,8 @@ def houding(h, naam, k, n):
     if naam == 'rust': h.schuif('schelp', z=.035*a); h.bij('schelp', y=.6*s_(f)); kn(4+9*max(0, s_(2*f+.5))); d('boven.R', x=-3*a, y=-2*a); d('schaar.R', y=3*s_(f))
     elif naam == 'loop': h.bij('schelp', y=-1.8*s_(f-.5), x=1*s_(2*f)); kn(6+4*s_(2*f)); h.bij('schaar.R', y=5*s_(f-.8))
     elif naam == 'aanval':                                # knippen met links, dan de hamer erbovenop
-        kn(K(t, (0, 4), (.25, 30), (.4, 34), (.5, -6), (.8, 0))); d('boven.R', x=K(t, (0, 0), (.3, -40), (.5, -72), (.66, 18), (.8, 10), (1, 0)), y=K(t, (0, 0), (.4, 14), (.66, -8), (1, 0)), z=K(t, (0, 0), (.45, -10), (.66, 34), (.8, 28), (1, 0))); d('onder.R', x=K(t, (0, 0), (.5, -30), (.66, 6), (1, 0))); d('schaar.R', x=K(t, (0, 0), (.5, -20), (.66, 34), (.8, 26), (1, 0)))
-        h.bij('schelp', x=K(t, (0, 0), (.3, 3), (.68, -4), (.8, 2), (1, 0))); h.bij('lijf', x=K(t, (.5, 0), (.68, 5), (1, 0)))
+        kn(K(t, (0, 4), (.25, 30), (.4, 34), (.5, -6), (.8, 0))); d('boven.R', x=K(t, (0, 0), (.27, -66), (.45, -76), (.6, 18), (.78, 12), (1, 0)), y=K(t, (0, 0), (.27, 44), (.45, 52), (.6, -10), (1, 0)), z=K(t, (0, 0), (.4, -10), (.6, 34), (.78, 28), (1, 0))); d('onder.R', x=K(t, (0, 0), (.3, -26), (.45, -32), (.6, 6), (1, 0))); d('schaar.R', x=K(t, (0, 0), (.3, -18), (.45, -22), (.6, 34), (.78, 26), (1, 0)))
+        h.bij('schelp', x=K(t, (0, 0), (.3, 3), (.68, -4), (.8, 2), (1, 0))); h.bij('lijf', x=K(t, (0, 0), (.27, -5), (.45, -6), (.62, 6), (.8, 4), (1, 0)), y=K(t, (0, 0), (.27, -6), (.45, -7), (.62, 5), (1, 0)))   # zakt eerst zwaar achterover onder de hamer
     elif naam == 'geraakt': g = K(t, (0, .4), (.25, 1), (.6, .7), (1, 0)); h.schuif('schelp', z=-.16*g); h.bij('schelp', x=3*g, y=K(t, (0, 0), (.3, 4), (.55, -3), (1, 0))); kn(16*g)
     elif naam == 'winst':                                 # hamer hoog en daveren
         g = .5+.5*s_(2*f-1); d('boven.R', x=-52-18*g, y=16); d('onder.R', x=-20); d('schaar.R', x=-6+10*s_(4*f)); d('boven.L', x=-34-6*s_(2*f), z=34); d('onder.L', x=-14); kn(14+18*s_(6*f)); h.bij('schelp', y=2.5*s_(2*f), x=-2)
