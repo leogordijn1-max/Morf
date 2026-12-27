@@ -1,7 +1,7 @@
 """Oerwoudreus (eikentoren), naar blender/creatures/eikentoren/oerwoudreus_ontwerp.png: een wandelende heuvel met een oude gedraaide boom.
 Heel zwaar: elke stap geeft een naschok door schild en kroon, de vruchten slingeren traag na, en in slaap is hij gewoon een heuvel met een boom."""
 from anatomie import *
-from knopbeer import dakblad, kussen, platter, platter_vorm
+from knopbeer import dakblad, kussen, platter, platter_vorm, zwaarstap
 from werkplaats import ruis
 ID, NAAM = 'eikentoren', 'Oerwoudreus'
 FRAME = (160, 144); PXU = 19; VOET = 24; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 5.0, 5.4; LOS = 260
@@ -23,7 +23,7 @@ extra = keten('kroon', [(0, .2, 2.8), (.2, .3, 3.5), (.45, .45, 4.3)], 'lijf') |
 for i, (p, r) in enumerate(WOLK): extra |= {f'tak{i}': ((p[0]*.35, .3+(p[1]-.3)*.35, 3.75), p, 'kroon1')}
 for i, (o, p) in enumerate(VRUCHT): extra |= {f'vrucht{i}': (tuple(V(p)+V((0, 0, .28))), tuple(V(p)-V((0, 0, .2))), f'tak{o}')}
 for i, p in enumerate(DWAAL): extra |= {f'dwaal{i}': (p, tuple(V(p)+V((0, 0, .2))), 'lijf')}
-L = Viervoeter(borst=(-.7, 1.25), heup=(1.6, 1.25), nek=(-1.0, 1.3), kop=(-2.05, 2.15), kruin=(-2.25, 2.85), voor=[(1.12, -.8, 1.45), (1.18, -.68, .82), (1.14, -.9, .26), (1.14, -1.45, .15)], achter=[(1.36, 1.8, 1.35), (1.44, 1.62, .8), (1.4, 1.86, .26), (1.4, 1.36, .15)], buik=.55, gang='stap', zwaar=.9, stap=.75, aanval='stamp', winst='brul', kin=.6, extra=extra)
+L = Viervoeter(borst=(-.7, 1.25), heup=(1.6, 1.25), nek=(-1.0, 1.3), kop=(-2.05, 2.15), kruin=(-2.25, 2.85), voor=[(1.12, -.8, 1.45), (1.18, -.68, .82), (1.14, -.9, .26), (1.14, -1.45, .15)], achter=[(1.36, 1.8, 1.35), (1.44, 1.62, .8), (1.4, 1.86, .26), (1.4, 1.36, .15)], buik=.55, gang='stap', zwaar=.9, stap=.64, aanval='stamp', winst='brul', kin=.6, extra=extra)
 PLAT = platter(L, 1.07, 1.05, .9); BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {'kroon1': (2.2, .4, 3.5), 'kroon2': (2.0, .38, 4.5)} | {f'tak{i}': (2.0+.12*i, 0.34, 5.5) for i in range(6)} | {f'vrucht{i}': (1.6+.1*i, .22, 18) for i in range(5)} | veren(BOT, 'staart', 2.4, .35, 18, 1)
 
 def tegel(m, mat, bot, p, n, r, hoeken=6, dik=.16, draai=0, op=(0, 0, 1), extra=0):
@@ -112,8 +112,9 @@ def houding(h, naam, k, n):
     for i in range(len(DWAAL)): q = g+i*1.9; h.schuif(f'dwaal{i}', x=.12*wild*s_(q), y=.08*wild*c_(q), z=.13*wild*s_(q+1.2)); h.bij(f'dwaal{i}', y=35*s_(q+.6), z=20*c_(q))
     if naam == 'rust': h.bij('staart1', z=6*s_(f))
     elif naam == 'loop':                                  # elke voet die neerkomt geeft een naschok, die in de kroon natrilt
-        klap = lambda q: K(((k/n-q) % .5)*2, (0, 1), (.2, .5), (.45, -.25), (.7, 0)); a, v = klap(0), klap(.25); h.schuif('heup', z=-.06*a); h.schuif('borst', z=-.07*v); h.bij('nek', x=2.5*v); h.bij('kroon1', x=.9*v-.9*a); h.bij('staart1', z=8*s_(f), x=-5*a)
+        klap = lambda q: K(((k/n-q) % .5)*2, (0, 1), (.2, .5), (.45, -.25), (.7, 0)); a, v = klap(0), klap(.25); h.schuif('heup', z=-.025*max(0, a)); h.schuif('borst', z=-.025*max(0, v)); h.bij('nek', x=2.5*v); h.bij('kroon1', x=.9*v-.9*a); h.bij('staart1', z=8*s_(f), x=17-3*a)
         for i, (p, r) in enumerate(WOLK): b = math.atan2(p[1]-.3, p[0]); w = 1.6*(a+v); h.bij(f'tak{i}', x=-w*s_(b), y=w*c_(b))
+        zwaarstap(L, h, k, n, 1.38, 0)
     elif naam == 'aanval':                                # stamp: de kroon zwiept naar voren en de bladeren schudden na
         w = K(t, (0, 0), (.2, 5), (.45, -10), (.6, 4), (.7, 17), (.84, -5), (1, 0)); h.bij('kroon1', x=w); h.bij('kroon2', x=w*.7); s = K(t, (.62, 0), (.7, 1), (1, 0))*s_(k*2.6)
         for i, (p, r) in enumerate(WOLK): b = math.atan2(p[1]-.3, p[0]); q = 9*s+w*.4; h.bij(f'tak{i}', x=-q*s_(b), y=q*c_(b))

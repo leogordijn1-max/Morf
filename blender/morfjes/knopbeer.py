@@ -102,13 +102,19 @@ def bouw(m):
         def schijf(p, q=q, u=u): d = p-q; r = (d-u*d.dot(u)).length; return 'teken' if .13 < r < .215 or r < .045 else 'wit'
         m.bol(schijf, 'boven'+z, q, (.35, .13, .35), D, 56, .1)
     platter_vorm(m, PLAT)
+def zwaarstap(L, h, k, n, pas, zak, duty=.54):
+    """Lange zware pas in vier tellen: het lijf zakt zodat de poten ver kunnen reiken en leunt over de staande kant. Aanroepen na alle andere bewegingen van lijf, borst en heup, dan staan de voeten vast."""
+    f = k/n*math.tau; u = k/n; til = L.L*.2
+    def stap(q): q %= 1; return V((0, pas*(q/duty-.5), 0)) if q < duty else V((0, pas*(.5-(r := (q-duty)/(1-duty))*r*(3-2*r)), til*s_(r*math.pi)))
+    h.schuif('lijf', x=.08*L.L*s_(f), z=-zak+.03*L.L*c_(2*f)); h.draai('lijf', y=4.5*s_(f), x=1.6*s_(2*f), z=2.5*c_(f)); h.zweef = 0
+    F = [stap(u+q) for q in (.75, .25, 0, .5)]; p = [14*min(1, max(0, q.z)/til)**1.5 for q in F]; L.poten(h, F[:2], F[2:], p[:2], p[2:])
 ANIM = dict(STANDAARD, loop=dict(n=12, fps=11, richtingen=8), aanval=dict(n=11, fps=14, eenmalig=True), winst=dict(n=12, fps=9))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); kr = dict(rust=1, loop=1.3, winst=1.6, slaap=.7).get(naam, 0)
     for i, q in enumerate(TAKKEN):                        # elk blad wuift in zijn eigen maat op en neer
         a = math.radians(BLAD[i][0]); w = kr*(4*s_((1 if i % 2 else 2)*f+i*1.3)); w2 = kr*7*s_((1 if i % 2 else 2)*f+i*1.3-.9); [h.bij(q+j, x=-g*s_(a), y=g*c_(a)) for j, g in (('1', w), ('2', w2))]
     if naam == 'rust': h.bij('stam1', y=1.5*s_(f), x=1.2*s_(2*f)); h.bij('staart1', z=9*s_(2*f)); a = (1-c_(2*f))/2; h.schuif('nek', z=.05*a, y=-.03*a)
-    elif naam == 'loop': h.bij('stam1', y=-3.5*s_(f-.9), x=2*s_(2*f-.8)); h.bij('stam2', y=-3.5*s_(f-1.5), x=2*s_(2*f-1.4)); h.bij('staart1', z=14*s_(f)); h.bij('nek', x=3*s_(2*f+.3))
+    elif naam == 'loop': h.bij('stam1', y=-3.5*s_(f-.9), x=2*s_(2*f-.8)); h.bij('stam2', y=-3.5*s_(f-1.5), x=2*s_(2*f-1.4)); h.bij('staart1', z=14*s_(f)); h.bij('nek', x=3*s_(2*f+.3)); zwaarstap(L, h, k, n, 1.13, .02)
     elif naam == 'aanval':                                # het boompje zwiept mee in de klap
         g = K(t, (0, 0), (.4, -12), (.6, 8), (.7, 24), (.85, -6), (1, 0)); h.bij('stam1', x=g*.5); h.bij('stam2', x=g*.6)
         for i, q in enumerate(TAKKEN): a = math.radians(BLAD[i][0]); w = K(t, (.3, 0), (.6, -14), (.7, 26), (.85, -8), (1, 0)); h.bij(q+'1', x=-w*s_(a), y=w*c_(a))

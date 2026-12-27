@@ -12,7 +12,7 @@ TOON = (.42, .73, .99); HUID = 'kop'; LIJN = DRAADKLEUR = '2a0f1e'; PLOOI = .3; 
 OOGDELEN = {k: ('oog'+e, 'wit'+e, 'iris'+e, 'glans'+e) for k, e in (('L', 'l'), ('R', 'r'))}; OOGMAAT = (6, 6); OOGKLEUR = '2a0f1e ffffff 12040f 4f9a1c f6f4e6 2f5e1c'; OOGSPIEGEL = True
 OOGPATROON = dict(open=['.NNNN.', 'NCWDDN', 'NCBDDN', 'NCBDDN', 'NCBBBN', '.NNNN.'], half=['......', 'NNNNNN', 'NCBDDN', 'NCBBBN', '.NNNN.', '......'], dicht=['......', '......', 'N....N', 'NN..NN', '.NNNN.', '......'], blij=['......', '.NNNN.', 'NN..NN', 'N....N', '......', '......'], knijp=['NN....', '.NNN..', '...NN.', '...NN.', '.NNN..', 'NN....'])
 SNUIT = dict(delen=('lijn', 'neus', 'roze'), onder='wit', breed=9, kleur=dict(H='6b3a3a', N='2a0f1e', R='df4d53', P='fc8281'))
-SNUITPATROON = dict(open=['...N.N...', '.........', 'N.......N', '.NNNNNNN.', '..RPPPR..', '...RRR...'], groot=['...N.N...', '.NNNNNNN.', 'NNRRRRRNN', '.NRPPPRN.', '..NPPPN..', '...NNN...'], dicht=['...N.N...', '.........', 'N.......N', '.NN...NN.', '...NNN...'])
+SNUITPATROON = dict(open=['...N.N...', 'N.......N', 'NNNNNNNNN', '.NRRRRRN.', '.NRPPPRN.', '..NPPPN..', '...NNN...'], groot=['...N.N...', '.NNNNNNN.', 'NNRRRRRNN', '.NRPPPRN.', '..NPPPN..', '...NNN...'], dicht=['...N.N...', '.........', 'N.......N', '.NN...NN.', '...NNN...'])
 BOT = spiegel({'wortel': ((0, 0, 0), (0, 0, .5), None), 'lijf': ((0, .3, 1.0), (0, -.5, 1.05), 'wortel'), 'schild': ((0, .1, 1.5), (0, .1, 2.6), 'lijf'), 'steel': ((0, -.1, 3.1), (.05, -.1, 3.65), 'schild'), 'bladg': ((.05, -.1, 3.6), (.6, -.15, 4.1), 'steel'), 'bladgtip': ((.6, -.15, 4.1), (1.2, -.2, 4.4), 'bladg'), 'bladk': ((.05, -.1, 3.6), (-.3, -.15, 3.92), 'steel'), 'bladktip': ((-.3, -.15, 3.92), (-.75, -.2, 4.12), 'bladk'),
     'nek': ((0, -.5, 1.2), (0, -1.0, 1.45), 'lijf'), 'kop': ((0, -1.0, 1.45), (0, -1.1, 2.3), 'nek'), 'kaak': ((0, -1.7, 1.15), (0, -2.1, 1.1), 'kop'), 'oog.L': ((.58, -1.9, 1.75), (.66, -2.2, 1.75), 'kop'), 'staart': ((0, 1.35, .8), (0, 2.1, .62), 'lijf'),
     'boven.L': ((.78, -.6, 1.05), (.84, -.68, .6), 'lijf'), 'onder.L': ((.84, -.68, .6), (.84, -.62, .2), 'boven.L'), 'voorpoot.L': ((.84, -.62, .2), (.84, -1.0, .15), 'onder.L'), 'dij.L': ((.78, .95, .95), (.86, .85, .55), 'lijf'), 'scheen.L': ((.86, .85, .55), (.86, .95, .2), 'dij.L'), 'achterpoot.L': ((.86, .95, .2), (.86, .57, .15), 'scheen.L')})
@@ -29,15 +29,18 @@ def schub(p):                                             # dakpansgewijs: elke 
         if r < e: return e-r, e-r < .13 or (abs(u-.5) > .46 and r > i-.1)
     return 1, False
 
+def rand_(a): d = (a+math.pi/2+math.pi) % math.tau-math.pi; return math.pi/2*(1-.3*math.exp(-(d/.62)**2))   # de voorrand buigt in een boog om de kop
+KM, KG, KS = V((0, -.9, 1.3)), 1.2, V((0, -.14, -.04))    # kop: draaipunt, vergroting, verschuiving
+def groter(m, v0): m.v[v0:] = [KM+(V(p)-KM)*KG+KS for p in m.v[v0:]]
 def bouw(m):
     # lijf onder het schild, buik in platen
     def onder(p): return ('groef' if abs((p.z*3.4) % 1-.5) > .44 and p.z > .55 else 'buik') if p.y < -.55 and abs(p.x) < .62 and p.z < 1.35 else 'vlek' if ruis(p, 3) > .45 else 'huid'
     m.lijf([((0, .15, 1.12), (1.35, 1.45, .6)), ((0, -.6, 1.0), (.8, .6, .55)), ((0, .9, .95), (.95, .75, .5))], onder, 'lijf', voxel=.07, glad=8)
     # eikeldop
-    n, h = 144, 44; bol_ = lambda t, a: 1+.05*min(1, max(0, 1-schub(SC+ST @ V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t))))[0])); dop = [SC+ST @ (V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t)))*bol_(t, a)) for t in ((j+.02)/h*math.pi/2 for j in range(h+1)) for a in (i/n*math.tau for i in range(n))]
+    n, h = 144, 44; bol_ = lambda t, a: 1+.05*min(1, max(0, 1-schub(SC+ST @ V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t))))[0])); dop = [SC+ST @ (V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t)))*bol_(t, a)) for j in range(h+1) for a in (i/n*math.tau for i in range(n)) for t in ((j+.02)/h*rand_(a),)]
     vl = [(j*n+i, (j+1)*n+i, (j+1)*n+(i+1) % n, j*n+(i+1) % n) for j in range(h) for i in range(n)]; bodem = len(dop); dop.append(SC+ST @ V((0, 0, .12))); vl += [(h*n+(i+1) % n, h*n+i, bodem) for i in range(n)]
-    m.erbij(dop, vl, lambda p: 'huid' if (ST.inverted() @ (p-SC)).z < .1 and (p-SC).length < 1.5 else 'groef' if schub(p)[1] else 'schild', 'schild', extra=lambda p: (.17-.34*min(1, schub(p)[0])-.1*max(0, 1.7-p.z)))
-    R = [SC+ST @ V((1.8*math.cos(t), 1.8*math.sin(t), -.04)) for t in (i/36*math.tau for i in range(37))]; m.buis('rand', 'schild', R, [.12]*37, 10)
+    m.erbij(dop, vl, lambda p: 'huid' if V((q := ST.inverted() @ (p-SC), ) and (q.x/SR.x, q.y/SR.y, q.z/SR.z)).length < .9 else 'groef' if schub(p)[1] else 'schild', 'schild', extra=lambda p: (.17-.34*min(1, schub(p)[0])-.1*max(0, 1.7-p.z)))
+    R = [SC+ST @ V((1.82*math.cos(t)*math.sin(rand_(t)), 1.82*math.sin(t)*math.sin(rand_(t)), 1.58*math.cos(rand_(t))-.04)) for t in (i/72*math.tau for i in range(73))]; m.buis('rand', 'schild', R, [.12]*73, 10)
     m.buis('steel', lambda p: ['schild', 'steel'], [V((0, -.12, 2.95)), V((0, -.12, 3.2)), V((.03, -.1, 3.45)), V((.07, -.1, 3.72))], [.3, .2, .16, .17], 10)
     # blaadjes: plat, met nerf en een punt
     for bot, P, B in (('bladg', ((.05, -.1, 3.6), (.28, -.13, 3.85), (.6, -.17, 4.12), (.92, -.2, 4.32), (1.2, -.2, 4.44), (1.45, -.16, 4.46)), (.07, .3, .44, .4, .23, .02)), ('bladk', ((.05, -.1, 3.6), (-.12, -.13, 3.78), (-.33, -.17, 3.96), (-.55, -.2, 4.08), (-.75, -.2, 4.14), (-.92, -.18, 4.14)), (.06, .2, .29, .26, .15, .02))):
@@ -45,17 +48,19 @@ def bouw(m):
         def kl(p, P=P, dw=dw): i = min(range(len(P)-1), key=lambda j: ((P[j]+P[j+1])/2-p).length); q = P[i]; r = (P[i+1]-q).normalized(); t = (p-q).dot(r); return 'nerf' if abs((p-q-r*t).dot(dw)) < .055 else 'blad'
         m.buis(kl, lambda p, b=bot: [b, b+'tip'], P, [(b, .07 if b > .1 else .03) for b in B], 24, op=op, extra=.1)
     # kop
+    v0 = len(m.v)
     def hoofd(p): return 'wit' if p.y < -1.25 and p.z < 1.5-.16*abs(p.x)+.05*math.sin(p.x*9) else 'vlek' if p.z > 1.95 and ruis(p, 4) > .5 else 'kop'
     m.lijf([((0, -1.3, 1.58), (.98, .84, .72)), ((0, -1.62, 1.28), (.78, .56, .44)), ((0, -.75, 1.25), (.55, .6, .42))], hoofd, lambda p: {'kop': (t := max(0, min(1, (-.45-p.y)/.45))), 'nek': 1-t}, lambda p: .06, voxel=.055, glad=8)
-    m.ankers['snuit'] = m.voor(0, 1.42)
+    m.ankers['snuit'] = KM+(m.voor(0, 1.47)-KM)*KG+KS
     for x in (-.1, .1): m.bol('neus', 'kop', m.voor(x, 1.5, .0), (.045, .04, .05), n=8)
     m.buis('lijn', 'kop', [m.voor(q, 1.14+.45*q*q, .01) for q in (-.42, -.28, -.14, 0, .14, .28, .42)], [.035]*7, 6); m.bol('roze', 'kaak', m.voor(0, 1.06, -.03), (.2, .08, .09), n=12)
+    groter(m, v0)
     m.buis('poot', 'staart', [V((0, 1.3, .85)), V((0, 1.65, .75)), V((0, 2.05, .64)), V((0, 2.42, .6))], [.3, .24, .16, .02], 10, extra=.1)
     vl = lambda p: 'vlek' if ruis(p, 5) > .38 and p.z > .28 else 'poot'
     for x, z in ((1, '.L'), (-1, '.R')):
-        o = 'oog'+z; e = 'l' if x > 0 else 'r'; D = Matrix.Rotation(x*.5, 3, 'Z'); C = m.voor(x*.58, 1.78, -.02)
+        o = 'oog'+z; e = 'l' if x > 0 else 'r'; D = Matrix.Rotation(x*.5, 3, 'Z'); C = m.voor(x*.58, 1.78, -.02); v0 = len(m.v)
         for n, u, w in (('oog', (0, 0, 0), (.25, .1, .26)), ('wit', (x*.05, -.05, 0), (.18, .08, .2)), ('iris', (-x*.03, -.08, 0), (.14, .07, .18)), ('glans', (-.04, -.15, .08), (.05, .03, .05))): m.bol(n+e, o, C+D@V(u), w, D, 14)
-        m.bol('oog'+e, o, C+D@V((-x*.05, -.12, 0)), (.09, .05, .13), D, 12)
+        m.bol('oog'+e, o, C+D@V((-x*.05, -.12, 0)), (.09, .05, .13), D, 12); groter(m, v0)
         for b, on, v, y0, y1 in (('boven', 'onder', 'voorpoot', -.6, -.64), ('dij', 'scheen', 'achterpoot', .95, .92)):
             m.buis(vl, lambda p, b=b, on=on, z=z: [b+z, on+z], [V((x*.74, y0, 1.15)), V((x*.82, y0-.04, .8)), V((x*.85, y1, .45)), V((x*.86, y1, .1))], [.42, .4, .37, .39], 16, op=(0, 1, 0), extra=.06); m.bol(vl, v+z, (x*.86, y1-.05, .17), (.4, .42, .18), n=16, extra=.06)
             for t in (-.24, 0, .24): m.bol('wit', v+z, (x*.86+t, y1-.38+.3*abs(t), .15), (.125, .14, .115), n=10, extra=.15)

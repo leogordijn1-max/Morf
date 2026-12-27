@@ -13,6 +13,7 @@ SNUIT = dict(delen=('neus',), onder='wit', breed=5, kleur=dict(H='6b3a5a', N='19
 TOP = [(0, .45, 1.75), (0, .85, 1.95), (0, 1.02, 2.5), (0, 1.0, 3.1), (0, 1.12, 3.62), (0, 1.5, 3.98), (0, 1.88, 4.28), (0, 1.62, 4.55)]
 MID = [(.1, .45, 1.95), (.4, .7, 2.12), (.85, 1.1, 2.36), (1.28, 1.6, 2.6), (1.58, 2.1, 2.78), (1.7, 2.42, 3.08), (1.52, 2.32, 3.4), (1.2, 1.95, 3.42)]
 LAAG = [(.1, .45, 1.8), (.4, .8, 1.88), (.85, 1.3, 1.98), (1.25, 1.85, 1.98), (1.5, 2.3, 1.82), (1.48, 2.48, 1.5), (1.25, 2.25, 1.2), (1.0, 1.88, 1.2)]
+ZIJ = [(.1, .5, 1.95), (.38, .75, 2.4), (.78, 1.1, 2.75), (1.15, 1.45, 2.95), (1.45, 1.75, 3.12), (1.6, 1.9, 3.4), (1.42, 1.8, 3.66), (1.12, 1.6, 3.62)]   # derde krul per kant, alleen van voren te zien
 MV = [(.32, -1.75, 3.0), (.62, -1.95, 2.65), (.74, -2.0, 2.25), (.52, -2.2, 1.95), (.3, -2.36, 2.1)]          # voor, langs de kraag
 MZ = [[(.42, -1.5, 3.1), (.82, -1.35, 2.72), (.98, -1.15, 2.35), (1.24, -.95, 2.18), (1.36, -.88, 2.44)], [(.35, -1.45, 3.35), (.76, -1.15, 3.15), (.98, -.85, 2.85), (1.26, -.65, 2.78), (1.34, -.65, 3.06)]]
 MA = [[(.2, -1.35, 3.5), (.45, -.85, 3.3), (.58, -.45, 3.12), (.64, -.18, 3.28), (.6, -.38, 3.52)], [(.25, -1.15, 3.0), (.48, -.55, 2.65), (.54, -.18, 2.3), (.6, .08, 2.36), (.6, -.02, 2.62)]]
@@ -23,13 +24,13 @@ class Trots(Viervoeter):
     def poten(s, h, voor=((0, 0, 0),)*2, achter=((0, 0, 0),)*2, pv=(0, 0), pa=(0, 0)): v = lambda L, D: tuple(tuple(V(q)+V((0, d*s.stand, 0))) for q, d in zip(L, D)); Viervoeter.poten(s, h, v(voor, (.12, -.28)), v(achter, (.25, -.5)), pv, pa)
 G = (0, 2, 4, 5, 7); q_ = lambda L: [L[i] for i in G]
 L = Trots(borst=(-1.2, 1.85), heup=(.35, 1.75), nek=(-1.25, 2.3), kop=(-1.7, 3.05), kruin=(-1.8, 3.9), voor=[(.52, -1.3, 1.8), (.55, -1.08, 1.12), (.55, -1.48, .28), (.55, -1.85, .12)], achter=[(.5, .25, 1.7), (.62, -.12, 1.15), (.72, .66, .72), (.72, .55, .1)], buik=1.2, zwaar=.4, aanval='stamp', winst='brul', kin=1.2,
-          extra=keten('top', q_(TOP), 'heup') | keten('mid.L', q_(MID), 'heup') | keten('laag.L', q_(LAAG), 'heup') | keten('mv.L', MV[::2], 'nek') | keten('mz.L', MZ[1][::2], 'nek') | keten('ma.L', MA[0][::2], 'nek') | keten('kwast', [(0, 1.0, 1.35), (0, 1.45, 1.12), (0, 1.9, 1.05)], 'heup') | keten('oor.L', [(.42, -1.72, 3.5), (.84, -1.48, 3.86)], 'kop') | {'hoorn.L': ((.24, -1.85, 3.7), (.5, -1.55, 3.9), 'kop')})
+          extra=keten('top', q_(TOP), 'heup') | keten('mid.L', q_(MID), 'heup') | keten('laag.L', q_(LAAG), 'heup') | keten('zij.L', q_(ZIJ), 'heup') | keten('mv.L', MV[::2], 'nek') | keten('mz.L', MZ[1][::2], 'nek') | keten('ma.L', MA[0][::2], 'nek') | keten('kwast', [(0, 1.0, 1.35), (0, 1.45, 1.12), (0, 1.9, 1.05)], 'heup') | keten('oor.L', [(.42, -1.72, 3.5), (.84, -1.48, 3.86)], 'kop') | {'hoorn.L': ((.24, -1.85, 3.7), (.5, -1.55, 3.9), 'kop')})
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {}
 # per kijkrichting: de staarten waaieren achter hem uit in plaats van over zijn lijf of naar de kijker toe; van voren blijft de hoogste staart achter de manen, zodat de horens vrij staan. Het verste hoorn draait mee tot je de haak ziet
 KEER = (1, 2, 3); acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)   # voor, achter, schuin achter, opzij, schuin voor; naar rechts is het spiegelbeeld
-DRAAIMEE = {'top1': acht((0, 0, .9, (0, 0, -1.1)), 0, 0, 0, 0), 'mid1.L': acht((-46, 12, .68), 0, 50, 12, 0), 'mid1.R': acht((46, -12, .68), 0, 0, -22, -45), 'laag1.L': acht((-46, 0, .68), 0, 48, 12, 0), 'laag1.R': acht((46, 0, .68), 0, 0, -22, -45),
+DRAAIMEE = {'top1': acht((0, 0, .9, (0, 0, -1.1)), 0, 0, 0, 0), 'zij1.L': acht((-4, 4, 1, (.1, 0, -.75)), *[(0, 0, .02)]*4), 'zij1.R': acht((4, -4, 1, (-.1, 0, -.75)), *[(0, 0, .02)]*4), 'mid1.L': acht((-7, 20, .92, (0, 0, -.75)), 0, 50, 12, 0), 'mid1.R': acht((7, -20, .92, (0, 0, -.75)), 0, 0, -22, -45), 'laag1.L': acht((-8, 22, .95, (0, 0, -.6)), 0, 48, 12, 0), 'laag1.R': acht((8, -22, .95, (0, 0, -.6)), 0, 0, -22, -45),
             'hoorn.L': acht(0, 0, 0, 0, 0), 'hoorn.R': acht(0, 0, 0, (0, 0, 1, (0, .22, -.36)), 34)}
-for q, hz, hk in (('top', 2.6, 10), ('mid', 2.6, 10), ('laag', 2.6, 10), ('mv', 3, 10), ('mz', 3, 12), ('ma', 3, 12), ('kwast', 2.8, 14)): NAVEER |= veren(BOT, q, hz=hz, hoek=hk)
+for q, hz, hk in (('top', 2.6, 10), ('mid', 2.6, 10), ('laag', 2.6, 10), ('mv', 3, 10), ('mz', 3, 12), ('zij', 2.6, 8), ('ma', 3, 12), ('kwast', 2.8, 14)): NAVEER |= veren(BOT, q, hz=hz, hoek=hk)
 
 def staart(m, S, bot, op, breed, dik=.8):
     """Reusachtige vuurstaart: donkerrood aan de wortel, oranje, en een geel hart naar de krul toe, met strepen die meedraaien."""
@@ -81,7 +82,7 @@ def bouw(m):
         vb, ab = ['boven'+z, 'onder'+z, 'voorpoot'+z], ['scheen'+z, 'achterpoot'+z]
         scheur(m, vb, Z((.42, -1.36, 1.12), (.52, -1.44, .92), (.6, -1.52, .72), (.5, -1.62, .52), (.6, -1.72, .3))); scheur(m, vb, Z((.72, -1.38, 1.1), (.62, -1.46, .88), (.56, -1.5, .74))); scheur(m, vb, Z((.83, -1.2, 1.1), (.8, -1.32, .84), (.79, -1.26, .64), (.78, -1.48, .4)))
         scheur(m, ab, Z((.95, .16, 1.0), (.97, .4, .84), (.94, .5, .66), (.93, .68, .44), (.92, .56, .24))); scheur(m, ab, Z((.96, .62, .94), (.94, .66, .74), (.93, .62, .56))); scheur(m, ab, Z((.66, .9, .72), (.78, .85, .54), (.7, .82, .3)))
-        ka = lambda n: [n+'%d%s' % (i, z) for i in (1, 2, 3, 4)]; staart(m, Z(*LAAG), ka('laag'), (x*.75, -.75, .4), .5); staart(m, Z(*MID), ka('mid'), (x*.7, -.8, .35), .5)
+        ka = lambda n: [n+'%d%s' % (i, z) for i in (1, 2, 3, 4)]; staart(m, Z(*LAAG), ka('laag'), (x*.75, -.75, .4), .5); staart(m, Z(*MID), ka('mid'), (x*.7, -.8, .35), .5); staart(m, Z(*ZIJ), ka('zij'), (x*.6, -.8, .4), .46)
     krullok(m, [(0, -1.4, 3.72), (0, -.85, 3.4), (0, -.5, 2.85), (0, -.3, 2.35), (0, -.12, 2.1)], ['nek', 'ma1.L', 'ma1.R'], .44, (0, 1, .4)); m.lijf([((0, -1.32, 2.95), (.55, .48, .6)), ((0, -1.1, 2.5), (.62, .5, .45))], 'manen', 'nek', -1.0)
     staart(m, TOP, ['top%d' % i for i in (1, 2, 3, 4)], (.05, 1, -.4), .68, .75); lok(m, 'rood', ['kwast1', 'kwast2'], [(0, .95, 1.45), (0, 1.35, 1.15), (0, 1.65, 1.05), (0, 1.95, 1.05)], .26, .4, .3, .7, (1, 0, 0), extra=-.4)
 ANIM = STANDAARD | dict(rust=dict(n=13, fps=6, richtingen=8))   # hoogstens 13: een bredere strook past niet in een render (16384 px)
@@ -90,7 +91,7 @@ def waaier(h, k, n, groot=1, op=0, wild=1, slagen=1):
     f = k/n*math.tau
     for x, z in kant: h.bij('mid1'+z, x=15*op, y=x*4*op, z=-x*7*op); h.bij('laag1'+z, x=-7*op, z=-x*13*op); [h.maat(q+z, groot, groot, groot) for q in ('mid1', 'laag1')]
     h.bij('top1', x=9*op); h.maat('top1', groot, groot, groot)
-    for q, b in (('top', 0), ('mid.L', 1.3), ('mid.R', 2.2), ('laag.L', 2.9), ('laag.R', 4)): deinen(h, BOT, q, k, n, 4.5*wild*(.5 if q == 'top' else 1), 'x', slagen, .9, b); deinen(h, BOT, q, k, n, 4*wild, 'y', slagen, .9, b+1.4)
+    for q, b in (('top', 0), ('mid.L', 1.3), ('mid.R', 2.2), ('laag.L', 2.9), ('laag.R', 4), ('zij.L', .6), ('zij.R', 1.6)): deinen(h, BOT, q, k, n, 4.5*wild*(.5 if q == 'top' else 1), 'x', slagen, .9, b); deinen(h, BOT, q, k, n, 4*wild, 'y', slagen, .9, b+1.4)
     for q, b in (('mv', 0), ('mz', .9), ('ma', 1.9)):
         for x, z in kant: deinen(h, BOT, q+z, k, n, 5*wild, 'y', slagen, 1, b+.6*x); deinen(h, BOT, q+z, k, n, 4*wild, 'x', slagen, 1, b+1.2)
     deinen(h, BOT, 'kwast', k, n, 5*wild, 'z', slagen)

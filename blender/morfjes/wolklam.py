@@ -6,10 +6,10 @@ from vriesbeer import pels, krans
 from mathutils.bvhtree import BVHTree
 import random
 ID, NAAM = 'wolklam', 'Wolklam'
-FRAME = (92, 92); PXU = 12; VOET = 16; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.4, 4.4; DRAAIMEE = {}; KEER = ()
+FRAME = (92, 92); PXU = 12; VOET = 16; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.4, 4.4; KEER = (1, 2, 3); DRAAIMEE = {'kuif': (0, 16, 44, 0, 0, 0, 44, 16)}   # opzij blijft de spiraal op het voorhoofd te zien
 WIND = dict(vacht='141425 94888d d0bcae f8ebd6 fef8ea', mint='141425 58b392 6cc4a0 7dd3ac a4e6bc', hoef='141425 3f8f74 63b797 85d6ac a9ebc4', oorbin='141425 7d6f78 a8928f c9b0a6 d5c1b5')
-KLEUR = WIND | dict(hoorn='141425 94806f c4a88e e2cdb2 f3e4cd', neus='141425 141425 2a2a3c 3f404c 706975', mond='141425 a84858 d65f70 f08a92 f7b0b2') | oogkleuren('141425', '35b98a')
-TOON = (.47, .78, 1.03); HUID = 'vacht'; LIJN = DRAADKLEUR = '141425'; PLOOI = .3; ZACHT = ('vacht',); DRAAD = (); DRADEN = []; NAAD = [('hoorn', ('vacht',))]; GEWICHT = dict(neus=2, mint=1.5, hoef=1.2, hoorn=1.2)
+KLEUR = WIND | dict(oor=WIND['vacht'], hoorn='141425 94806f c4a88e e2cdb2 f3e4cd', neus='141425 141425 2a2a3c 3f404c 706975', mond='141425 a84858 d65f70 f08a92 f7b0b2') | oogkleuren('141425', '35b98a')
+TOON = (.47, .78, 1.03); HUID = 'vacht'; LIJN = DRAADKLEUR = '141425'; PLOOI = .3; ZACHT = ('vacht',); DRAAD = (); DRADEN = []; NAAD = [('hoorn', ('vacht', 'oor')), ('oor', ('vacht',))]; GEWICHT = dict(neus=2, mint=1.5, hoef=1.2, hoorn=1.2)
 globals().update(oogset('rond', '141425', 'ffffff', '0f5a4c', '1f9a72', '6fe0ae'))
 OOGPATROON = dict(OOGPATROON, open=['.NNNN.', 'NWWDDN', 'NWDDDN', 'NDDDBN', 'NBBCCN', '.NCCN.'], half=['......', 'NNNNNN', 'NWDDDN', 'NBBCCN', '.NCCN.', '......'])
 SNUIT = dict(delen=('neus', 'mond'), onder='vacht', breed=7, kleur=dict(H='706975', N='141425', R='d65f70', P='f08a92'))
@@ -62,7 +62,7 @@ def ramshoorn(m, bot, P, r0, r1, stap=6, mat='hoorn', donker='hoornd', n=16, mac
 
 L = Viervoeter(borst=(-.55, 1.45), heup=(.7, 1.4), nek=(-.65, 1.85), kop=(-.8, 2.15), kruin=(-.8, 3.9), voor=[(.5, -.75, 1.25), (.5, -.62, .75), (.5, -.8, .28), (.5, -1.02, .1)], achter=[(.55, .8, 1.2), (.58, .6, .78), (.56, .9, .3), (.56, .68, .1)], buik=.62, stap=.6, til=.24, kin=.72,
                extra=keten('oor.L', [(.8, -.66, 2.95), (1.15, -.45, 2.48), (1.5, 0, 2.3), (1.76, .42, 2.7)], 'kop') | {'staart': ((0, 1.1, 1.75), (0, 1.7, 1.95), 'heup'), 'kuif': ((0, -.9, 3.0), (0, -1.0, 3.9), 'kop'), 'wolk': ((0, -.1, 2.9), (0, .2, 3.6), 'kop')})
-BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'oor', 3.0, .28, 24, 1) | dict(staart=(3.4, .3, 18), kuif=(3.6, .3, 7), wolk=(3.0, .3, 6))
+BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'oor', 3.0, .32, 11, 1) | dict(staart=(3.4, .3, 11), kuif=(3.6, .3, 7), wolk=(3.0, .3, 6))
 
 def bouw(m):
     rug = ['heup', 'borst']
@@ -73,7 +73,7 @@ def bouw(m):
     # lijf van wol
     s = stand(m); wol(m, [((0, -.05, 1.4), (.92, 1.2, .56))], knobbels((0, -.05, 1.42), (.82, 1.12, .42), 19, .5, 2), rug, .15, 1.25, .42); huid(m, *s)
     for x, z in kant:
-        spiraal(m, rug, (x*1.1, .72, 1.42), (x, .28, .12), .43, 1.7, .085, 200, x); spiraal(m, rug, (x*.88, -.92, 1.34), (x, -1.0, .1), .32, 1.4, .08, 60, -x)
+        spiraal(m, rug, (x*1.1, .72, 1.42), (x, .28, .12), .5, 1.4, .1, 200, x); spiraal(m, rug, (x*.88, -.92, 1.34), (x, -1.0, .1), .38, 1.2, .095, 60, -x)
     # borstbef: krullen onder de kin
     wol(m, [((0, -1.0, 1.75), (.6, .4, .3))], [(V((x, y, z)), r) for x, y, z, r in ((0, -1.28, 1.5, .34), (.42, -1.18, 1.68, .32), (-.42, -1.18, 1.68, .32), (.75, -.85, 1.88, .28), (-.75, -.85, 1.88, .28), (0, -1.05, 1.95, .35))], ['borst', 'nek'], .12, 1.5, .3)
     # staart
@@ -83,18 +83,18 @@ def bouw(m):
     kijkers(m, .5, 2.68, .27, .34, .4); m.ankers['snuit'] = m.voor(0, 2.54); m.bol('neus', 'kop', m.voor(0, 2.5, -.02), (.11, .08, .08), n=10); m.bol('mond', 'kop', m.voor(0, 2.2, -.03), (.19, .08, .13), n=12)
     # wolken op de kop
     kap = knobbels((0, -.28, 3.18), (.98, .92, .44), 15, .52, 3, lambda d: d.y < -.35 and d.z < .25 or d.z < -.75)+[(V((x*.8, .15, 2.72)), .44) for x in (1, -1)]+[(V((x*.34, .5, 2.55)), .42) for x in (1, -1)]
-    s = stand(m); wol(m, [((0, -.2, 3.15), (.95, .9, .6))], kap, 'wolk', .16, 2.9, 1.0); huid(m, *s); spiraal(m, 'wolk', (0, .85, 3.2), (0, 1, .25), .34, 1.5, .08, 20, 1)
-    s = stand(m); wol(m, [((-.04, -1.12, 3.45), (.52, .42, .46))], [(V((-.04, -1.12, 3.45)), .5), (V((.42, -1.1, 3.28)), .3), (V((-.48, -1.1, 3.25)), .28)], 'kuif', .18, 3.2, .8, .3); huid(m, *s); spiraal(m, 'kuif', (-.05, -1.5, 3.5), (0, -1, .28), .4, 1.65, .085, 250, 1)
+    s = stand(m); wol(m, [((0, -.2, 3.15), (.95, .9, .6))], kap, 'wolk', .16, 2.9, 1.0); huid(m, *s); spiraal(m, 'wolk', (0, .85, 3.2), (0, 1, .25), .4, 1.3, .095, 20, 1)
+    s = stand(m); wol(m, [((-.04, -1.12, 3.45), (.52, .42, .46))], [(V((-.04, -1.12, 3.45)), .5), (V((.42, -1.1, 3.28)), .3), (V((-.48, -1.1, 3.25)), .28)], 'kuif', .18, 3.2, .8, .3); huid(m, *s); spiraal(m, 'kuif', (-.05, -1.5, 3.5), (0, -1, .28), .47, 1.4, .1, 250, 1)
     for x, z in kant:
         # knobbelhoorntjes en flaporen met een omgekrulde punt
         m.bol('hoorn', 'kop', (x*1.04, -.98, 3.2), (.23, .22, .25), n=14, extra=.08)
-        P = [zij(x, p) for p in ((.76, -.68, 3.0), (1.06, -.55, 2.58), (1.34, -.2, 2.3), (1.62, .2, 2.36), (1.76, .42, 2.74))]; lok(m, 'vacht', [f'oor{i}{z}' for i in (1, 2, 3)], P, .46, .42, .5, .5, (x*.6, -.45, .65), 16, 16, extra=[.16-.012*i for i in range(16)], punt=.09)
+        P = [zij(x, p) for p in ((.76, -.68, 3.0), (1.06, -.55, 2.58), (1.34, -.2, 2.3), (1.62, .2, 2.36), (1.76, .42, 2.74))]; lok(m, 'oor', [f'oor{i}{z}' for i in (1, 2, 3)], P, .46, .42, .5, .5, (x*.6, -.45, .65), 16, 16, extra=[.16-.012*i for i in range(16)], punt=.09)
         lok(m, 'oorbin', [f'oor{i}{z}' for i in (1, 2, 3)], [p+V((-x*.02, -.13, -.1)) for p in P[1:4]], .2, .4, .5, .4, (x*.35, -.55, .75), 10, 10)
 ANIM = dict(STANDAARD)
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); u = k/n; oor = lambda a, b=0: [(h.bij('oor1'+z, y=-x*a), h.bij('oor2'+z, y=-x*(b or a*.6))) for x, z in kant]; pof = lambda q: [h.maat(b, 1+q, 1+q, 1+q) for b in ('kuif', 'wolk')]
     if naam == 'rust': pof(.025*(1-c_(2*f))/2); h.bij('staart', z=12*s_(4*f)*(.4 < u < .75)); h.bij('oor1.L', y=-K(u, (.2, 0), (.27, 16), (.36, 0)))
-    elif naam == 'loop': oor(9*s_(2*f+.6)); h.bij('staart', z=14*s_(f), x=6*s_(2*f))
+    elif naam == 'loop': oor(7*s_(2*f-.6)+3); h.bij('staart', z=11*s_(f-.8), x=5*s_(2*f-1)); h.zweef *= 2.4; h.bij('kop', x=3*s_(2*f-.5)); pof(.025*s_(2*f-.9))   # lichte huppel: tussen twee afzetten is hij los
     elif naam == 'aanval': oor(K(t, (0, 0), (.25, -10), (.5, 42), (.7, 12), (1, 0))); pof(.1*K(t, (0, 0), (.24, 1), (.5, -.3), (.7, .8), (1, 0)))
     elif naam == 'geraakt': q = K(t, (0, .5), (.2, 1), (.7, .2), (1, 0)); oor(24*q); pof(.14*q); h.maat('borst', 1+.09*q, 1, 1+.07*q)                 # de wol schiet uit
     elif naam == 'winst': oor(24*s_(2*f+.4)+8); h.bij('staart', z=22*s_(4*f)); pof(.05*s_(2*f))
