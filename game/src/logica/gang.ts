@@ -47,8 +47,8 @@ export class Volgpad {
     const afst = Math.hypot(px - this.x, pz - this.z); if (afst > 9) { this.zet(px, pz); return true; }
     for (let i = P.length - 1; i > 0; i--) if (Math.hypot(P[i]![0] - this.x, P[i]![1] - this.z) < 0.3) { P.splice(0, i); break; }   // een later punt is al vlakbij: de lus overslaan
     if (P.length > 140) P.splice(0, P.length - 140);
-    const nieuw = !this.loopt; if (this.loopt ? afst < (snel > 0.5 ? wil * 0.6 : wil) : afst > wil + 0.4) this.loopt = !this.loopt;
-    const v = this.loopt ? Math.min(8, Math.max(1.2, snel) + (afst - wil - 0.25) * 1.3) : 0; this.snelheid += (v - this.snelheid) * (1 - Math.exp(-dt * (v ? 9 : 22)));
+    const nieuw = !this.loopt; if (this.loopt ? afst < (snel > 0.5 ? wil * 0.6 : wil) : afst > wil + 0.3) this.loopt = !this.loopt;
+    const v = this.loopt ? Math.min(8, Math.max(1.2, snel) + (afst - wil - 0.2) * 1.7) : 0; this.snelheid += (v - this.snelheid) * (1 - Math.exp(-dt * (v ? 9 : 22)));
     if (!this.loopt) return false;
     const x0 = this.x, z0 = this.z; let s = this.snelheid * dt; while (s > 1e-6) { const [a, b] = P[0] ?? [px, pz], dx = a - this.x, dz = b - this.z, d = Math.hypot(dx, dz); if (d <= s) { this.x = a; this.z = b; s -= d; if (!P.length) break; P.shift(); } else { this.x += (dx / d) * s; this.z += (dz / d) * s; s = 0; } }
     const w = Math.exp(-dt * 14), h = Math.max(1e-6, dt * 4); if (nieuw) { this.rx = this.rz = 0; } this.rx = this.rx * w + ((this.x - x0) / h) * (1 - w); this.rz = this.rz * w + ((this.z - z0) / h) * (1 - w);
