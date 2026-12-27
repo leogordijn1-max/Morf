@@ -1,6 +1,6 @@
 /** Een bewegende pixelsprite in de 3D-wereld, met schaduw op de grond en licht van de plek waar hij staat. */
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
-import type { AnimNaam, FiguurDef } from '../data/figuren.ts';
+import { meldKapot, type AnimNaam, type FiguurDef } from '../data/figuren.ts';
 import { GLSL, gedeeld } from './gedeeld.ts';
 import { beeld } from './wereld.ts';
 
@@ -59,7 +59,8 @@ export class Figuur {
     const a = new Mesh(Q, this.s1), b = new Mesh(Q, this.s2), c = new Mesh(Q, this.m); a.renderOrder = 3; b.renderOrder = 3; c.renderOrder = 4; for (const x of [a, b, c]) { x.frustumCulled = false; this.groep.add(x); }
     this.groep.visible = false; void this.laad(def);
   }
-  private async laad(d: FiguurDef) { const t = await spriteVel(d.bestand); if (this.def !== d) return; this.m.uniforms.kaart!.value = t; this.s1.uniforms.kaart!.value = t; this.s2.uniforms.kaart!.value = t; this.groep.visible = true; }
+  private async laad(d: FiguurDef) { let t: Texture; try { t = await spriteVel(d.bestand); } catch (e) { if (!d.reserve) throw e; meldKapot(d); if (this.def === d) { const k = this.grootte; this.wissel(d.reserve, this.m.uniforms.glans!.value > 0.5); this.grootte = k; } return; }
+    if (this.def !== d) return; this.m.uniforms.kaart!.value = t; this.s1.uniforms.kaart!.value = t; this.s2.uniforms.kaart!.value = t; this.groep.visible = true; }
   wissel(d: FiguurDef, glans = false) { this.def = d; this.m.uniforms.maat!.value.set(d.breedte, d.hoogte); this.m.uniforms.voet!.value = d.voet; this.s1.uniforms.voet!.value = d.voet; this.s2.uniforms.voet!.value = d.voet; this.m.uniforms.glans!.value = glans ? 1 : 0; void this.laad(d); }
   set schaduw(aan: boolean) { this.groep.children[0]!.visible = this.groep.children[1]!.visible = aan; }
   set donker(v: number) { this.m.uniforms.donker!.value = v; }
@@ -69,20 +70,29 @@ export class Figuur {
   flits(kleur = '#ffffff', k = 1) { this.m.uniforms.flitskleur!.value.set(kleur); this.m.uniforms.flits!.value = k; }
   speel(a: AnimNaam) { if (this.anim !== a && !this.eenmaal) { this.anim = a; if (a === 'loop') this.t = 0; } }
   /** Eigen aanvalsframes als die er zijn; anders alleen een uitval. */
-  aanval(dx: number, dz: number, duur = 0.34) { this.uitv = { t: 0, duur, dx, dz }; this.eenmalig('aanval'); }
+  aanval(dx: number, dz: number, duur = this.duur('aanval') ?? 0.34) { this.uitv = { t: 0, duur, dx, dz }; this.eenmalig('aanval'); }
   klap() { this.tril = 0.32; this.flits(); this.eenmalig('geraakt'); this.vervorm.x = 1.16; this.vervorm.y = 0.86; }
   plof(x = 1.18, y = 0.8) { this.vervorm.x = x; this.vervorm.y = y; }
-  private eenmalig(a: AnimNaam) { const d = this.def.anim[a]; if (d) { this.anim = a; this.t = 0; this.eenmaal = d.n / d.fps; } }
+  /** Juicht als daar een animatie voor is, anders een hupje. */
+  juich() { if (this.def.anim.winst) { this.eenmaal = 0; this.eenmalig('winst', 2); } else this.plof(0.86, 1.2); }
+  /** Slaapt met eigen frames, of staat stil. */
+  slaap(aan: boolean) { const eigen = !!this.def.anim.slaap; if (aan && eigen) this.speel('slaap'); this.stil = aan && !eigen; }
+  /** Beweegt het lijf in het vel zelf al genoeg? Dan hoeft de game geen hupjes toe te voegen. */
+  get levend() { return this.def.richtingen === 8; }
+  /** Zichtbare hoogte boven de grond in meters. */
+  get lijf() { return (this.def.lijf ?? this.def.hoogte) * this.grootte; }
+  private duur(a: AnimNaam) { const d = this.def.anim[a]; return d && d.n / d.fps; }
+  private eenmalig(a: AnimNaam, keer = 1) { const d = this.def.anim[a]; if (d) { this.anim = a; this.t = 0; this.eenmaal = (d.n / d.fps) * keer; } }
   /** Draait naar een kant. richting telt altijd in achtsten; een vel met 4 richtingen of met 1 (gespiegeld) kiest zelf de dichtstbijzijnde. */
   kijk(dx: number, dz: number) { if (Math.abs(dx) + Math.abs(dz) < 0.02) return; this.richting = (Math.round(Math.atan2(dx, dz) / (Math.PI / 4)) + 8) % 8; if (Math.abs(dx) > 0.02) this.spiegel = dx > 0; }
   zet(x: number, y: number, z: number) { this.plek.set(x, y, z); }
   werkBij(dt: number) {
     if (!this.stil) this.t += dt * this.snelheid; if (this.eenmaal && (this.eenmaal -= dt) <= 0) { this.eenmaal = 0; this.anim = 'rust'; }
-    const d = this.def, a = d.anim[this.anim] ?? d.anim.rust, f = a.kolom + (Math.floor(this.t * a.fps) % a.n), rij = a.rij + (Math.round((this.richting * d.richtingen) / 8) % d.richtingen), u = this.m.uniforms, uit = u.uit!.value as { x: number; y: number; z: number; w: number };
+    const d = this.def, a = d.anim[this.anim] ?? d.anim.rust, f = a.kolom + (Math.floor(this.t * a.fps) % a.n), n = a.richtingen ?? d.richtingen, rij = a.rij + (n === 2 ? +this.spiegel : Math.round((this.richting * n) / 8) % n), u = this.m.uniforms, uit = u.uit!.value as { x: number; y: number; z: number; w: number };
     const kw = 1 / d.kolommen, kh = 1 / d.rijen, e = 0.0004; uit.x = f * kw + e; uit.y = 1 - (rij + 1) * kh + e; uit.z = kw - 2 * e; uit.w = kh - 2 * e;
     if (d.spiegelen && this.spiegel) { uit.x += uit.z; uit.z = -uit.z; }
     const v = this.vervorm, r = Math.min(1, dt * 11); v.x += (1 - v.x) * r; v.y += (1 - v.y) * r; this.basis += dt;
-    const adem = this.anim === 'rust' && !this.stil ? Math.sin(this.basis * 2.6) * 0.012 : 0; u.rek!.value.set(v.x - adem, v.y + adem);
+    const adem = this.anim === 'rust' && !this.stil && !this.levend ? Math.sin(this.basis * 2.6) * 0.012 : 0; u.rek!.value.set(v.x - adem, v.y + adem);
     let ox = 0, oz = 0; const q = this.uitv; if (q.t < q.duur) { q.t += dt; const k = Math.sin(Math.min(1, q.t / q.duur) * Math.PI); ox = q.dx * k; oz = q.dz * k; u.kantel!.value = Math.sign(q.dx) * -0.16 * k * -1; } else u.kantel!.value = 0;
     if (this.tril > 0) { this.tril -= dt; ox += Math.sin(this.tril * 75) * 0.13; }
     u.flits!.value = Math.max(0, u.flits!.value - dt * 7); u.zicht!.value = this.dekking; const w = u.plek!.value as Vector3; w.set(this.plek.x + ox, this.plek.y + this.hoog, this.plek.z + oz); this.s1.uniforms.hoog!.value = this.s2.uniforms.hoog!.value = this.hoog;

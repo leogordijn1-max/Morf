@@ -55,3 +55,5 @@ Hapert het, zet dan **Lichte stand** aan bij Team. Die houdt 30 beelden per seco
 `blender -b --factory-startup -P blender/fluisterbos/wereld.py -- alles` vanuit de hoofdmap. `snel` slaat het zonlicht over.
 
 De hoofdpersoon opnieuw renderen: `blender -b --factory-startup -P blender/held/held.py`. Het gerigde model staat in `blender/scenes/held.blend`.
+
+Een Morfje maken of opnieuw renderen: zie [blender/morfjes/README.md](../blender/morfjes/README.md). De game leest `src/data/vellen.json`; Morfjes die daar niet in staan gebruiken `px/<id>.png`. Met `?origineel` in de link speel je helemaal met de oude sprites, om te vergelijken.

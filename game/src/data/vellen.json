@@ -1,0 +1,55 @@
+{
+ "drupsel": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 8,
+    "n": 6,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 6,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 12,
+    "kolom": 14,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   }
+  },
+  "bestand": "figuren/drupsel.png",
+  "breedte": 1.6552,
+  "hoogte": 1.2414,
+  "kolommen": 24,
+  "lijf": 0.6897,
+  "rijen": 12,
+  "voet": 0.1806
+ }
+}

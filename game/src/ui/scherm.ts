@@ -1,6 +1,7 @@
 /** Alle bediening en teksten boven de 3D-wereld. Kent geen spelregels. */
 import './stijl.css';
 import { ELEMENT, KRACHT, SOORT, VEL, ZET, type Element, type SoortId } from '../data/morfjes.ts';
+import { prentBestand } from '../data/figuren.ts';
 import { effectief, evoEis, kanEvolueren, maxLeven, aanval, naam, teamVan, type Morf, type Verzameling } from '../logica/team.ts';
 import type { Gevecht, Keuze, Oordeel } from '../logica/gevecht.ts';
 import type { Geluid } from '../geluid.ts';
@@ -9,7 +10,7 @@ import type { Wild } from '../logica/gedrag.ts';
 const meng = (c: string, d: string, t: number) => { const h = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), a = h(c), b = h(d); return `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(',')})`; };
 export const bleek = (el: Element) => `radial-gradient(circle at 50% 38%,${meng(ELEMENT[el].kleur, '#23303a', 0.3)},${meng(ELEMENT[el].kleur, '#141b20', 0.76)})`;
 export const label = (el: Element) => `<span class="el" style="background:${ELEMENT[el].kleur}">${ELEMENT[el].naam}</span>`;
-export const prent = (sp: SoortId, glans = false) => { const [z, w, h] = VEL[sp]; return `<div class="spr ${glans ? 'gl' : ''}"><i role="img" aria-label="${SOORT[sp].naam}" style="width:${z}%;left:${50 - z / 2}%;aspect-ratio:${w}/${h};background-image:url(px/${sp}.png)"></i></div>`; };
+export const prent = (sp: SoortId, glans = false) => { const [z, w, h] = VEL[sp]; return `<div class="spr ${glans ? 'gl' : ''}"><i role="img" aria-label="${SOORT[sp].naam}" style="width:${z}%;left:${50 - z / 2}%;aspect-ratio:${w}/${h};background-image:url(${prentBestand(sp)})"></i></div>`; };
 const kleurHp = (w: number) => (w > 50 ? '#37c48e' : w > 25 ? '#f0a51f' : '#e8453c');
 const balk = (v: number, m: number) => { const w = (v / m) * 100; return `<div class="balk"><u style="width:${w}%"></u><i style="width:${w}%;background:${kleurHp(w)}"></i></div>`; };
 

@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import { chroom, slaap } from './chroom.mjs';
 const [,, uit = '.', starter = 'drupsel', W = '390', H = '844'] = process.argv, url = process.env.SPEL || 'http://127.0.0.1:5173/?debug', T0 = Date.now();
 fs.mkdirSync(uit, { recursive: true }); const b = await chroom(9500 + (process.pid % 400)); await b.maat(+W, +H, 1.5); await b.ga(url);
-for (let i = 0; i < 60; i++) { await slaap(300); if (await b.js('return !!window.spel?.stand')) break; }
+for (let i = 0; i < 60; i++) { await slaap(300); if (await b.js('return !!window.spel?.stand')) break; if (i === 59) { console.error('De game is niet te bereiken: staat ?debug in de link?'); await b.dicht(); process.exit(1); } }
 await b.js(`
 const S = window.bot = { log: [], toetsen: new Set(), stat: { ringen: 0, frames: [], fout: 0 }, wild: null, stuur: null };
 const druk = (c, aan) => { if (aan === S.toetsen.has(c)) return; aan ? S.toetsen.add(c) : S.toetsen.delete(c); dispatchEvent(new KeyboardEvent(aan ? 'keydown' : 'keyup', { code: c })); };

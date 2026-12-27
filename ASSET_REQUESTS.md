@@ -23,6 +23,17 @@ Geef altijd het bestaande vel uit `px/` als voorbeeld mee, zodat het dezelfde cr
 **Volgorde van richtingen** (rijen van boven naar beneden, gezien vanaf de camera):
 voor, rechtsvoor, rechts, rechtsachter, achter, linksachter, links, linksvoor.
 
+## Nieuw: een ontwerptekening is genoeg
+
+Parelpup is de proef voor een snellere weg. Per Morfje heb ik alleen nog **één ontwerptekening** nodig, geen sprite-vellen:
+
+- Vier aanzichten in één beeld: voorkant, zijkant (kijkt naar links), achterkant, en schuin van voren (kijkt naar links).
+- Alle vier op dezelfde schaal, los van elkaar, op een effen witte achtergrond, zonder tekst.
+- Rustige houding, met alle poten, vinnen, vleugels en de staart goed zichtbaar.
+- Voorbeeld: `blender/creatures/drupsel/parelpup_ontwerp.png`.
+
+De vellen hieronder zijn dus alleen nog nodig voor Morfjes die je liever zelf laat tekenen.
+
 ## 1. De held (klaar)
 
 Het definitieve ontwerp staat in `blender/held/held_ontwerp.webp`. Het gerigde model en alle 96 frames zijn gemaakt; hier is niets meer voor nodig.
@@ -43,7 +54,7 @@ Nu beweegt en vervormt de game het bestaande plaatje. Eigen houdingen maken geve
 | Volgorde | Creature | Bestand | Frame | Heel vel | Aanval |
 |---|---|---|---|---|---|
 | 1 | De Oude Mospantser | `knopbeer_actie.png` | 116 x 113 | 696 x 226 | Komt op zijn achterpoten en stampt neer |
-| 2 | Parelpup | `drupsel_actie.png` | 64 x 48 | 384 x 96 | Slaat met zijn staart, spetters aan de vin |
+| 2 | Parelpup | klaar | | | Gemaakt in Blender, met zes animaties. Zie `blender/morfjes/` |
 | 3 | Sintelwelp | `kooltje_actie.png` | 65 x 77 | 390 x 154 | Springt met vlammende staart naar voren |
 | 4 | Eikelpad | `sprietje_actie.png` | 58 x 61 | 348 x 122 | Trekt zich in en ramt met zijn schild |
 | 5 | Klinklarf | `klinklarf_actie.png` | 61 x 42 | 366 x 84 | Rolt zich half op en ramt |
@@ -59,7 +70,7 @@ Creatures lopen nu altijd van opzij. Met een voor- en achterkant voelt het bos e
 
 - `NAAM_wereld.png`: 6 kolommen, **8 rijen**, zelfde framemaat als in de tabel hierboven.
 - Rij 1 t/m 4 stilstaan: voor, rechts, achter, links. Rij 5 t/m 8 lopen, in dezelfde volgorde.
-- Eerst de creatures die je kunt laten meelopen: `drupsel`, `kooltje`, `sprietje`. Daarna `klinklarf`, `vonkkuiken`.
+- Parelpup (`drupsel`) is klaar en loopt in acht richtingen. Nu eerst de andere creatures die je kunt laten meelopen: `kooltje`, `sprietje`. Daarna `klinklarf`, `vonkkuiken`.
 - Voorbeeld: `drupsel_wereld.png` is 384 x 384.
 
 ## 4. Gezicht van de Fluisterboom
