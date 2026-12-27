@@ -9,7 +9,7 @@ globals().update(oogset('streng', '0d0309', 'ffffff', '0d0309', 'faac0f', 'ffd84
 OOGMAAT = (6, 4); LOOPDRAAI = 55                             # loopt schuin, zoals een krab
 P, T, SR = (1.72, -.95, 1.36), (.6, -2.02, .5), .72
 hamer = {'boven.R': ((-1.1, -.8, 1.35), (-1.6, -1.05, 1.15), 'lijf'), 'onder.R': ((-1.6, -1.05, 1.15), (-1.88, -1.2, 1.28), 'boven.R'), 'schaar.R': ((-1.88, -1.2, 1.28), (-2.6, -1.3, 1.95), 'onder.R')}
-L = Kruiper(midden=(.3, 1.3), kop=(-.8, 1.35), kruin=(-1.4, 2.1), poten=[((1.0, -.35, 1.1), (1.5, -.45, 1.42), (1.7, -.6, .1)), ((1.2, .25, 1.15), (1.95, .25, 1.5), (2.42, .25, .1)), ((1.15, .85, 1.15), (1.9, 1.1, 1.48), (2.35, 1.3, .1)), ((.9, 1.4, 1.1), (1.4, 1.9, 1.4), (1.72, 2.25, .1))], schaar=[(1.05, -.6, 1.35), (1.45, -.85, 1.45), P, T], aanval='schaar', zwaar=.85, pas=1.0, til=.34, zij=55, duty=.6, intrek=.25, slaapschaar=22, extra=hamer | {'schelp': ((0, .3, 1.7), (0, .3, 2.7), 'lijf'), 'duim.L': duimbot(P, T, SR)})
+L = Kruiper(midden=(.3, 1.3), kop=(-.8, 1.35), kruin=(-1.4, 2.1), poten=[((1.0, -.35, 1.1), (1.62, -.55, 1.36), (1.9, -.85, .1)), ((1.2, .25, 1.15), (2.1, .25, 1.42), (2.68, .3, .1)), ((1.15, .85, 1.15), (2.05, 1.2, 1.4), (2.6, 1.55, .1)), ((.9, 1.4, 1.1), (1.5, 2.05, 1.32), (1.95, 2.6, .1))], schaar=[(1.05, -.6, 1.35), (1.45, -.85, 1.45), P, T], aanval='schaar', zwaar=.85, pas=1.0, til=.34, zij=55, duty=.6, intrek=.25, slaapschaar=22, extra=hamer | {'schelp': ((0, .3, 1.7), (0, .3, 2.7), 'lijf'), 'duim.L': duimbot(P, T, SR)})
 KN = knipas(P, T); BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {}
 def terras(m, bot, c, rx, ry, z0, z1, zaad, kolom=17, golf=.07, uit=.1, tilt=0, rok=0, n=102):
     """Canyonwand: verticale kolommen, gekleurde lagen en een licht plateau. tilt: hoe ver de voorrand hoger ligt."""
@@ -21,7 +21,7 @@ def terras(m, bot, c, rx, ry, z0, z1, zaad, kolom=17, golf=.07, uit=.1, tilt=0, 
     N = len(W); q = lambda i, j: i*n+j % n; mat = ['plat', 'plat', 'top', 'top']+['wand', 'laag', 'wand', 'wand', 'laag', 'wand']; f = [[q(i, j), q(i, j+1), q(i+1, j+1), q(i+1, j)] for i in range(N-1) for j in range(n)]; m.erbij(vs, f, [mat[i] for i in range(N-1) for j in range(n)], bot, ex)
 def bouw(m):
     m.lijf([((0, .35, 1.25), (1.4, 1.5, .6)), ((0, 1.75, 1.05), (.8, .5, .45)), ((0, -.6, 1.2), (.9, .6, .5))], lambda p: 'huid' if (p.z*3.6+abs(p.x)*.3) % 1 < .8 else 'diep', 'lijf', voxel=.085)
-    terras(m, 'schelp', (.08, .45), 1.86, 1.86, 1.56, 2.3, 1, 19, .07, .13, .12, .36); m.bol('diep', 'schelp', (.08, .6, 1.85), (1.7, 1.6, .28), n=28)
+    N0 = len(m.v); terras(m, 'schelp', (.08, .45), 1.86, 1.86, 1.56, 2.3, 1, 19, .07, .13, .12, .36); m.bol('diep', 'schelp', (.08, .6, 1.85), (1.7, 1.6, .28), n=28)
     terras(m, 'schelp', (.05, .42), 1.52, 1.55, 2.1, 2.85, 2, 15, .09, .06, .02); terras(m, 'schelp', (.02, .5), 1.1, 1.14, 2.75, 3.35, 4, 11, .08, .06)
     terras(m, 'schelp', (0, .55), .74, .78, 3.25, 3.72, 7, 7, .09, .06); terras(m, 'schelp', (.52, .85), .3, .3, 3.2, 3.8, 3, 5, .02, .05, n=30); terras(m, 'schelp', (-.55, .6), .3, .3, 3.2, 3.74, 5, 5, .02, .05, n=30); terras(m, 'schelp', (-1.52, .3), .2, .2, 2.0, 2.72, 6, 4, .02, .05, n=24)
     for x, y, a in ((1.18, .32, 0), (-1.14, .5, math.pi)):   # torentje met een donkere poort, links en rechts
@@ -29,6 +29,7 @@ def bouw(m):
         m.bol('diep', 'schelp', B+V((0, 0, 3.04)), (.13, .2, .2), Matrix.Rotation(math.atan2(D.y, D.x), 3, 'Z'), 16); m.bol('diep', 'schelp', B+V((0, 0, 2.9)), (.13, .2, .16), Matrix.Rotation(math.atan2(D.y, D.x), 3, 'Z'), 12)
     for a, b, r in (((0, .5, 3.65), (.1, .45, 4.42), .23), ((-.3, .42, 3.65), (-.46, .36, 4.14), .14), ((.24, .3, 3.62), (.38, .18, 3.98), .13), ((-1.25, .1, 2.75), (-1.36, 0, 3.36), .16), ((-1.18, -.25, 2.75), (-1.3, -.4, 3.02), .1), ((-.66, -1.35, 2.2), (-.7, -1.5, 2.68), .14), ((1.0, -1.1, 2.15), (1.08, -1.28, 2.52), .13), ((1.62, -.1, 2.15), (1.78, -.14, 2.66), .14), ((.92, -.55, 2.8), (.96, -.65, 3.12), .1), ((1.5, 1.05, 2.15), (1.66, 1.15, 2.62), .15), ((-1.5, 1.0, 2.15), (-1.66, 1.1, 2.58), .14), ((-.5, 1.75, 2.2), (-.54, 1.95, 2.62), .14), ((.55, 1.45, 2.8), (.6, 1.6, 3.14), .12), ((0, 2.15, 2.1), (0, 2.3, 2.42), .1)): kristal(m, 'schelp', a, b, r)
     for x, y, z in ((-.95, -.95, 2.28), (1.3, -.75, 2.28), (-.7, -.5, 2.9), (.5, -.75, 2.9), (1.45, .65, 2.3), (-1.4, .7, 2.3), (.9, 1.35, 2.3), (-.9, 1.5, 2.3), (-.2, 1.65, 2.9)): bos(m, 'mos', 'schelp', (x, y, z), (.16, .14, .05), 4, .11, int(10*x+99))
+    for i in range(N0, len(m.v)): v = m.v[i]; g = 1+.14*max(0, min(1, (2.8-v.z)/1.1)); m.v[i] = V((v.x*g, .45+(v.y-.45)*(g if v.y > .45 else 1), 1.6+(v.z-1.6)*.86))   # de camera kijkt van boven: lager en onderaan breder, dan klopt het beeld met de tekening
     # kop: zware wenkbrauwen, brede bek met tanden
     def hoofd(p): return 'wit' if p.y < -1.2 and p.z < 1.62-.12*abs(p.x) and abs(p.x) < .52-.18*max(0, 1.3-p.z) else 'huid'
     m.lijf([((0, -1.0, 1.66), (.95, .68, .5)), ((0, -1.32, 1.3), (.62, .5, .48)), ((0, -1.35, 1.05), (.44, .4, .3))], hoofd, 'kop', lambda p: -.02-.3*(p.y < -1.2 and p.z < 1.34 and ((p.z*4.4) % 1 < .16 or ((p.x+.18*(int(p.z*4.4) % 2))*2.8) % 1 < .12)), voxel=.05, glad=8)

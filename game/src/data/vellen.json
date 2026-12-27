@@ -172,7 +172,7 @@
   "breedte": 2.8966,
   "hoogte": 2.3448,
   "kolommen": 16,
-  "lijf": 1.5,
+  "lijf": 1.3621,
   "rijen": 24,
   "voet": 0.1691
  },
@@ -503,7 +503,7 @@
     "fps": 11,
     "kolom": 16,
     "n": 8,
-    "pas": 0.369,
+    "pas": 0.367,
     "richtingen": 8,
     "rij": 0,
     "steun": [
@@ -537,7 +537,7 @@
   "breedte": 1.4483,
   "hoogte": 1.3103,
   "kolommen": 24,
-  "lijf": 0.7759,
+  "lijf": 0.7069,
   "rijen": 12,
   "voet": 0.1974
  },
@@ -847,7 +847,7 @@
     "fps": 11,
     "kolom": 16,
     "n": 8,
-    "pas": 0.391,
+    "pas": 0.392,
     "richtingen": 8,
     "rij": 0,
     "steun": [
@@ -881,7 +881,7 @@
   "breedte": 2.4138,
   "hoogte": 2.1379,
   "kolommen": 24,
-  "lijf": 1.4138,
+  "lijf": 1.2759,
   "rijen": 12,
   "voet": 0.1694
  },

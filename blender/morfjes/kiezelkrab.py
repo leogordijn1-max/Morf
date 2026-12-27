@@ -61,22 +61,23 @@ KLEUR = dict(huid='200617 6f202b a33130 c13f31 e45835', schaar='200617 854146 c1
 TOON = (.42, .72, .97); HUID = 'huid'; LIJN = DRAADKLEUR = '200617'; PLOOI = .28; ZACHT = ('wit',); DRAAD = (); DRADEN = []; NAAD = [('steen', ('huid', 'wit', 'schaar')), ('steenl', ('huid', 'wit')), ('schaar', ('huid', 'wit'))]; GEWICHT = dict(wit=1.1)
 globals().update(oogset('rond', '14030f', 'ffffff', '14030f', 'f6a20b', 'fbc94a'))
 LOOPDRAAI = 55                                            # krabben lopen schuin
-OOGPATROON = dict(OOGPATROON, open=['.NNNN.', 'NBDDBN', 'BDWDDB', 'BDDDDB', 'NBDDBN', '.NNNN.'], half=['......', 'NNNNNN', 'BDWDDB', 'BDDDDB', 'NBBBBN', '.NNNN.'])
+OOGMAAT = (7, 7); OOGPATROON = dict(open=['..NNN..', '.NBBBN.', 'NBWDDBN', 'NBDDDBN', 'NBDDDBN', '.NBBBN.', '..NNN..'], half=['.......', '.......', 'NNNNNNN', 'NBDDDBN', 'NBDDDBN', '.NBBBN.', '..NNN..'], dicht=['.......', '.......', '.......', 'N.....N', 'NN...NN', '.NNNNN.', '.......'], blij=['.......', '.......', '.NNNNN.', 'NN...NN', 'N.....N', '.......', '.......'], knijp=['.......', 'NN.....', '..NNN..', '....NNN', '..NNN..', 'NN.....', '.......'])
 SNUIT = dict(delen=('mond',), onder='wit', breed=5, kleur=dict(H='a85f55', N='4c1729', R='a83a48', P='ee6f78')); SNUITPATROON = dict(open=['N...N', '.NNN.'], groot=['NNNNN', 'NRPRN', '.NNN.'], dicht=['.....', '.NNN.'])
-P, T, SR = (.98, -1.2, 1.02), (.5, -1.95, .12), .46
-L = Kruiper(midden=(.2, 1.0), kop=(-.6, 1.15), kruin=(-1.1, 1.9), poten=[((.75, -.35, .95), (1.2, -.4, 1.1), (1.25, -.45, .1)), ((.85, .3, .9), (1.45, .4, 1.05), (1.68, .5, .1)), ((.75, .95, .85), (1.2, 1.2, 1.0), (1.4, 1.4, .1))], schaar=[(.75, -.6, .95), (1.02, -.95, 1.05), P, T], aanval='schaar', pas=.95, til=.3, zij=55, intrek=.35, slaapschaar=20, extra={'schelp': ((0, .2, 1.6), (0, .2, 2.6), 'lijf'), 'duim.L': duimbot(P, T, SR)})
+P, T, SR = (.98, -1.2, 1.02), (.52, -1.95, .12), .43
+L = Kruiper(midden=(.2, 1.0), kop=(-.6, 1.15), kruin=(-1.1, 1.9), poten=[((.75, -.35, .95), (1.4, -.4, 1.05), (1.5, -.5, .1)), ((.85, .3, .9), (1.65, .4, 1.0), (1.95, .55, .1)), ((.75, .95, .85), (1.4, 1.3, .95), (1.62, 1.6, .1))], schaar=[(.75, -.6, .95), (1.02, -.95, 1.05), P, T], aanval='schaar', pas=.95, til=.3, zij=55, intrek=.35, slaapschaar=20, extra={'schelp': ((0, .2, 1.6), (0, .2, 2.6), 'lijf'), 'duim.L': duimbot(P, T, SR)})
 KN = knipas(P, T); BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {}
 def bouw(m):
     m.lijf([((0, .2, 1.0), (1.1, 1.2, .55)), ((0, 1.25, .75), (.6, .5, .42))], lambda p: 'schaar' if p.y > .9 and (p.z*4.2) % 1 < .5 else 'huid', 'lijf', voxel=.08)
     m.buis('schaar', 'lijf', [(0, 1.3, 1.0), (0, 1.62, .7), (0, 1.55, .22)], [.4, .3, .04], 10, extra=[.1, -.05, -.1])
     M = (0, .2, 1.3); G = kiezels(M, 1.7, 40, 1, (.12, .235))
     def punt(t, a):
-        u = t*math.pi/2; c, s = c_(a), s_(a); zr = 1.45-.68*s if s > 0 else 1.45+.62*(-s)**1.8; q = V((1.74*c*s_(u)**1.12, .28+(1.68 if s > 0 else 1.92)*s*s_(u)**1.12, zr+(3.55-zr)*c_(u)**.95)); e, w = G(q); q += (q-V(M)).normalized()*.09*max(0, 1-e**3); return q-V((0, 0, .06*(t > .97)))
+        um = math.radians(74); u = t*um; g = s_(u)/s_(um); h = (c_(u)-c_(um))/(1-c_(um)); c, s = c_(a), s_(a); zr = 1.3-.6*s if s > 0 else 1.3+.86*(-s)**2.2   # loopt naar onderen breed uit, met een boog boven het gezicht
+        q = V((1.98*c*g, .28+.22*h+(1.74 if s > 0 else 1.78)*s*g, zr+(3.12-zr)*h**.92)); e, w = G(q); q += (q-V(M)).normalized()*.09*max(0, 1-e**3); return q-V((0, 0, .06*(t > .97)))
     def toon(p): e, w = G(p); return -.2+.13*(p.z-2.2)+((.06+.2*w-.06*e) if e < 1 else -.22 if e < 1.22 else .16*(cel(p, 1.7, 3)[1]-.5))
     koepel(m, lambda p: 'steenl' if (q := G(p))[0] < 1 and q[1] > .15 else 'steen', 'schelp', punt, extra=toon)
-    for x, y, z, r in ((1.12, -.5, 2.6, .2), (-1.0, -.2, 2.8, .24), (1.42, .5, 2.15, .24), (.5, 1.45, 2.3, .24)): m.bol('steenl', 'schelp', (x, y, z), r, n=10, extra=.05)
+    for x, y, z, r in ((1.12, -.5, 2.2, .2), (-1.05, -.1, 2.32, .24), (1.5, .5, 1.85, .24), (.5, 1.5, 1.85, .24)): m.bol('steenl', 'schelp', (x, y, z), r, n=10, extra=.05)
     m.lijf([((0, -.92, 1.32), (1.12, .78, .72)), ((0, -1.3, 1.1), (.72, .42, .36))], lambda p: 'wit' if p.y < -1.1 and p.z < 1.3+.1*min(1, abs(p.x)*2)-.25*max(0, abs(p.x)-.6) and abs(p.x) < .9 else 'huid', 'kop', voxel=.06)
-    ogen(m, .55, 1.56, .29, .31, draai=.6, uit=0); m.ankers['snuit'] = m.voor(0, 1.3); m.bol('mond', 'kop', m.voor(0, 1.2), (.12, .03, .03), n=8)
+    ogen(m, .52, 1.6, .34, .35, draai=.6, uit=0); m.ankers['snuit'] = m.voor(0, 1.3); m.bol('mond', 'kop', m.voor(0, 1.2), (.12, .03, .03), n=8)
     for x, z in kant:
         for i, g in enumerate(L.poten_, 1): krabpoot(m, 'schaar', 'schaar', i, x, z, g, .22, 1, -.06)
         m.buis('schaar', ['boven'+z, 'onder'+z], [zij(x, p) for p in ((.7, -.5, .95), (.95, -.85, 1.05), (1.0, -1.15, 1.05))], [.2, .24, .24], 10, extra=[-.2, -.05, -.2]); schaar(m, 'schaar', 'schaar', x, z, P, T, SR, .06)
