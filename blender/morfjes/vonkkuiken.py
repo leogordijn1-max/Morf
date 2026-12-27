@@ -13,8 +13,8 @@ def _afstand(p, om):
     p = V((*p, 0)); r = 9
     for a, b in zip(om, om[1:]+om[:1]): a, b = V((*a, 0)), V((*b, 0)); t = max(0, min(1, (p-a).dot(b-a)/max(1e-9, (b-a).length_squared))); r = min(r, (p-a.lerp(b, t)).length)
     return r
-def plak(m, mat, bot, om, dik=.05, gaten=(), res=.13, extra=0, af=None):
-    """Plaat met een getekende omtrek (u, v), met gaten. mat en extra mogen een functie van (u, v) zijn. af(u, v, w) zet het punt in de ruimte; standaard staat de plaat in het voorvlak. dik is ook de laag: dikker ligt aan beide kanten bovenop."""
+def plak(m, mat, bot, om, dik=.05, gaten=(), res=.13, extra=0, af=None, lijnen=()):
+    """Plaat met een getekende omtrek (u, v), met gaten. mat en extra mogen een functie van (u, v) zijn. af(u, v, w) zet het punt in de ruimte; standaard staat de plaat in het voorvlak. dik is ook de laag: dikker ligt aan beide kanten bovenop. lijnen: open lijnen waarlangs de driehoeken aansluiten, voor een gladde grens tussen twee kleuren."""
     af = af or (lambda u, v, w: V((u, w, v))); randen = []; om = [tuple(p) for p in om]
     for r in (om, *gaten):
         L = []
@@ -22,11 +22,12 @@ def plak(m, mat, bot, om, dik=.05, gaten=(), res=.13, extra=0, af=None):
         randen.append(L)
     P, E = [], []
     for L in randen: k = len(P); P += L; E += [(k+i, k+(i+1) % len(L)) for i in range(len(L))]
+    for L in lijnen: k = len(P); P += L; E += [(k+i, k+i+1) for i in range(len(L)-1)]
     us, vs = [p[0] for p in om], [p[1] for p in om]; u = min(us)
     while u < max(us):
         v = min(vs)
         while v < max(vs):
-            if _binnen((u, v), om) and all(_afstand((u, v), r) > res*.45 for r in (om, *map(list, gaten))): P.append((u, v))
+            if _binnen((u, v), om) and all(_afstand((u, v), r) > res*.45 for r in (om, *map(list, gaten), *lijnen)): P.append((u, v))
             v += res
         u += res
     Q, _, F, *_ = delaunay_2d_cdt([V(p).to_2d() for p in P], E, [], 0, 1e-5); mid = lambda f: (sum(Q[i][0] for i in f)/len(f), sum(Q[i][1] for i in f)/len(f)); F = [f for f in F if _binnen(mid(f), om) and not any(_binnen(mid(f), list(g)) for g in gaten)]

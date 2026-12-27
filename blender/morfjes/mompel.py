@@ -13,6 +13,7 @@ def oor(m, x, z, voet, maat=1, om=OOR, botten=('oor1', 'oor2'), buiten='huid', r
     zoom_ = [(u, v) for u, v in krimp(om, breed*maat*.45) if u > .1*maat or v > 1.2*maat]; m.buis(rand, B, [af0(u, v, dik) for u, v in zoom_], [(breed*maat*.55, dik+.05)]*len(zoom_), 8, op=(0, 1, 0), extra=[-.02+.12*v/top for u, v in zoom_])
     # binnenkant: ligt net voor de schelp, dus alleen van voren te zien; de voorste rand (naar de kop) blijft donker
     b = [(u, v) for u, v in krimp(om, breed*maat*1.15)]; b = [(max(u, voorrand*maat+.12*maat*v/top-.1*maat), v) for u, v in b]; plak(m, binnen, B, b, .03, res=.1, af=lambda u, v, w: af0(u, v, w*.6-.03), extra=lambda u, v: -.32 if abs(((v*1.3-u*.5)/maat*2.2) % 1-.5) > .44 else .02+.12*v/top)
+    return af0
 def glad2(om, n): L = glad([(u, v, 0) for u, v in om+om[:1]], n+1)[:-1]; return [(p.x, p.y) for p in L]
 def krimp(om, d):
     """Omtrek naar binnen schuiven."""

@@ -21,7 +21,7 @@ L = Zwever(midden=(.05, 1.9), borst=(-.1, 3.0), kop=(-.2, 3.55), kruin=(-.4, 4.5
            extra=keten('oor.L', [(.3, 0, 4.2), (.75, 0, 4.7), (.5, 0, 5.4)], 'kop') | {'arm.L': ((.55, -.35, 2.95), (.72, -.8, 2.45), 'lijf'), 'hand.L': ((.72, -.8, 2.45), (.72, -1.2, 2.2), 'arm.L'), 'dij.L': ((.38, .15, 1.6), (.42, 0, .95), 'lijf'), 'hanger.L': ((1.45, .1, 3.75), (1.45, .1, 2.8), 'vleugel1.L'), 'manen1': ((0, .5, 3.6), (0, .8, 2.4), 'lijf')} | rb)
 BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'oorvoet', 'oor1'); tussen(BOT, 'schouder', 'vleugel1')
 KEER = (1, 2, 3)   # naar rechts is het spiegelbeeld van naar links, dan staat de rook ook goed
-DRAAIMEE = beide('oorvoet', OORSTAND) | beide('schouder', (0, -14, (100, -8, 1, (0, .1, 0)), (16, 0), 0, (-12, 0), (86, -13, 1.08, (.68, -.02, 0)), 30)) | {'rookas': tuple((a, 0, g) for a, g in zip(CAMERA, (1, 1, .84, 1, 1, 1, .84, 1)))} | {'rook5s1': tuple((0, 0, .001 if i == 6 else 1) for i in range(8)), 'rook3s1': tuple((0, 0, 1, (.75 if i == 6 else 0, 0, 0)) for i in range(8))}
+DRAAIMEE = beide('oorvoet', (*OORSTAND[:6], (74, 0, 1.12, (0, -.08, 0)), OORSTAND[7])) | beide('schouder', (0, -14, (100, -8, 1, (0, .1, 0)), (16, 0), 0, (-12, 0), (86, -13, 1.08, (.68, -.02, 0)), 30)) | {'rookas': tuple((a, 0, g) for a, g in zip(CAMERA, (1, 1, .84, 1, 1, 1, .84, 1)))} | {'rook5s1': tuple((0, 0, .001 if i == 6 else 1) for i in range(8)), 'rook3s1': tuple((0, 0, 1, (.75 if i == 6 else 0, 0, 0)) for i in range(8))}
 DRAAIMEE = {b: (T[0], T[7], T[6], T[5], *T[4:]) for b, T in DRAAIMEE.items()}
 NAVEER = veren(BOT, 'oor', 2.8, .35, 10, 1) | veren(BOT, 'vleugel', 2.4, .5, 10, 2) | {'hanger.L': (2.2, .15, 40), 'hanger.R': (2.2, .15, 40), 'manen1': (2, .4, 14)}
 KROON = [(-.46, .07), (-.47, .3), (-.38, .08), (-.25, .06), (-.22, .28), (-.15, .06), (-.07, .08), (0, .5), (.07, .08), (.15, .06), (.22, .28), (.25, .06), (.38, .08), (.47, .3), (.46, .07), (.38, 0), (.15, -.02), (0, -.07), (-.15, -.02), (-.38, 0)]
@@ -50,7 +50,10 @@ def bouw(m):
     for x, z in kant:
         for a, b in (((.62, -.1, 3.2), (1.3, .0, 2.82)), ((.66, -.3, 3.1), (1.18, -.35, 2.62)), ((.6, .2, 3.1), (1.12, .35, 2.65))): pluk(m, 'huid', 'lijf', zij(x, a), zij(x, b), .24, .55, extra=.2)      # volle schouders
         for a, b in (((.42, .1, 2.15), (1.02, .1, 1.5)), ((.4, .1, 1.8), (.98, .16, 1.12)), ((.4, -.2, 1.95), (.8, -.42, 1.25)), ((.35, .4, 1.95), (.7, .75, 1.25))): pluk(m, 'huid', 'lijf', zij(x, a), zij(x, b), .22, .55, extra=.25)      # heupvacht waaiert uit
-        oor(m, x, z, (.28, .02, 4.12), .74, om=[(-.08, -.1), (.12, .35), (.12, .85), (-.12, 1.72), (.45, 1.6), (.95, 1.2), (1.18, .7), (1.2, .1), (1.02, .22), (.88, -.02), (.7, .12), (.45, -.12)], buiten='huid', rand='rand' if 'rand' in KLEUR else 'huid', breed=.07, voorrand=.24)
+        # oor: holle voorrand als een hoorn, bol vlies met ribben en een geschulpte onderkant
+        VR = [(.0, -.1), (.22, .3), (.42, .7), (.44, 1.08), (.26, 1.44), (-.1, 1.78)]; ao = oor(m, x, z, (.28, .02, 4.12), .74, om=VR+[(.42, 1.66), (.9, 1.4), (1.21, .94), (1.33, .42), (1.34, -.02), (1.1, .2), (.88, -.04), (.69, .16), (.46, -.1)], buiten='huid', rand='huid', breed=.07, voorrand=-1)
+        OB = ['oor1'+z, 'oor2'+z]; op_ = lambda u, v, w: ao(u*.74, v*.74, w); H_ = [(p.x, p.y) for p in glad([(*p, 0) for p in VR], 14)]; m.buis('huid', OB, [op_(u+.03, v, -.03) for u, v in H_], [.12-.0075*i for i in range(14)], 10, op=(0, 1, 0), extra=[.02+.02*i for i in range(14)])
+        for a, b, c in (((.42, .95), (.8, 1.02), (1.17, .92)), ((.36, .6), (.75, .62), (1.24, .36)), ((.28, .4), (.6, .32), (.88, .06))): m.buis('roze', OB, [op_(u, v, -.045) for u, v in (a, b, c)], [.035, .028, .012], 6, op=(0, 1, 0), extra=-.6)
         poot(m, 'huid', ('arm'+z, 'hand'+z), [zij(x, q) for q in ((.66, -.25, 3.05), (.88, -.6, 2.62), (.74, -.98, 2.32))], [.27, .22, .19], .06)
         for a in range(4): u = a/4*math.tau; pluk(m, 'manen', 'arm'+z, zij(x, (.8+.12*s_(u), -.6-.1*c_(u), 2.8)), zij(x, (.86+.26*s_(u), -.68-.22*c_(u), 2.36)), .15, .6, op=(s_(u), -c_(u), 0), extra=-.1)
         m.bol('huid', 'hand'+z, zij(x, (.72, -1.08, 2.28)), (.23, .2, .17), n=14, extra=.12)

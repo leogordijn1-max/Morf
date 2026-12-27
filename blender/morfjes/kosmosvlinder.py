@@ -13,6 +13,16 @@ LA = [(.3, 2.15), (.42, 1.3), (.74, .98), (1.2, 1.2), (1.8, 1.42), (2.42, 1.36),
 L = Zwever(midden=(.1, 2.3), borst=(0, 2.7), kop=(-.05, 2.9), kruin=(-.15, 3.6), vleugel=[SCH, (1.3, .25, 3.35), (2.1, .25, 3.8), (2.86, .25, 3.95)], zweef=.35, slagen=2, uitslag=17, vouw=0, slaaphoek=16,
            extra={'onderv.L': (SCH, (1.6, .3, 1.75), 'vleugel1.L'), 'achterlijf': ((0, .12, 2.45), (0, .1, 1.55), 'lijf'), 'hanger': ((0, .08, 1.52), (0, .08, 1.0), 'achterlijf'), 'maan': ((0, -.12, 4.02), (0, -.12, 4.4), 'lijf')}
            | keten('spriet.L', [(.14, -.15, 3.46), (.6, -.15, 3.68), (.93, -.15, 4.1), (.84, -.15, 4.68)], 'kop') | keten('linta.L', lijn3([LA[0], LA[2], LA[4], LA[7]]), 'lijf') | keten('lintb.L', lijn3([LB[0], LB[2], LB[4], LB[6]]), 'lijf'))
+def binnenlijn(R, d, om):
+    """Lijn op afstand d binnen de rand R (looprichting: binnen is rechts), met ronde bochten."""
+    from vonkkuiken import _binnen
+    N = [V((b[1]-a[1], a[0]-b[0], 0)).normalized() for a, b in zip(R, R[1:])]; U = []
+    for i, p in enumerate(R):
+        a, b = N[max(0, i-1)], N[min(len(N)-1, i)]
+        for k in ((0,) if a.dot(b) > .97 else (0, .25, .5, .75, 1)):
+            n = a.lerp(b, k); n = n.normalized() if n.length > .05 else a; q = (p[0]+n.x*d, p[1]+n.y*d)
+            if _lijn(q, R) > d*.98 and _binnen(q, om) and _lijn(q, om+om[:1]) > .02 and (not U or math.dist(q, U[-1]) > .03): U.append(q)
+    return U
 BOT, VOETEN = L.BOT, L.VOETEN; [tussen(BOT, a, b) for a, b in (('schouder', 'vleugel1'), ('sprietvoet', 'spriet1'), ('voeta', 'linta1'), ('voetb', 'lintb1'))]
 DRAAIMEE = beide('schouder', VS) | beide('sprietvoet', (0, -10, (112, 4), 10, 0, -10, (66, 20), 20)) | beide('voeta', (0, -8, (92, -2, .001), 16, 0, -8, (90, -2, 1.16), 26)) | beide('voetb', (0, -8, (92, -14, .001), 16, 0, -8, (90, -13, 1.12), 26)) | beide('onderv', (0, 0, (0, -8), 0, 0, 0, (0, -14, .86), 0)) | {'maan': CAMERA, 'achterlijf': (0, 0, -48, 0, 0, 0, 48, 0)}
 NAVEER = veren(BOT, 'spriet', 3.2, .35, 14, 2) | veren(BOT, 'onderv', 4, .5, 12, 1) | {'onderv.L': (3.6, .5, 12), 'onderv.R': (3.6, .5, 12), 'hanger': (2.4, .25, 30)} | veren(BOT, 'linta', 2.4, .4, 18, 1) | veren(BOT, 'lintb', 2.2, .4, 18, 1)
@@ -37,17 +47,18 @@ def bouw(m):
         for i in range(3, 20):                             # dichte veer: in het midden breed, smal naar de punt
             d = (P[i+1]-P[i-1]).normalized(); q = V((d.z, 0, -d.x)); l = .04+.15*s_(((i-2)/18.5)**.8*math.pi); [m.buis('lila', S, [zij(x, P[i]), zij(x, P[i]+q*e*l*.6+d*l*.45), zij(x, P[i]+q*e*l+d*l*1.1)], [.045, .036, .012], 6, extra=.1-.25*(i % 2)) for e in (1, -1)]
         # vleugels: gouden zoom, paarse ring, nachthemel met maan, nevel en sterren
-        def vleugel(kant_, schulp, bot, y, zoom, ring, extra_mat):
-            R = boogjes(schulp, -.16); voor = [(p.x, p.y) for p in glad([(*p, 0) for p in kant_], 14)]; om = voor+R[1:]
+        def vleugel(kant_, schulp, bot, y, zoom, ring, extra_mat, kaal=False, rond=()):
+            R = boogjes(schulp[:2], -.2, 8)[:-1]+boogjes(schulp[1:], .24, 8) if kaal else boogjes(schulp, .24, 8); voor = [(p.x, p.y) for p in glad([(*p, 0) for p in kant_], 14)]; om = voor+R[1:]; G = R[8:] if kaal else voor[9:]+R[1:]   # G: waar de gouden zoom loopt
             def kleur(u, v):
-                d = _lijn((u, v), R); q = extra_mat(u, v)
-                return 'goud' if d < zoom else 'lila' if _lijn((u, v), voor) < .055 else q if q else 'ring' if d < ring+.05*s_(9*u+5*v) else 'nacht'
-            def x_(u, v): d = _lijn((u, v), R); return .16*s_(14*d) if d < ring else .1*s_(6*u-4*v)
-            plak(m, kleur, bot, om, .035, res=.075, extra=x_, af=lambda u, v, w: V((x*(SCH[0]+u), SCH[1]+y+w, SCH[2]+v)))
+                q = extra_mat(u, v); return 'goud' if _lijn((u, v), G) < zoom else q if q else 'ring' if _lijn((u, v), R) < ring else 'nacht'
+            def x_(u, v): d = _lijn((u, v), R); return .1 if d < zoom else .05 if d < ring else .1*s_(6*u-4*v)
+            af = lambda u, v, w: V((x*(SCH[0]+u), SCH[1]+y+w, SCH[2]+v)); plak(m, kleur, bot, om, .035, res=.1, extra=x_, af=af, lijnen=[binnenlijn(G, zoom, om), binnenlijn(R, ring, om), *rond])
+            m.buis('lila', bot, [af(*p, 0) for p in voor[:10 if not kaal else 14]], [.05]*(10 if not kaal else 14), 6, op=(0, 1, 0), extra=.05)
         A = lambda u, v, y=0: zij(x, (SCH[0]+u, SCH[1]+y, SCH[2]+v)); VB = [f'vleugel{i}{z}' for i in (1, 2, 3)]
+        NV = [(1.0+.62*c_(i/20*math.tau), .16+.36*s_(i/20*math.tau)) for i in range(21)]
         def nevel(u, v): q = V(((u-1.0)/.62, (v-.16)/.36, 0)); r = q.length; return 'ring' if r < 1 else None
-        vleugel([(.0, .02), (.44, .55), (.96, 1.04), (1.5, 1.34), (2.0, 1.46), (2.52, 1.2)], [(2.52, 1.2), (2.24, .76), (2.12, .34), (1.86, -.06), (1.48, -.4), (1.0, -.38), (.5, -.16), (.0, -.08)], VB, 0, .15, .36, nevel)
-        vleugel([(-.02, -.05), (.5, -.2), (1.1, -.4), (1.46, -.62), (1.66, -1.14)], [(1.66, -1.14), (1.2, -1.06), (.8, -1.34), (.4, -1.3), (.12, -.86), (-.04, -.4)], 'onderv'+z, .1, .13, .33, lambda u, v: None)
+        vleugel([(.0, .02), (.44, .55), (.96, 1.04), (1.5, 1.34), (2.0, 1.46), (2.52, 1.2)], [(2.52, 1.2), (2.24, .76), (2.12, .34), (1.86, -.06), (1.48, -.4), (1.0, -.38), (.5, -.16), (.0, -.08)], VB, 0, .15, .36, nevel, rond=[NV])
+        vleugel([(-.02, -.05), (.5, -.2), (1.1, -.4), (1.5, -.64), (1.74, -1.2)], [(1.74, -1.2), (1.2, -1.02), (.8, -1.34), (.4, -1.3), (.12, -.86), (-.04, -.4)], 'onderv'+z, .1, .13, .33, lambda u, v: None, kaal=True)
         for c, r, op, b, y in (((1.42, .8), .29, 20, VB, 0), ((.68, -.62), .25, 100, 'onderv'+z, .1)): plak(m, 'licht', b, [(c[0]+a, c[1]+e) for a, e in sikkel(r, op, .45)], .075, res=.09, af=lambda u, v, w, y=y: V((x*(SCH[0]+u), SCH[1]+y+w, SCH[2]+v)), extra=.08)
         K_ = [A(1.0+.46*(1-.86*i/29)*c_(.6+i/29*9.2), .16+.27*(1-.86*i/29)*s_(.6+i/29*9.2)) for i in range(30)]; m.buis('krul', VB, [A(.3, .1), A(.62, .4), A(1.0, .5)]+K_, [(.03, .08), (.045, .08), (.055, .08)]+[(.06-.0006*i, .08) for i in range(30)], 8, op=(0, 1, 0), extra=[.0]*3+[.012*i for i in range(30)])   # lichte nevelkrul
         for u, v, r in ((.92, .68, .11), (1.86, 1.0, .1), (1.72, .5, .09), (1.2, 1.08, .07), (.6, .42, .06)): ster(m, 'licht', VB, A(u, v), r, dik=.085, binnen=.32, extra=.15)
