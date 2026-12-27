@@ -24,6 +24,11 @@ L = Rob(romp=(-.6, 1.1), borst=(-1.65, 1.5), kop=(-1.95, 2.95), kruin=(-1.95, 3.
     | {k: v for n, g in GOLVEN.items() for k, v in keten(n, (PAD[n][0], PAD[n][9], PAD[n][15]), g[6]).items()})
 BOT, VOETEN = L.BOT, L.VOETEN
 NAVEER = {k: v for n in GOLVEN for k, v in veren(BOT, n, 1.9, .4, 14, 1).items()} | veren(BOT, 'kopvin', 2.4, .32, 20, 1) | {'kroon': (4.5, .3, 5), 'ketting': (2.6, .25, 16)} | {n+z: v for z in ('.L', '.R') for n, v in (('takken', (4, .3, 7)), ('snoer', (2.6, .25, 18)), ('waaier', (2.2, .4, 14)))}
+# per kijkrichting draait elke golf om zijn wortel, zodat je de krul van opzij ziet en niet als een witte balk; schuin en opzij waaien ze allemaal naar achteren, met lucht ertussen
+acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)     # voor, achter, schuin achter, opzij, schuin voor
+DRAAIMEE = {'golft1': acht(-60, -60, 78, 20, -28), 'golff1': acht(0, (0, 0, .02), 62, 6, -16)}
+for q in 'abcdeg':
+    zij_ = q in 'abcd'; DRAAIMEE['golf%s1.L' % q] = acht(0, 0 if zij_ else -46, 88 if zij_ else 62, 42 if zij_ else 14, 0); DRAAIMEE['golf%s1.R' % q] = acht(0, 0 if zij_ else 46, 0, -40 if zij_ else -14, -58 if zij_ else -30)
 DRADEN = [('kop', (x*.26, -2.5, 3.24+dz), (x*(.95-l*.1), -2.62, 3.2+dz*4)) for x in (1, -1) for dz, l in ((.02, 0), (-.07, 1))]
 SPIRAAL = lambda y, z, r, a, n=9, w=1: [(y+(r-r*.09*i)*c_(i*.75*w+a), z+(r-r*.09*i)*s_(i*.75*w+a)) for i in range(n)]
 STREPEN = [glad([(0, *q) for q in l], 20) for l in (SPIRAAL(-.1, 1.12, .42, -.6)[::-1]+[(.5, .62), (.75, .4)], SPIRAAL(1.0, .56, .24, -.4, 6)[::-1]+[(1.4, .3)], [(-1.9, 1.75), (-1.5, 2.0), (-1.05, 1.75)])]
@@ -39,15 +44,15 @@ def ribben(m, bot, wortel, rand, n, r=.075, van=.25):     # witte ribben over ee
     for j in range(1, n): a, b = A[j*4], B[j*4]; m.buis('zoom', bot, [a.lerp(b, t) for t in (van, .6, .98)], [.03, r, r*.9], 6)
 def golf(m, naam):
     """Brekende golf: donker aan de binnenkant, helder naar buiten, met een schuimkop op de bolle kant."""
-    g, P = GOLVEN[naam], PAD[naam]; N, n = len(P), 14; as_ = as_van(g[1]); R = dikte(N, g[5]*1.05, g[5]*1.08, .42, .07); bot = schakels(BOT, naam) or [naam+'1']; vs, fs, ms, ex, buiten = [], [], [], [], []; vlak = False
+    g, P = GOLVEN[naam], PAD[naam]; N, n = len(P), 14; as_ = as_van(g[1]); R = dikte(N, g[5]*.92, g[5]*.95, .38, .06); bot = schakels(BOT, naam) or [naam+'1']; vs, fs, ms, ex, buiten = [], [], [], [], []; vlak = False
     for k, p in enumerate(P):
         t = (P[min(N-1, k+1)]-P[max(0, k-1)]).normalized(); u = t.cross(as_); q = k/(N-1); buiten.append(u)
-        for i in range(n): c, s = c_(i/n*math.tau), s_(i/n*math.tau); vs.append(p+u*c*R[k]+as_*s*R[k]*(.5+.1*(c > 0))); ex.append(-.36+.42*q+.24*c+.1*(abs(s) > .8)*(i % 2))
+        for i in range(n): c, s = c_(i/n*math.tau), s_(i/n*math.tau); vs.append(p+u*c*R[k]+as_*s*R[k]*(.5+.1*(c > 0))); ex.append(-.62+.75*q+.3*c+.22*s_(5*math.atan2(s, c)+3*q))
     for k in range(N-1):
-        for i in range(n): c = c_((i+.5)/n*math.tau); q = k/(N-1); fs.append([k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i]); ms.append('schuim' if q > (.8 if vlak else .36) and c > .92-1.35*(q-.36) else 'golf')
+        for i in range(n): c = c_((i+.5)/n*math.tau); q = k/(N-1); fs.append([k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i]); ms.append('schuim' if q > (.8 if vlak else .4) and c > .95-1.0*(q-.4) else 'golf')
     fs += [list(range(n))[::-1], [(N-1)*n+i for i in range(n)]]; ms += ['golf', 'schuim']; m.erbij(vs, fs, ms, bot, ex)
     if not vlak:
-        for j, k in enumerate((9, 11, 13, 15, 17, 19)): r = g[5]*(.3, .4, .44, .42, .38, .32)[j]; C = P[k]+buiten[k]*R[k]*.78; m.bol('schuim', bot, C, (r, r, r*.9), n=10, extra=lambda v, C=C, r=r: .02+.16*(v.z-C.z)/r)
+        for j, k in enumerate((10, 12, 14, 16, 18, 20)): r = g[5]*(.26, .34, .38, .37, .33, .27)[j]; C = P[k]+buiten[k]*R[k]*.8; m.bol('schuim', bot, C, (r, r, r*.9), n=10, extra=lambda v, C=C, r=r: .02+.16*(v.z-C.z)/r)
 def koraaltak(m, bot, lijnen, r=.095):
     for l in lijnen: P = glad(l, 6); m.buis('koraal', bot, P, [r, r, r*.95, r*.9, r*.85, r*.8], 8, extra=.04); m.bol('koraal', bot, P[-1], r*1.12, n=8, extra=.14)
 def snoer(m, bot, punten, n, r=.105):
@@ -68,7 +73,7 @@ def bouw(m):
     for i in range(9): q = (i-4)/4; m.bol('kraal', 'ketting' if abs(q) < .8 else 'borst', m.voor(q*.74, 2.16-.44*(1-q*q), .04), .125+.045*(i == 4), n=10, extra=.08)
     # onderlaag van de manen, met een lichte stroom over de rug
     stroom = lambda p: abs(p.x-.24*s_(3.1*p.z+.6))
-    m.lijf([((0, -1.2, 3.75), (.62, .45, .6)), ((0, -1.35, 3.3), (.78, .55, .75)), ((0, -.75, 2.75), (1.05, .95, .95)), ((0, .1, 2.2), (.95, 1.1, .75)), ((0, .9, 1.65), (.62, .85, .5)), ((0, 1.45, 1.2), (.32, .5, .34))], lambda p: 'schuim' if p.y > -.9 and stroom(p) < .1 else 'golf', ['manen'], lambda p: -.3+.24*s_(7*(p.z+.45*p.y)+3*abs(p.x))+(.55 if p.y > -1 and stroom(p) < .3 else 0), voxel=.08)
+    m.lijf([((0, -1.25, 3.65), (.5, .4, .5)), ((0, -1.35, 3.25), (.66, .5, .66)), ((0, -.85, 2.7), (.86, .8, .82)), ((0, 0, 2.1), (.78, .95, .62)), ((0, .8, 1.6), (.52, .8, .44)), ((0, 1.4, 1.15), (.3, .5, .32))], lambda p: 'schuim' if p.y > -.9 and stroom(p) < .16 else 'golf', ['manen'], lambda p: -.3+.24*s_(7*(p.z+.45*p.y)+3*abs(p.x))+(.55 if p.y > -1 and stroom(p) < .4 else 0), voxel=.08)
     for n in GOLVEN: golf(m, n)
     m.lijf([((0, -1.95, 3.45), (.55, .56, .54)), ((0, -1.8, 3.2), (.5, .5, .5)), ((0, -2.4, 3.3), (.34, .4, .25))], kop, 'kop', toon, voxel=.05, glad=8)
     ogen(m, .32, 3.54, .19, .13, .5, scheef=10); m.ankers['snuit'] = m.voor(0, 3.44); m.bol('neus', 'kop', m.voor(0, 3.41), (.13, .09, .08), n=12); m.buis('neus', 'kop', [m.voor(q, 3.23-.05*s_(abs(q)/.24*math.pi), .01) for q in (-.24, -.16, -.08, 0, .08, .16, .24)], [.03]*7, 6)
@@ -94,7 +99,7 @@ def rol(h, k, n, graden=7, slagen=1, groot=0, op=0, na=1.1):
     f = slagen*k/n*math.tau
     for naam, g in GOLVEN.items():
         a = as_van(g[1]); S = schakels_van(naam); t = f-1.25*g[7]
-        for i, b in enumerate(S): q = graden*(1+.8*i)*s_(t-na*i)+op*(1+.5*i); h.bij(b, x=q*a.x, y=q*a.y)
+        for i, b in enumerate(S): q = graden*(.35 if naam == 'golft' else 1)*(1+.8*i)*s_(t-na*i)+op*(1+.5*i); h.bij(b, x=q*a.x, y=q*a.y)
         q = 1+groot+.035*graden/7*s_(t+.8); h.maat(S[0], q, q, q); q = 1+.06*graden/7*s_(t-.6); h.maat(S[1], q, q, q)
 def schakels_van(n): return [n[:-2]+i+n[-2:] for i in '12'] if n[-2] == '.' else [n+i for i in '12']
 def houding(h, naam, k, n):

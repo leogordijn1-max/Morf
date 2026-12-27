@@ -10,16 +10,26 @@ TOON = (.42, .72, .97); HUID = 'kop'; LIJN = DRAADKLEUR = '0d081e'; PLOOI = .28;
 globals().update(oogset('rond', '0d081e', 'ffffff', '0d081e', '4a7929', 'a7c606'))
 SNUIT = dict(delen=('neus',), onder='wit', breed=11, kleur=dict(H='8f6e51', N='2a1420', R='a83a48', P='ee6f78'))
 SNUITPATROON = dict(open=['....N.N....', '...........', '...NNNNN...', '.NN.....NN.', 'N.........N'], groot=['....N.N....', '...NNNNN...', '.NNRRRRRNN.', 'NRRRRRRRRRN', '.NPPPPPPPN.', '..NNNNNNN..'], dicht=['....N.N....', '...........', '..NNNNNNN..', '.N.......N.'])
+TH = .22                                                  # het boompje steekt met een vrije stam boven het mos uit
 SY = .4                                                   # het boompje staat midden op het schild
 # bladeren: richting in graden, begin (straal, hoogte), knik, punt, breedte. Rondom verdeeld, zodat het boompje van elke kant breed is
 BLAD = [(22, (.38, 3.5), (.95, 3.86), (1.5, 3.38), .37), (112, (.38, 3.5), (.95, 3.84), (1.5, 3.36), .37), (202, (.38, 3.5), (.95, 3.86), (1.5, 3.38), .37), (292, (.38, 3.5), (.95, 3.8), (1.45, 3.34), .37),
         (65, (.08, 3.95), (.6, 4.4), (1.12, 4.3), .34), (185, (.08, 3.95), (.6, 4.4), (1.15, 4.3), .34), (330, (.08, 3.95), (.6, 4.4), (1.12, 4.28), .34), (40, (.0, 4.0), (.2, 4.5), (.62, 4.92), .3)]
-def rond(a, r, z): return V((r*c_(math.radians(a)), SY+r*s_(math.radians(a)), z))
-extra = keten('stam', [(0, SY-.05, 2.7), (0, SY, 3.3), (0, SY, 3.95)], 'lijf') | {'staart1': ((0, 1.75, 1.05), (0, 2.1, 1.0), 'heup'), 'staart2': ((0, 2.1, 1.0), (0, 2.45, .85), 'staart1')}
+def rond(a, r, z): return V((r*c_(math.radians(a)), SY+r*s_(math.radians(a)), z+(TH if z > 3.2 else 0)))
+extra = keten('stam', [(0, SY-.05, 2.7), (0, SY, 3.3+TH*.5), (0, SY, 3.95+TH)], 'lijf') | {'staart1': ((0, 1.75, 1.05), (0, 2.1, 1.0), 'heup'), 'staart2': ((0, 2.1, 1.0), (0, 2.45, .85), 'staart1')}
 for i, (a, b, k, e, w) in enumerate(BLAD): extra |= keten(f'loof{"ABCDEFGH"[i]}', [rond(a, *b), rond(a, *k), rond(a, *e)], 'stam2' if i > 3 else 'stam1')
-L = Viervoeter(borst=(-.35, 1.25), heup=(1.25, 1.2), nek=(-.55, 1.35), kop=(-1.35, 2.2), kruin=(-1.6, 2.95), voor=[(.86, -.35, 1.35), (.9, -.22, .78), (.88, -.45, .24), (.88, -.95, .15)], achter=[(1.1, 1.45, 1.25), (1.2, 1.3, .75), (1.2, 1.55, .24), (1.2, 1.05, .15)], buik=.55, gang='stap', zwaar=.75, aanval='stamp', winst='brul', kin=.62, extra=extra)
-BOT, VOETEN = L.BOT, L.VOETEN; TAKKEN = [f'loof{q}' for q in 'ABCDEFGH']; NAVEER = veren(BOT, 'stam', 3.2, .4, 9, 1) | veren(BOT, 'staart', 3, .4, 18, 1)
-for q in TAKKEN: NAVEER |= veren(BOT, q, 2.7, .3, 18, 1)
+L = Viervoeter(borst=(-.35, 1.25), heup=(1.25, 1.2), nek=(-.55, 1.35), kop=(-1.35, 2.2), kruin=(-1.6, 2.95), voor=[(.86, -.35, 1.35), (.9, -.22, .78), (.88, -.45, .24), (.88, -.95, .15)], achter=[(1.1, 1.45, 1.25), (1.2, 1.3, .75), (1.2, 1.55, .24), (1.2, 1.05, .15)], buik=.55, gang='stap', zwaar=.75, stap=.7, aanval='stamp', winst='brul', kin=.62, extra=extra)
+def platter(L, kx, ky, kz):
+    """Maakt een skelet iets lager en breder: de spritecamera kijkt 17 graden van boven en telt de diepte bij de hoogte op. Doe daarna hetzelfde met de vorm (platter_vorm)."""
+    f = lambda p: V((p[0]*kx, p[1]*ky, p[2]*kz)); g = lambda p: (p[0]*ky, p[1]*kz)
+    L.BOT = {n: (tuple(f(a)), tuple(f(b)), o) for n, (a, b, o) in L.BOT.items()}; L.voor, L.achter = [f(p) for p in L.voor], [f(p) for p in L.achter]; L.half *= ky
+    for q in ('borst', 'heup', 'nek', 'kop', 'kruin'): setattr(L, q, g(getattr(L, q)))
+    for q in ('buik', 'kin', 'L', 'til'): setattr(L, q, getattr(L, q)*kz)
+    L.stap *= ky; return kx, ky, kz
+def platter_vorm(m, k): m.v = [V((p[0]*k[0], p[1]*k[1], p[2]*k[2])) for p in m.v]; m.ankers = {n: V((p[0]*k[0], p[1]*k[1], p[2]*k[2])) for n, p in m.ankers.items()}
+PLAT = platter(L, 1.05, 1.03, .92); BOT, VOETEN = L.BOT, L.VOETEN; TAKKEN = [f'loof{q}' for q in 'ABCDEFGH']; NAVEER = veren(BOT, 'stam', 3.2, .4, 9, 1) | veren(BOT, 'staart', 3, .4, 18, 1)
+for q in TAKKEN: NAVEER |= veren(BOT, q, 2.7, .3, 12, 1)
+DRAAIMEE = {'kop': (0, 0, 0, 0, (0, 0, 1, (0, 0, -.4)), 0, 0, 0)}   # van achteren piepen de ogen anders boven het mos uit
 
 def dakblad(m, mat, onder, nerf, bot, pad, breed, op=(0, 0, 1), helling=.55, dik=.05, n=13):
     """Groot blad met een nok op de nerf en aflopende helften: van alle kanten te zien, met een donkere onderkant."""
@@ -65,12 +75,12 @@ def bouw(m):
             if rij == 0 and s_(a) < -.8: continue         # achter de nek blijft het steen vrij
             t = math.radians(hoek+(6 if i % 2 else -4)); kussen(m, 'mos', 'lijf', C+V((1.4*s_(t)*c_(a), 1.3*s_(t)*s_(a), 1.05*c_(t))), r*(1.08 if i % 2 else .95), (c_(a), s_(a)), i+20*rij)
     # boompje
-    m.buis('hout', ['stam1', 'stam2'], glad([(-.12, SY-.1, 2.55), (-.03, SY-.03, 2.95), (.06, SY, 3.3), (0, SY, 3.65), (.02, SY, 4.05)], 12), [.34, .27, .22, .19, .175, .165, .16, .15, .14, .13, .12, .1], 12, extra=.05)
+    m.buis('hout', ['stam1', 'stam2'], glad([(-.12, SY-.1, 2.55), (-.03, SY-.03, 2.95), (.1, SY, 3.3+TH*.5), (-.02, SY, 3.65+TH), (.02, SY, 4.05+TH)], 12), [.36, .29, .24, .21, .195, .185, .175, .165, .15, .14, .12, .1], 12, extra=.05)
     for a in (200, 320, 80): m.buis('hout', 'lijf', [rond(a, .05, 3.0), rond(a, .25, 2.86), rond(a, .48, 2.7)], [.12, .11, .07], 8)
     for i, (a, b, k, e, w) in enumerate(BLAD):
-        n = TAKKEN[i]; o = 'stam2' if i > 3 else 'stam1'; pb = rond(a, *b); m.buis('hout', o, glad([(0, SY, b[1]-.25), rond(a, b[0]*.6, b[1]-.12), pb+V((0, 0, .06))], 6), [.1, .09, .085, .08, .07, .06], 8, extra=.05)
+        n = TAKKEN[i]; o = 'stam2' if i > 3 else 'stam1'; pb = rond(a, *b); m.buis('hout', o, glad([(0, SY, b[1]-.25+TH), rond(a, b[0]*.6, b[1]-.12), pb+V((0, 0, .06))], 6), [.1, .09, .085, .08, .07, .06], 8, extra=.05)
         dakblad(m, 'loof', 'onder', 'nerf', [n+'1', n+'2'], [pb, rond(a, *k), rond(a, *e)], w, op=(0, 0, 1) if i < 7 else (-.5, -.75, .5), helling=.55 if i < 7 else .3)
-        if i < 4: dakblad(m, 'onder', 'onder', 'onder', n+'1', [pb, rond(a+26, .75, 3.42), rond(a+30, 1.12, 3.12)], .2, helling=.7)
+        if i < 4: dakblad(m, 'onder', 'onder', 'onder', n+'1', [pb, rond(a+26, .75, 3.5), rond(a+30, 1.05, 3.28)], .16, helling=.7)
     # kop: rond en geschubd, met een brede crème snuit
     def hoofd(p): return 'wit' if p.z < 2.56-.22*abs(p.x)+.12*min(0, p.y+1.75)*-1 and p.y < -1.42 else 'schub' if p.y > -1.75 and ruis(p, 5) > .2 else 'kop'
     m.lijf([((0, -1.62, 2.56), (.55, .54, .44)), ((0, -1.92, 2.36), (.46, .4, .29)), ((0, -1.45, 2.3), (.42, .4, .34))], hoofd, 'kop', lambda p: .05, voxel=.05, glad=8)
@@ -89,15 +99,16 @@ def bouw(m):
             for h, zz, s in ((74, .5, .16), (52, .32, .12)) if v else ((-20, .62, .17), (-52, .5, .13)): h = math.radians(h); u = V((x*s_(h), -c_(h), 0)) if v else V((x*c_(h), s_(h), 0)); m.bol('steen', b[1], c+u*.45+V((0, 0, zz)), (s, s, s*1.1), n=8, extra=.12)
         # crème schijf met een ring op de voorknie, iets naar buiten gedraaid zodat hij ook van opzij te zien is
         h = x*.5; u = V((s_(h), -c_(h), 0)); q = V((x*.86, -.42, .9))+u*.45; D = Matrix.Rotation(h, 3, 'Z')
-        def schijf(p, q=q, u=u): d = p-q; r = (d-u*d.dot(u)).length; return 'teken' if .12 < r < .2 else 'wit'
-        m.bol(schijf, 'boven'+z, q, (.32, .13, .32), D, 32, .1)
+        def schijf(p, q=q, u=u): d = p-q; r = (d-u*d.dot(u)).length; return 'teken' if .13 < r < .215 or r < .045 else 'wit'
+        m.bol(schijf, 'boven'+z, q, (.35, .13, .35), D, 56, .1)
+    platter_vorm(m, PLAT)
 ANIM = dict(STANDAARD, loop=dict(n=12, fps=11, richtingen=8), aanval=dict(n=11, fps=14, eenmalig=True), winst=dict(n=12, fps=9))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); kr = dict(rust=1, loop=1.3, winst=1.6, slaap=.7).get(naam, 0)
     for i, q in enumerate(TAKKEN):                        # elk blad wuift in zijn eigen maat op en neer
         a = math.radians(BLAD[i][0]); w = kr*(4*s_((1 if i % 2 else 2)*f+i*1.3)); w2 = kr*7*s_((1 if i % 2 else 2)*f+i*1.3-.9); [h.bij(q+j, x=-g*s_(a), y=g*c_(a)) for j, g in (('1', w), ('2', w2))]
     if naam == 'rust': h.bij('stam1', y=1.5*s_(f), x=1.2*s_(2*f)); h.bij('staart1', z=9*s_(2*f)); a = (1-c_(2*f))/2; h.schuif('nek', z=.05*a, y=-.03*a)
-    elif naam == 'loop': h.bij('stam1', y=-3*s_(f-.5), x=2*s_(2*f)); h.bij('staart1', z=14*s_(f)); h.bij('nek', x=3*s_(2*f+.3))
+    elif naam == 'loop': h.bij('stam1', y=-3.5*s_(f-.9), x=2*s_(2*f-.8)); h.bij('stam2', y=-3.5*s_(f-1.5), x=2*s_(2*f-1.4)); h.bij('staart1', z=14*s_(f)); h.bij('nek', x=3*s_(2*f+.3))
     elif naam == 'aanval':                                # het boompje zwiept mee in de klap
         g = K(t, (0, 0), (.4, -12), (.6, 8), (.7, 24), (.85, -6), (1, 0)); h.bij('stam1', x=g*.5); h.bij('stam2', x=g*.6)
         for i, q in enumerate(TAKKEN): a = math.radians(BLAD[i][0]); w = K(t, (.3, 0), (.6, -14), (.7, 26), (.85, -8), (1, 0)); h.bij(q+'1', x=-w*s_(a), y=w*c_(a))

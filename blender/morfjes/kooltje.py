@@ -26,24 +26,24 @@ def bouw(m):
         j = ruis(p, 5)*.09; x = abs(p.x)
         if p.z > 1.72 and p.z < 2.24-.12*max(0, 1-x/.3)*0+j*.6 and p.y < -.05+.25*(x > .6): return 'wit'
         return 'wit' if .85+1.25*x+j*2 < p.z < 1.8 and p.y < -.1 else 'vacht'
-    m.lijf([((0, -.05, 2.62), (.86, .78, .8)), ((0, -.62, 2.05), (.46, .5, .3)), ((.42, -.3, 2.08), (.52, .5, .36)), ((-.42, -.3, 2.08), (.52, .5, .36)), ((0, -.02, 1.7), (.44, .42, .4)), ((0, -.12, 1.3), (.52, .47, .5)), ((0, .3, .95), (.54, .55, .52)), ((0, .74, .62), (.62, .56, .55))], huid, SPINE, lambda p: .1*ruis(p, 1.6)+.12*max(0, p.z-2.9)-.12*max(0, 1-p.z/.9), voxel=.05, glad=8)
+    m.lijf([((0, -.05, 2.62), (.86, .78, .8)), ((0, -.62, 2.05), (.46, .5, .3)), ((.42, -.3, 2.08), (.52, .5, .36)), ((-.42, -.3, 2.08), (.52, .5, .36)), ((0, -.02, 1.7), (.5, .44, .42)), ((0, -.1, 1.3), (.6, .5, .5)), ((0, .3, .95), (.64, .58, .55)), ((0, .74, .62), (.7, .58, .55))], huid, SPINE, lambda p: .1*ruis(p, 1.6)+.12*max(0, p.z-2.9)-.12*max(0, 1-p.z/.9), voxel=.05, glad=8)
     for x, z in ((1, '.L'), (-1, '.R')):
         # wangharen en borstplukjes
-        for a, b, r in (((.72, -.38, 2.12), (1.3, -.2, 2.26), .17), ((.7, -.36, 1.98), (1.22, -.2, 1.98), .17), ((.58, -.4, 1.88), (1.0, -.25, 1.74), .16)): a, b = (V((x*q[0], q[1], q[2])) for q in (a, b)); m.buis('wit', 'kop', [a, a.lerp(b, .5), b], [r, r*.72, .02], 8, plat=.7)
+        for a, b, r in (((.7, -.38, 2.12), (1.18, -.24, 2.24), .23), ((.68, -.36, 1.98), (1.12, -.22, 1.95), .23), ((.56, -.4, 1.88), (.95, -.25, 1.7), .2)): a, b = (V((x*q[0], q[1], q[2])) for q in (a, b)); m.buis('wit', 'kop', [a, a.lerp(b, .5), b], [r, r*.72, .02], 8, plat=.7)
         for a, b in (((.26, -.42, 1.66), (.52, -.5, 1.42)), ((.14, -.5, 1.5), (.28, -.62, 1.12))): a, b = (V((x*q[0], q[1], q[2])) for q in (a, b)); m.buis('wit', 'borst', [a, a.lerp(b, .5), b], [.18, .13, .02], 8, plat=.6)
         # oor: grote schelp met paarse rand, rood van binnen en een lichte pluk
-        A = [V((x*q[0], q[1], q[2])) for q in ((.5, -.02, 2.75), (.68, .1, 3.1), (.82, .26, 3.55), (.9, .4, 3.95), (.95, .52, 4.3), (.97, .62, 4.62))]; B = [.42, .55, .54, .4, .22, .03]; nr = V((x*.62, -.78, .2)).normalized()
+        A = [V((x*q[0], q[1], q[2])) for q in ((.5, -.02, 2.75), (.68, .1, 3.1), (.82, .26, 3.55), (.9, .4, 3.95), (.95, .52, 4.3), (.97, .62, 4.62))]; B = [.42, .58, .6, .47, .28, .05]; nr = V((x*.62, -.78, .2)).normalized()
         def oorkleur(p, A=A, B=B, nr=nr, x=x):
             t = min(range(5), key=lambda i: abs((A[i].z+A[i+1].z)/2-p.z)); f = max(0, min(1, (p.z-A[t].z)/(A[t+1].z-A[t].z))); c = A[t].lerp(A[t+1], f); b = B[t]*(1-f)+B[t+1]*f; u = (p-c).length/max(b, .05)
             if u > .8 and p.z > 3.02: return 'rand'
             return 'rood' if (p-c).dot(nr) < -.01 and p.z < 3.5 and x*(p.x-c.x) > .1 and abs(p.z-3.15-.5*x*(p.x-c.x)) < .13 else 'oor'
         m.buis(oorkleur, lambda p, z=z: ['oor'+z, 'oortip'+z], A, [(b, .13 if i < 5 else .03) for i, b in enumerate(B)], 22, op=nr)
-        m.buis('rood', lambda p, z=z: ['oor'+z, 'oortip'+z], [q+nr*.1-V((0, 0, .06)) for q in A[:5]], [(.2, .07), (.36, .07), (.35, .07), (.22, .06), (.04, .03)], 16, op=nr); m.buis('wit', 'oor'+z, [q+nr*.16-V((x*.05, 0, .08)) for q in A[:4]], [(.1, .05), (.24, .06), (.2, .05), (.03, .02)], 12, op=nr, extra=.1)
+        m.buis('rood', lambda p, z=z: ['oor'+z, 'oortip'+z], [q+nr*.1-V((0, 0, .06)) for q in A[:5]], [(.2, .07), (.38, .07), (.38, .07), (.26, .06), (.06, .03)], 16, op=nr); m.buis('wit', 'oor'+z, [q+nr*.16-V((x*.05, 0, .08)) for q in A[:4]], [(.12, .05), (.27, .06), (.25, .05), (.05, .02)], 12, op=nr, extra=.1)
         # oog, van buiten naar binnen: rand, iris, pupil, glans
         o = 'oog'+z; e = 'l' if x > 0 else 'r'; D = Matrix.Rotation(x*.42, 3, 'Z'); C = m.voor(x*.45, 2.37, .02)
         for n, u, w in (('oog', (0, 0, 0), (.27, .1, .23)), ('iris', (0, -.05, 0), (.21, .08, .18)), ('pupil', (0, -.09, .01), (.09, .05, .13)), ('glans', (-.05, -.13, .07), (.045, .03, .045))): m.bol(n+e, o, C+D@V(u), w, D, 14)
         # poten: dij met rode strepen, slanke voorpoot, crèmekleurige voetjes
-        streep = lambda p, x=x: 'rood' if x*p.x > .62 and (.98 < p.z+.55*abs(p.y-.42) < 1.13 or (.68 < p.z+.5*abs(p.y-.55) < .8 and p.y > .25)) else 'poot'
+        streep = lambda p, x=x: 'rood' if x*p.x > .62 and (.94 < p.z+.55*abs(p.y-.42) < 1.14 or (.62 < p.z+.5*abs(p.y-.55) < .8 and p.y > .2)) else 'poot'
         m.bol(streep, 'dij'+z, (x*.56, .52, .68), (.34, .56, .52), Matrix.Rotation(-.12, 3, 'X'), 36, extra=lambda p: .06); m.buis('poot', lambda p, z=z: ['dij'+z, 'scheen'+z], [(x*.6, .2, .82), (x*.63, .2, .5), (x*.64, .18, .16)], [.24, .19, .17], 12, op=(0, 1, 0)); m.bol('wit', 'achterpoot'+z, (x*.64, -.02, .13), (.2, .32, .14), n=14, extra=.12)
         kous = lambda p: 'rood' if p.z < .52+.1*math.sin(p.x*26) and p.z > .3+.08*math.sin(p.x*26+1) else 'poot'
         m.buis(kous, lambda p, z=z: ['boven'+z, 'onder'+z], [V((x*.32, -.28, 1.25)), V((x*.33, -.24, .95)), V((x*.32, -.2, .7)), V((x*.31, -.3, .42)), V((x*.29, -.42, .16))], [.24, .22, .18, .165, .16], 14, op=(0, 1, 0)); m.bol('wit', 'voorpoot'+z, (x*.29, -.54, .13), (.19, .28, .14), n=14, extra=.12)
@@ -60,13 +60,16 @@ def bouw(m):
 
 ANIM = dict(rust=dict(n=16, fps=7, richtingen=8), loop=dict(n=8, fps=12, richtingen=8), aanval=dict(n=9, fps=16, eenmalig=True), geraakt=dict(n=7, fps=13, eenmalig=True), winst=dict(n=12, fps=13), slaap=dict(n=8, fps=4))
 PRENT = [0, 1, 2, 13, 14, 15]; KEER = (1, 2, 3)
+acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)      # voor, achter, schuin achter, opzij, schuin voor; naar rechts is het spiegelbeeld
+DRAAIMEE = {'staart1': acht((-14, 0, .88), (8, 0, .88), (105, 0, .88), (30, 0, .85), (0, 0, .88)), 'oor.R': acht(0, 0, 0, 0, 36)}   # staart altijd naast het lijf, het verste oor toont schuin zijn schelp
+VOETEN = [v+z for v in ('voorpoot', 'achterpoot') for z in ('.L', '.R')]
 s, c = math.sin, math.cos
 VP, AP = (.29, -.42, .15), (.64, .16, .16)                # voeten in zit
 def poten(h, voor, achter, pv=(0, 0), pa=(0, 0)):         # per kant (links, rechts) een verschuiving (x, y, z) van de voet
     for i, (x, z) in enumerate(((1, '.L'), (-1, '.R'))):
         a, b = voor[i], achter[i]; h.been('boven'+z, 'onder'+z, 'voorpoot'+z, (x*(VP[0]+a[0]), VP[1]+a[1], VP[2]+a[2]), (0, .9, .2), pv[i]); h.been('dij'+z, 'scheen'+z, 'achterpoot'+z, (x*(AP[0]+b[0]), AP[1]+b[1], AP[2]+b[2]), (0, -1, .5), pa[i])
 def vuur(h, k, n, groot=1, los=False):                    # flakkeren: gehele aantallen slagen, zodat de lus sluit
-    f = k/n*math.tau; a, b, e = (3, 4, 5) if n > 8 else (2, 3, 1)
+    f = k/n*math.tau; a, b, e = (3, 4, 5) if n > 8 else (1, 2, 1)
     h.draai('vlam', y=7*s(a*f)+4*s(b*f+1)); h.maat('vlam', groot*(1+.07*s(b*f)), groot*(1+.07*c(a*f)), groot*(1+.1*s(a*f+2))); h.draai('vlamtip', y=17*s(b*f+.6)+9*s(e*f), x=9*c(a*f)); h.maat('vlamtip', 1-.08*s(b*f), 1, 1+.2*s(b*f+1.3)+.1*c(e*f))
 def sta(h, hoog=0, helling=25, y=0): h.schuif('heup', y=y, z=.5+hoog); h.draai('heup', x=helling)
 O = (0, 0, 0)
@@ -75,15 +78,15 @@ def houding(h, naam, k, n):
     if naam == 'rust':                                    # zit, ademt, draait zijn oren los van elkaar en kwispelt traag met de vlam
         a = (1-c(2*f))/2; kijk = T(0, 0, 0, 0, 12, 22, 24, 24, 16, 4, 0, -10, -20, -20, -8, 0); h.maat('borst', 1+.03*a, 1+.03*a, 1+.012*a); d('kop', z=kijk, y=T(0, 0, 0, 0, 2, 6, 8, 8, 4, 0, 0, -3, -6, -5, -1, 0), x=-1.5*a); h.schuif('kop', z=.03*a)
         d('oor.L', z=T(0, 0, 0, 18, 26, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), y=T(0, 0, 0, 6, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)); d('oor.R', z=-T(0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 26, 20, 4, 14, 2, 0), y=-T(0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 9, 6, 0, 4, 0, 0))
-        d('staart1', z=9*s(f), y=-3*s(f)); d('staart2', y=-10*s(f-.7)); d('staart3', y=-12*s(f-1.3)); vuur(h, k, n); poten(h, (O, O), (O, O)); h.ogen = {2: 'dicht', 9: 'half', 10: 'dicht'}.get(k, 'open')
+        d('staart1', z=4*s(f), y=-3*s(f)); d('staart2', y=-6*s(f-.7)); d('staart3', y=-8*s(f-1.3)); vuur(h, k, n); poten(h, (O, O), (O, O)); h.ogen = {2: 'dicht', 9: 'half', 10: 'dicht'}.get(k, 'open')
     elif naam == 'loop':                                  # lichte draf: schuine paren poten tegelijk, vlam waait naar achteren
-        sta(h, .05*c(2*f), 25+3*s(2*f)); d('heup', x=25+3*s(2*f), z=4*s(f)); d('borst', z=-8*s(f)); h.wereld('nek', x=6); h.wereld('kop', x=4+3*s(2*f+.8), z=2*s(f)); p('oor', x=-10-5*s(2*f)); h.wereld('staart1', x=-12+6*s(2*f), z=8*s(f)); d('staart2', x=-14, z=8*s(f-.8)); d('staart3', x=-20); vuur(h, k, n); d('vlam', x=-28, y=8*s(2*f)); d('vlamtip', x=-22, y=14*s(3*f))
-        def stap(g): q = (g/math.tau) % 1; return (0, -.42+.84*q/.55, 0) if q < .55 else (0, .42-.84*(r := (q-.55)/.45), .3*s(r*math.pi))
+        sta(h, .1+.05*c(2*f), 27+3*s(2*f)); d('heup', x=27+3*s(2*f), z=4*s(f)); d('borst', z=-8*s(f)); h.wereld('nek', x=6); h.wereld('kop', x=4+3*s(2*f+.8), z=2*s(f)); p('oor', x=-10-5*s(2*f)); h.wereld('staart1', x=-4+5*s(f), z=4*s(f)); d('staart2', x=-6+5*s(f-.8), z=4*s(f-.8)); d('staart3', x=-8+6*s(f-1.6)); vuur(h, k, n); d('vlam', x=-10+7*s(f-2.2), y=7*s(f-2)); d('vlamtip', x=-12+10*s(f-3), y=12*s(2*f-1))
+        def stap(g): q = (g/math.tau) % 1; return (0, -.5+q/.48, 0) if q < .48 else (0, .5-(r := (q-.48)/.52)*r*(3-2*r), .32*s(r*math.pi))
         V1, V2 = stap(f), stap(f+math.pi); m = lambda q, y: (q[0], q[1]+y, q[2]); w = lambda q: 28*(q[2] > .05)
         poten(h, (m(V1, -.16), m(V2, -.16)), (m(V2, .72), m(V1, .72)), (w(V1), w(V2)), (w(V2), w(V1)))
     elif naam == 'aanval':                                # sluipt laag, springt, vlam laait op en zwiept mee over hem heen
         lucht = T(0, 0, 0, .7, 1.15, .75, 0, 0, 0); y = T(0, .25, .4, -.35, -.95, -1.15, -.9, -.4, 0); h.schuif('wortel', y=y); h.zweef = lucht; hl = T(22, 40, 46, -2, 14, 34, 34, 20, 0); h.schuif('heup', z=T(.3, .32, .34, .5, .5, .5, .4, .3, 0)); d('heup', x=hl); h.wereld('nek', x=T(4, 10, 10, 0, 10, 14, 8, 2, 0)); h.wereld('kop', x=T(0, 6, 8, -6, 2, 8, 4, 0, 0)); p('oor', x=T(-6, -24, -30, -34, -30, -18, 4, 0, 0))
-        G = T(1, 1.1, 1.15, 1.35, 1.6, 1.55, 1.3, 1.1, 1); vuur(h, k, n, G); h.wereld('staart1', x=T(0, 10, 16, -20, 20, 50, 30, 10, 0)); d('staart2', x=T(0, 0, 0, -10, 25, 40, 20, 5, 0)); d('staart3', x=T(0, -10, -14, -20, 20, 30, 10, 0, 0))
+        G = T(1, 1.1, 1.15, 1.35, 1.6, 1.55, 1.3, 1.1, 1); vuur(h, k, n, G); h.wereld('staart1', x=T(0, 10, 16, -20, 12, 40, 12, 2, 0)); d('staart2', x=T(0, 0, 0, -10, 15, 30, 8, 0, 0)); d('staart3', x=T(0, -10, -14, -20, 20, 30, 10, 0, 0))
         v = T((0, -.1, 0), (0, -.35, 0), (0, -.4, 0), (0, -.55, .5), (0, -.85, .35), (0, -.7, .05), (0, -.45, 0), (0, -.15, 0), O); a = T((0, .4, 0), (0, .5, 0), (0, .5, 0), (0, 1.1, .1), (0, 1.15, .45), (0, .7, .4), (0, .4, 0), (0, .2, 0), O); q = T(0, 0, 0, -20, -25, 10, 0, 0, 0); r = T(0, 0, 0, 60, 70, 30, 0, 0, 0); poten(h, (v, v), (a, a), (q, q), (r, r))
         h.ogen = T('open', 'half', 'half', 'open', 'open', 'open', 'open', 'open', 'open'); h.snuit = T('open', 'dicht', 'dicht', 'groot', 'groot', 'groot', 'groot', 'open', 'open')
     elif naam == 'geraakt':                               # duikt weg met platte oren; de vlam dooft bijna en laait weer op

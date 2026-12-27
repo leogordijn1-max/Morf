@@ -23,19 +23,23 @@ class Trots(Viervoeter):
     def poten(s, h, voor=((0, 0, 0),)*2, achter=((0, 0, 0),)*2, pv=(0, 0), pa=(0, 0)): v = lambda L, D: tuple(tuple(V(q)+V((0, d*s.stand, 0))) for q, d in zip(L, D)); Viervoeter.poten(s, h, v(voor, (.12, -.28)), v(achter, (.25, -.5)), pv, pa)
 G = (0, 2, 4, 5, 7); q_ = lambda L: [L[i] for i in G]
 L = Trots(borst=(-1.2, 1.85), heup=(.35, 1.75), nek=(-1.25, 2.3), kop=(-1.7, 3.05), kruin=(-1.8, 3.9), voor=[(.52, -1.3, 1.8), (.55, -1.08, 1.12), (.55, -1.48, .28), (.55, -1.85, .12)], achter=[(.5, .25, 1.7), (.62, -.12, 1.15), (.72, .66, .72), (.72, .55, .1)], buik=1.2, zwaar=.4, aanval='stamp', winst='brul', kin=1.2,
-          extra=keten('top', q_(TOP), 'heup') | keten('mid.L', q_(MID), 'heup') | keten('laag.L', q_(LAAG), 'heup') | keten('mv.L', MV[::2], 'nek') | keten('mz.L', MZ[1][::2], 'nek') | keten('ma.L', MA[0][::2], 'nek') | keten('kwast', [(0, 1.0, 1.35), (0, 1.45, 1.12), (0, 1.9, 1.05)], 'heup') | keten('oor.L', [(.42, -1.72, 3.5), (.84, -1.48, 3.86)], 'kop'))
+          extra=keten('top', q_(TOP), 'heup') | keten('mid.L', q_(MID), 'heup') | keten('laag.L', q_(LAAG), 'heup') | keten('mv.L', MV[::2], 'nek') | keten('mz.L', MZ[1][::2], 'nek') | keten('ma.L', MA[0][::2], 'nek') | keten('kwast', [(0, 1.0, 1.35), (0, 1.45, 1.12), (0, 1.9, 1.05)], 'heup') | keten('oor.L', [(.42, -1.72, 3.5), (.84, -1.48, 3.86)], 'kop') | {'hoorn.L': ((.24, -1.85, 3.7), (.5, -1.55, 3.9), 'kop')})
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {}
-for q, hz, hk in (('top', 2.6, 18), ('mid', 2.6, 18), ('laag', 2.6, 18), ('mv', 3, 14), ('mz', 3, 18), ('ma', 3, 18), ('kwast', 2.8, 16)): NAVEER |= veren(BOT, q, hz=hz, hoek=hk)
+# per kijkrichting: de staarten waaieren achter hem uit in plaats van over zijn lijf of naar de kijker toe; van voren blijft de hoogste staart achter de manen, zodat de horens vrij staan. Het verste hoorn draait mee tot je de haak ziet
+KEER = (1, 2, 3); acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)   # voor, achter, schuin achter, opzij, schuin voor; naar rechts is het spiegelbeeld
+DRAAIMEE = {'top1': acht((0, 0, .9, (0, 0, -1.1)), 0, 0, 0, 0), 'mid1.L': acht((-46, 12, .68), 0, 50, 12, 0), 'mid1.R': acht((46, -12, .68), 0, 0, -22, -45), 'laag1.L': acht((-46, 0, .68), 0, 48, 12, 0), 'laag1.R': acht((46, 0, .68), 0, 0, -22, -45),
+            'hoorn.L': acht(0, 0, 0, 0, 0), 'hoorn.R': acht(0, 0, 0, (0, 0, 1, (0, .22, -.36)), 34)}
+for q, hz, hk in (('top', 2.6, 10), ('mid', 2.6, 10), ('laag', 2.6, 10), ('mv', 3, 10), ('mz', 3, 12), ('ma', 3, 12), ('kwast', 2.8, 14)): NAVEER |= veren(BOT, q, hz=hz, hoek=hk)
 
 def staart(m, S, bot, op, breed, dik=.8):
     """Reusachtige vuurstaart: donkerrood aan de wortel, oranje, en een geel hart naar de krul toe, met strepen die meedraaien."""
     N = 28; P = glad(S, N); R = [breed*K(i/(N-1), (0, .25), (.4, 1), (.6, .95), (.78, .5), (.9, .2), (1, .04)) for i in range(N)]; w = V(op).normalized()
-    def warm(p): i = min(range(N), key=lambda i: (P[i]-p).length_squared); u = i/(N-1); d = p-P[i]; t = (P[min(N-1, i+1)]-P[max(0, i-1)]).normalized(); a = math.atan2(d.dot(w), d.dot(w.cross(t))); return K(u, (0, -1.45), (.3, -1.0), (.52, -.6), (.75, -.4), (1, -.75))+.3*s_(4*a+9*u)
+    def warm(p): i = min(range(N), key=lambda i: (P[i]-p).length_squared); u = i/(N-1); d = p-P[i]; t = (P[min(N-1, i+1)]-P[max(0, i-1)]).normalized(); a = math.atan2(d.dot(w), d.dot(w.cross(t))); return K(u, (0, -1.45), (.3, -1.0), (.52, -.6), (.75, -.4), (1, -.75))+.2*s_(3*a+4*u)*min(1, 4*(1-u))
     m.buis('staart', bot, P, [(r, max(.02, r*dik)) for r in R], 24, op=op, extra=warm)
     for i, kz, l in ((11, 1, .6), (15, 1, .62), (19, 1, .5), (14, -1, .5)):
         t = (P[i+1]-P[i-1]).normalized(); d = P[i]-(P[i-4]+P[i+4])/2; d = (d-w*d.dot(w)-t*d.dot(t)).normalized()*kz; a = P[i]+d*R[i]*.6; e = -.5-.01*i; lok(m, 'staart', bot, [a, a+d*l*.2+t*l*.45, a+d*l*.34+t*l*1.0], R[i]*.55, .7, .25, .9, op, 9, 9, [e-.06*q for q in range(9)])
 def krullok(m, S, bot, breed, op, heet=-.55):
-    P = glad(S, 18); m.buis('manen', bot, P, [(r := breed*K(i/17, (0, .7), (.35, 1), (.62, .55), (.82, .24), (1, .05)), max(.02, r*.75)) for i in range(18)], 14, op=op, extra=[heet-.5*(1-i/17)**1.5-(.25 if i > 15 else 0) for i in range(18)])
+    P = glad(S, 18); m.buis('manen', bot, P, [(r := breed*K(i/17, (0, .7), (.35, 1), (.62, .55), (.82, .24), (1, .05)), max(.02, r*.75)) for i in range(18)], 14, op=op, extra=[heet-.75*(1-i/17)**1.3+.15*i/17-(.2 if i > 16 else 0) for i in range(18)])
 def scheur(m, bot, ps, r=.05, extra=-.62): m.buis('lava', bot, ps, [r*(.5 if i in (0, len(ps)-1) else 1.1) for i in range(len(ps))], 7, extra=extra)
 def bouw(m):
     m.lijf([((0, -1.3, 1.85), (.62, .62, .62)), ((0, -.5, 1.75), (.5, .75, .46)), ((0, .28, 1.7), (.56, .58, .5)), ((0, -1.45, 2.4), (.48, .5, .6))], lambda p: 'rood' if p.z < 1.45+.08*s_(p.y*13) and -1 < p.y < .1 or p.z > 2.3 else 'vacht', ['heup', 'borst', 'nek'], lambda p: .12*ruis(p))
@@ -60,8 +64,8 @@ def bouw(m):
         for mt, a, b, r in (('rood', (.36, -2.0, 3.36), (.82, -1.7, 3.42), .15), ('rood', (.36, -1.95, 3.2), (.78, -1.65, 3.18), .15), ('wit', (.3, -2.1, 3.14), (.62, -1.85, 3.1), .12)): pluk(m, mt, 'kop', zij(x, a), zij(x, b), r, .6, (0, -.6, 1), extra=.05)
         O = Z((.4, -1.74, 3.46), (.54, -1.67, 3.6), (.7, -1.58, 3.73), (.88, -1.46, 3.9)); m.buis('rood', 'oor1'+z, O, [(.17, .08), (.21, .08), (.15, .07), (.02, .02)], 14, op=nr); m.buis('roze', 'oor1'+z, [q+nr*.09 for q in O[:3]]+[O[3].lerp(O[2], .4)+nr*.07], [(.1, .04), (.14, .04), (.09, .04), (.02, .02)], 12, op=nr, extra=.15)
         # horens met lavascheuren en een binnentak
-        P = glad(Z(*HOORN), 16); R = [K(i/15, (0, .21), (.45, .23), (.75, .14), (1, .02)) for i in range(16)]; m.buis('hoorn', 'kop', P, R, 14); lok(m, 'hoorn', 'kop', Z((.55, -1.45, 3.98), (.36, -1.42, 4.16), (.24, -1.44, 4.32), (.16, -1.5, 4.48)), .12, .9, .2, .9)
-        for w in (V((x*.35, -.85, .35)), V((x*.95, .15, .25)), V((-x*.2, .9, .3))): w.normalize(); scheur(m, 'kop', [P[i]+w*R[i]*.93+V((0, 0, .055*(-1)**j)) for j, i in enumerate((1, 3, 5, 7, 9, 11))], .045)
+        P = glad(Z(*HOORN), 16); R = [K(i/15, (0, .21), (.45, .23), (.75, .14), (1, .02)) for i in range(16)]; m.buis('hoorn', 'hoorn'+z, P, R, 14); lok(m, 'hoorn', 'hoorn'+z, Z((.55, -1.45, 3.98), (.36, -1.42, 4.16), (.24, -1.44, 4.32), (.16, -1.5, 4.48)), .12, .9, .2, .9)
+        for w in (V((x*.35, -.85, .35)), V((x*.95, .15, .25)), V((-x*.2, .9, .3))): w.normalize(); scheur(m, 'hoorn'+z, [P[i]+w*R[i]*.93+V((0, 0, .055*(-1)**j)) for j, i in enumerate((1, 3, 5, 7, 9, 11))], .045)
         # manen
         krullok(m, Z(*MV), ['mv1'+z, 'mv2'+z], .25, (x*.5, -1, .1), -.4)
         for S in MZ: krullok(m, Z(*S), ['mz1'+z, 'mz2'+z], .29, (x*.4, -.8, .5))
@@ -86,14 +90,14 @@ def waaier(h, k, n, groot=1, op=0, wild=1, slagen=1):
     f = k/n*math.tau
     for x, z in kant: h.bij('mid1'+z, x=15*op, y=x*4*op, z=-x*7*op); h.bij('laag1'+z, x=-7*op, z=-x*13*op); [h.maat(q+z, groot, groot, groot) for q in ('mid1', 'laag1')]
     h.bij('top1', x=9*op); h.maat('top1', groot, groot, groot)
-    for q, b in (('top', 0), ('mid.L', 1.3), ('mid.R', 2.2), ('laag.L', 2.9), ('laag.R', 4)): deinen(h, BOT, q, k, n, 4.5*wild, 'x', slagen, .9, b); deinen(h, BOT, q, k, n, 4*wild, 'y', slagen, .9, b+1.4)
+    for q, b in (('top', 0), ('mid.L', 1.3), ('mid.R', 2.2), ('laag.L', 2.9), ('laag.R', 4)): deinen(h, BOT, q, k, n, 4.5*wild*(.5 if q == 'top' else 1), 'x', slagen, .9, b); deinen(h, BOT, q, k, n, 4*wild, 'y', slagen, .9, b+1.4)
     for q, b in (('mv', 0), ('mz', .9), ('ma', 1.9)):
         for x, z in kant: deinen(h, BOT, q+z, k, n, 5*wild, 'y', slagen, 1, b+.6*x); deinen(h, BOT, q+z, k, n, 4*wild, 'x', slagen, 1, b+1.2)
     deinen(h, BOT, 'kwast', k, n, 5*wild, 'z', slagen)
 def houding(h, naam, k, n):
     f = k/n*math.tau; t = k/max(1, n-1); u = k/n; L.stand = dict(rust=1, aanval=K(t, (0, 1), (.3, 0), (.8, 0), (1, 1)), geraakt=1, winst=1).get(naam, 0); L.beweeg(h, naam, k, n); oor = lambda x=0, y=0: [h.bij('oor1'+z, x=x, y=q*y) for q, z in kant]
     if naam == 'rust': waaier(h, k, n); h.bij('oor1.L', z=K(u, (.15, 0), (.22, 16), (.3, 0))); h.bij('oor1.R', z=-K(u, (.6, 0), (.68, 16), (.78, 0)))
-    elif naam == 'loop': waaier(h, k, n, 1, -.1, 1.3); [h.bij(q+z, x=-9) for q in ('mv1', 'mz1', 'ma1') for x, z in kant]; oor(-10)
+    elif naam == 'loop': waaier(h, k, n, 1, -.1, .8); [h.bij(q+z, x=-9) for q in ('mv1', 'mz1', 'ma1') for x, z in kant]; oor(-10)
     elif naam == 'aanval': waaier(h, k, n, K(t, (0, 1), (.2, .94), (.5, 1.14), (.75, 1.12), (1, 1)), K(t, (0, 0), (.2, -.7), (.46, 1.2), (.72, 1.35), (1, 0)), K(t, (0, 1), (.3, .4), (.8, .4), (1, 1))); oor(K(t, (0, 0), (.25, -24), (.7, -18), (1, 0))); til = K(t, (.18, 0), (.46, 22), (.56, 21), (.68, 0)); [h.bij(q, x=til) for q in ('laag1.L', 'laag1.R', 'mid1.L', 'mid1.R', 'kwast1')]; h.bij('nek', x=K(t, (.18, 0), (.42, -12), (.66, 12), (1, 0)))
     elif naam == 'geraakt': waaier(h, k, n, K(t, (0, .95), (.25, .82), (.6, .85), (1, 1)), K(t, (0, -.2), (.25, -.9), (.6, -.6), (1, 0)), .8); oor(K(t, (0, -15), (.2, -30), (.6, -20), (1, 0)))
     elif naam == 'winst': r = K(u, (0, 0), (.15, -.5), (.35, 1), (.7, 1), (.9, 0)); waaier(h, k, n, 1+.13*max(0, r), r, 1.3, 2); h.bij('kop', x=13*max(0, r)); h.bij('nek', x=6*max(0, r)); h.bij('kwast1', x=12*max(0, r))

@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector as V
 from werkplaats import ruis, spiegel
 ID, NAAM = 'sprietje', 'Eikelpad'
 FRAME = (96, 88); PXU = 10.8; VOET = 18; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.9, 4.4; PRENTMAAT = (58, 61)
-KLEUR = dict(schild='3f1323 8f3f2b b8552d d97434 f0a042', groef='3f1323 3f1323 501d21 5c2422 713026', rand='2a0f1e 7e3224 a54b2d ca6430 e0803a', steel='2a0f1e 722d23 924026 c05d2d dc7c3d', kop='22321a 4f821f 76a01e 94ba1e b9d315', poot='22321a 4f821f 76a01e 94ba1e bcdd0b', vlek='1f3a16 2f5e1c 42741e 55891f 6a9c22', huid='1a1a20 242e26 303e2d 4c6a2a 6f9028',
+KLEUR = dict(schild='3f1323 8f3f2b b8552d d97434 f0a042', groef='3f1323 3f1323 501d21 5c2422 713026', rand='2a0f1e 5c2422 7e3224 a54b2d ca6430', steel='2a0f1e 722d23 924026 c05d2d dc7c3d', kop='22321a 4f821f 76a01e 94ba1e b9d315', poot='22321a 4f821f 76a01e 94ba1e bcdd0b', vlek='1f3a16 2f5e1c 42741e 55891f 6a9c22', huid='1a1a20 242e26 303e2d 4c6a2a 6f9028',
              wit='4a2a20 d0a160 e6c283 fee5ac fff3cc', buik='4a2a20 bc8250 dcad64 fadd9d fff0c0', blad='14401a 3f8a10 86b808 b5db04 d8f22a', nerf='14401a 2e7112 4f9410 7cb80c 9ccc10', neus='2a0f1e 2a0f1e 2a0f1e 3a1c22 5a3030', lijn='2a0f1e 2a0f1e 2a0f1e 2a0f1e 2a0f1e', roze='7a2030 be4243 df4d53 fc8281 ffa8a0', oogl='0e0211 0e0211 160618 200c20 3a2438', irisl='23480e 3b6112 4f8a14 6cb52d 9ada40', witl='b8b8a8 d8d8c8 f4f4ef fefdfc ffffff', glansl='ffffff ffffff ffffff ffffff ffffff')
 KLEUR |= {k[:-1]+'r': KLEUR[k] for k in ('oogl', 'irisl', 'witl', 'glansl')}
 TOON = (.42, .73, .99); HUID = 'kop'; LIJN = DRAADKLEUR = '2a0f1e'; PLOOI = .3; ZACHT = ('wit', 'buik'); DRAAD = (); DRADEN = []; NAAD = [('kop', ('huid', 'buik')), ('poot', ('huid', 'buik')), ('rand', ('kop', 'huid'))]; GEWICHT = dict(groef=1.35, vlek=1.2, neus=2, lijn=1.6, roze=1.4, blad=1.3, nerf=1.2, steel=1.2)
@@ -16,14 +16,17 @@ SNUITPATROON = dict(open=['...N.N...', '.........', 'N.......N', '.NNNNNNN.', '.
 BOT = spiegel({'wortel': ((0, 0, 0), (0, 0, .5), None), 'lijf': ((0, .3, 1.0), (0, -.5, 1.05), 'wortel'), 'schild': ((0, .1, 1.5), (0, .1, 2.6), 'lijf'), 'steel': ((0, -.1, 3.1), (.05, -.1, 3.65), 'schild'), 'bladg': ((.05, -.1, 3.6), (.6, -.15, 4.1), 'steel'), 'bladgtip': ((.6, -.15, 4.1), (1.2, -.2, 4.4), 'bladg'), 'bladk': ((.05, -.1, 3.6), (-.3, -.15, 3.92), 'steel'), 'bladktip': ((-.3, -.15, 3.92), (-.75, -.2, 4.12), 'bladk'),
     'nek': ((0, -.5, 1.2), (0, -1.0, 1.45), 'lijf'), 'kop': ((0, -1.0, 1.45), (0, -1.1, 2.3), 'nek'), 'kaak': ((0, -1.7, 1.15), (0, -2.1, 1.1), 'kop'), 'oog.L': ((.58, -1.9, 1.75), (.66, -2.2, 1.75), 'kop'), 'staart': ((0, 1.35, .8), (0, 2.1, .62), 'lijf'),
     'boven.L': ((.78, -.6, 1.05), (.84, -.68, .6), 'lijf'), 'onder.L': ((.84, -.68, .6), (.84, -.62, .2), 'boven.L'), 'voorpoot.L': ((.84, -.62, .2), (.84, -1.0, .15), 'onder.L'), 'dij.L': ((.78, .95, .95), (.86, .85, .55), 'lijf'), 'scheen.L': ((.86, .85, .55), (.86, .95, .2), 'dij.L'), 'achterpoot.L': ((.86, .95, .2), (.86, .57, .15), 'scheen.L')})
-NAVEER = {'steel': (3.2, .4, 12), 'bladg': (3.0, .32, 20), 'bladgtip': (2.6, .26, 28), 'bladk': (3.4, .32, 20), 'bladktip': (3.0, .26, 28), 'staart': (3, .4, 20)}
-SC, SR, ST = V((0, .05, 1.55)), V((1.85, 1.85, 1.66)), Matrix.Rotation(-.36, 3, 'X')   # eikeldop: midden, maat, van voren opgewipt
-RIJ = (5, 9, 13, 16, 18, 18)
+NAVEER = {'steel': (3.2, .4, 9), 'bladg': (3.0, .32, 12), 'bladgtip': (2.6, .28, 14), 'bladk': (3.4, .32, 12), 'bladktip': (3.0, .28, 14), 'staart': (3, .4, 14)}
+KEER = (1, 2, 3); VOETEN = [v+z for v in ('voorpoot', 'achterpoot') for z in ('.L', '.R')]
+acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)      # voor, achter, schuin achter, opzij, schuin voor; naar rechts is het spiegelbeeld
+DRAAIMEE = {'steel': acht(0, 0, -42, 72, 30), 'oog.R': acht(0, 0, 0, (0, 0, 1, (.22, .25, 0)), 0), 'oog.L': acht(0, 0, 0, (28, 0, 1, (.04, .2, 0)), 0)}   # de blaadjes staan van elke kant breed; opzij kijkt alleen het dichtste oog
+SC, SR, ST = V((0, .05, 1.63)), V((1.85, 1.85, 1.6)), Matrix.Rotation(-.43, 3, 'X')   # eikeldop: midden, maat, van voren opgewipt
+RIJ = (4, 7, 10, 12, 12, 12)
 def schub(p):                                             # dakpansgewijs: elke rij ligt over de volgende. Geeft de afstand tot de onderrand en of het een groef is
-    q = ST.inverted() @ (p-SC); q = V((q.x/SR.x, q.y/SR.y, q.z/SR.z)).normalized(); r = math.acos(max(-1, min(1, q.z)))/(math.pi/2)*4.6; a = math.atan2(q.y, q.x)/math.tau
+    q = ST.inverted() @ (p-SC); q = V((q.x/SR.x, q.y/SR.y, q.z/SR.z)).normalized(); r = math.acos(max(-1, min(1, q.z)))/(math.pi/2)*4.1; a = math.atan2(q.y, q.x)/math.tau
     for i, n in enumerate(RIJ):
         u = (a*n+.5*(i % 2)) % 1; e = i+.75+.42*(1-(2*abs(u-.5))**1.6)
-        if r < e: return e-r, e-r < .14 or (abs(u-.5) > .455 and r > i-.1)
+        if r < e: return e-r, e-r < .13 or (abs(u-.5) > .46 and r > i-.1)
     return 1, False
 
 def bouw(m):
@@ -31,10 +34,10 @@ def bouw(m):
     def onder(p): return ('groef' if abs((p.z*3.4) % 1-.5) > .44 and p.z > .55 else 'buik') if p.y < -.55 and abs(p.x) < .62 and p.z < 1.35 else 'vlek' if ruis(p, 3) > .45 else 'huid'
     m.lijf([((0, .15, 1.12), (1.35, 1.45, .6)), ((0, -.6, 1.0), (.8, .6, .55)), ((0, .9, .95), (.95, .75, .5))], onder, 'lijf', voxel=.07, glad=8)
     # eikeldop
-    n, h = 120, 34; dop = [SC+ST @ V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t))) for t in ((j+.02)/h*math.pi/2 for j in range(h+1)) for a in (i/n*math.tau for i in range(n))]
+    n, h = 144, 44; bol_ = lambda t, a: 1+.05*min(1, max(0, 1-schub(SC+ST @ V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t))))[0])); dop = [SC+ST @ (V((SR.x*math.sin(t)*math.cos(a), SR.y*math.sin(t)*math.sin(a), SR.z*math.cos(t)))*bol_(t, a)) for t in ((j+.02)/h*math.pi/2 for j in range(h+1)) for a in (i/n*math.tau for i in range(n))]
     vl = [(j*n+i, (j+1)*n+i, (j+1)*n+(i+1) % n, j*n+(i+1) % n) for j in range(h) for i in range(n)]; bodem = len(dop); dop.append(SC+ST @ V((0, 0, .12))); vl += [(h*n+(i+1) % n, h*n+i, bodem) for i in range(n)]
-    m.erbij(dop, vl, lambda p: 'huid' if (ST.inverted() @ (p-SC)).z < .1 and (p-SC).length < 1.5 else 'groef' if schub(p)[1] else 'schild', 'schild', extra=lambda p: .16-.3*min(1, schub(p)[0]))
-    R = [SC+ST @ V((1.8*math.cos(t), 1.8*math.sin(t), -.04)) for t in (i/36*math.tau for i in range(37))]; m.buis('rand', 'schild', R, [.17]*37, 10)
+    m.erbij(dop, vl, lambda p: 'huid' if (ST.inverted() @ (p-SC)).z < .1 and (p-SC).length < 1.5 else 'groef' if schub(p)[1] else 'schild', 'schild', extra=lambda p: (.17-.34*min(1, schub(p)[0])-.1*max(0, 1.7-p.z)))
+    R = [SC+ST @ V((1.8*math.cos(t), 1.8*math.sin(t), -.04)) for t in (i/36*math.tau for i in range(37))]; m.buis('rand', 'schild', R, [.12]*37, 10)
     m.buis('steel', lambda p: ['schild', 'steel'], [V((0, -.12, 2.95)), V((0, -.12, 3.2)), V((.03, -.1, 3.45)), V((.07, -.1, 3.72))], [.3, .2, .16, .17], 10)
     # blaadjes: plat, met nerf en een punt
     for bot, P, B in (('bladg', ((.05, -.1, 3.6), (.28, -.13, 3.85), (.6, -.17, 4.12), (.92, -.2, 4.32), (1.2, -.2, 4.44), (1.45, -.16, 4.46)), (.07, .3, .44, .4, .23, .02)), ('bladk', ((.05, -.1, 3.6), (-.12, -.13, 3.78), (-.33, -.17, 3.96), (-.55, -.2, 4.08), (-.75, -.2, 4.14), (-.92, -.18, 4.14)), (.06, .2, .29, .26, .15, .02))):
@@ -47,7 +50,7 @@ def bouw(m):
     m.ankers['snuit'] = m.voor(0, 1.42)
     for x in (-.1, .1): m.bol('neus', 'kop', m.voor(x, 1.5, .0), (.045, .04, .05), n=8)
     m.buis('lijn', 'kop', [m.voor(q, 1.14+.45*q*q, .01) for q in (-.42, -.28, -.14, 0, .14, .28, .42)], [.035]*7, 6); m.bol('roze', 'kaak', m.voor(0, 1.06, -.03), (.2, .08, .09), n=12)
-    m.buis('huid', 'staart', [V((0, 1.3, .85)), V((0, 1.65, .75)), V((0, 1.95, .66)), V((0, 2.2, .6))], [.3, .22, .12, .02], 10, extra=.1)
+    m.buis('poot', 'staart', [V((0, 1.3, .85)), V((0, 1.65, .75)), V((0, 2.05, .64)), V((0, 2.42, .6))], [.3, .24, .16, .02], 10, extra=.1)
     vl = lambda p: 'vlek' if ruis(p, 5) > .38 and p.z > .28 else 'poot'
     for x, z in ((1, '.L'), (-1, '.R')):
         o = 'oog'+z; e = 'l' if x > 0 else 'r'; D = Matrix.Rotation(x*.5, 3, 'Z'); C = m.voor(x*.58, 1.78, -.02)
@@ -71,12 +74,12 @@ def houding(h, naam, k, n):
     if naam == 'rust':                                    # ademt diep, rekt zijn nek en kijkt bedachtzaam om zich heen
         a = (1-c(2*f))/2; h.schuif('lijf', z=.04*a); h.maat('schild', 1+.012*a, 1+.012*a, 1+.025*a); d('schild', x=-1.5*a); intrek(h, T(0, 0, 0, 0, .1, .1, 0, -.12, -.15, -.15, -.1, 0, .05, .05, 0, 0)); d('kop', z=T(0, 0, 0, 0, 8, 18, 22, 22, 16, 0, -12, -20, -22, -16, -6, 0), y=T(0, 0, 0, 0, 2, 5, 7, 7, 4, 0, -3, -6, -7, -4, 0, 0), x=-2*a); d('staart', z=10*s(2*f)); wind(h, f, 1.6); poten(h); h.ogen = {2: 'dicht', 9: 'half', 10: 'dicht'}.get(k, 'open')
     elif naam == 'loop':                                  # vier losse tellen: achter, voor, andere achter, andere voor; schild rolt naar het standbeen
-        d('lijf', y=5*s(f), x=2*s(2*f), z=3*c(f)); h.schuif('lijf', x=.08*s(f), z=.05+.05*c(2*f)); d('schild', y=3.5*s(f-.5), x=2.5*s(2*f-.5)); h.wereld('kop', x=4*s(2*f+.6), z=5*s(f+.4), y=0); intrek(h, -.1+.09*s(2*f)); d('steel', x=-5, y=5*s(f-.8)); d('bladg', x=-8, y=7*s(f-1.2)); d('bladk', x=-8, y=7*s(f-1.4)); d('staart', z=16*s(f))
-        def stap(t): q = t % 1; return (0, -.34+.68*q/.7, 0) if q < .7 else (0, .34-.68*(r := (q-.7)/.3), .24*s(r*math.pi))
+        d('lijf', y=5*s(f), x=2*s(2*f), z=3*c(f)); h.schuif('lijf', x=.08*s(f), z=.02+.05*c(2*f)); d('schild', y=3.5*s(f-.5), x=2.5*s(2*f-.5)); h.wereld('kop', x=4*s(2*f+.6), z=5*s(f+.4), y=0); intrek(h, -.1+.09*s(2*f)); d('steel', x=-4, y=5*s(f-.9)); d('bladg', x=-5, y=6*s(f-1.5)); d('bladk', x=-5, y=6*s(f-1.7)); d('staart', z=16*s(f))
+        def stap(t): q = t % 1; return (0, -.54+1.08*q/.56, 0) if q < .56 else (0, .54-1.08*(r := (q-.56)/.44)*r*(3-2*r), .28*s(r*math.pi))
         t = k/n; q = [stap(t+w) for w in (.75, .25, 0, .5)]; w = lambda u: 22*(u[2] > .05); poten(h, q[:2], q[2:], (w(q[0]), w(q[1])), (w(q[2]), w(q[3])))
     elif naam == 'aanval':                                # trekt zijn kop in, zet zich schrap en ramt met de eikeldop
         y = T(.1, .35, .5, .1, -.75, -1.15, -1.0, -.5, 0); h.schuif('wortel', y=y); d('lijf', x=T(-3, -7, -9, 6, 20, 26, 14, 4, 0)); h.schuif('lijf', z=T(0, -.12, -.18, .1, .2, .12, 0, 0, 0)); d('schild', x=T(0, -3, -4, 6, 12, 16, 6, 0, 0)); intrek(h, T(.3, .8, 1, 1, 1, .95, .5, .05, 0)); d('kop', x=T(0, 4, 6, 0, -14, -18, -10, -4, 0))
-        d('steel', x=T(0, 5, 8, -12, -20, 22, 14, -6, 0)); d('bladg', x=T(0, 6, 8, -20, -30, 30, 18, -8, 0)); d('bladk', x=T(0, 6, 8, -20, -30, 30, 18, -8, 0)); v = T((0, -.1, 0), (0, -.35, 0), (0, -.5, 0), (0, -.45, .15), (0, -.3, .25), (0, -.2, .05), (0, 0, 0), (0, 0, .1), O); a = T((0, 0, 0), (0, -.1, 0), (0, -.2, 0), (0, .3, 0), (0, .5, 0), (0, .45, 0), (0, .3, 0), (0, .1, .1), O); poten(h, (v, v), (a, a)); h.ogen = T('half', 'half', 'half', 'half', 'half', 'knijp', 'open', 'open', 'open'); h.snuit = T('dicht', 'dicht', 'dicht', 'dicht', 'dicht', 'dicht', 'groot', 'groot', 'open')
+        d('steel', x=T(0, 5, 8, -10, -16, 6, 8, -4, 0)); d('bladg', x=T(0, 6, 8, -16, -22, 8, 12, -6, 0)); d('bladk', x=T(0, 6, 8, -16, -22, 8, 12, -6, 0)); v = T((0, -.1, 0), (0, -.35, 0), (0, -.5, 0), (0, -.45, .15), (0, -.3, .25), (0, -.2, .05), (0, 0, 0), (0, 0, .1), O); a = T((0, 0, 0), (0, -.1, 0), (0, -.2, 0), (0, .3, 0), (0, .5, 0), (0, .45, 0), (0, .3, 0), (0, .1, .1), O); poten(h, (v, v), (a, a)); h.ogen = T('half', 'half', 'half', 'half', 'half', 'knijp', 'open', 'open', 'open'); h.snuit = T('dicht', 'dicht', 'dicht', 'dicht', 'dicht', 'dicht', 'groot', 'groot', 'open')
     elif naam == 'geraakt':                               # schiet in zijn schild, dat nog even natolt, en gluurt dan weer naar buiten
         h.schuif('wortel', y=T(.2, .45, .5, .4, .28, .15, .05, 0)); d('lijf', x=T(-12, -16, -6, 5, -3, 0, 0, 0), y=T(6, 12, -10, 7, -4, 0, 0, 0)); h.schuif('lijf', z=T(0, -.08, -.2, -.22, -.18, -.1, -.05, 0)); d('schild', y=T(4, 8, -8, 5, -3, 1, 0, 0), x=T(0, -4, -9, -9, -7, -4, 0, 0)); intrek(h, T(.3, .8, 1, 1, .95, .6, .2, 0)); d('kop', x=T(-8, -6, 6, 6, 4, 0, 0, 0))
         d('steel', x=T(-14, -26, 20, 12, -8, 4, 0, 0)); d('bladg', x=T(-24, -36, 20, 24, -14, 6, 0, 0), y=T(-10, -26, 16, 20, -10, 4, 0, 0)); d('bladk', x=T(-24, -36, 20, 24, -14, 6, 0, 0), y=T(10, 26, -16, -20, 10, -4, 0, 0)); q = T((0, -.1, .1), (0, -.15, .2), (0, -.1, .05), O, O, O, O, O); poten(h, (q, q), (O, O)); h.ogen = T('knijp', 'knijp', 'knijp', 'knijp', 'knijp', 'half', 'open', 'open'); h.snuit = T('groot', 'groot', 'dicht', 'dicht', 'dicht', 'dicht', 'dicht', 'open')
