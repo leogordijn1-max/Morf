@@ -52,7 +52,7 @@ def bouw(m):
         for a, b, r in (((.3, -.25, 3.98), (.82, .0, 4.14), .115), ((.3, -.2, 3.84), (.88, .05, 3.9), .12), ((.26, -.12, 3.72), (.8, .15, 3.62), .13), ((.3, 0, 4.0), (.6, .55, 3.95), .18), ((.25, 0, 3.8), (.45, .65, 3.65), .19)): pluk(m, 'huid', 'kop', zij(x, a), zij(x, b), r, .65, extra=.08)
     for i in range(4): x = (i-1.5)*.2; pluk(m, 'manen', 'kop', (x, .0, 4.38), (x*1.4, .55, 3.95), .19, .5, op=(0, .7, .7), extra=(.05, -.15)[i % 2])
     # kroon: om het voorhoofd gebogen, zodat hij van opzij ook te zien is; achter een kleine punt
-    gk = lambda u, v, w: V((.42*s_(u*2.1), -.34-.44*c_(u*2.1)+w+.6*v, 4.27+v*1.2+.05*abs(u)))
+    gk = lambda u, v, w: V((.4*s_(u*2.1), -.24-.44*c_(u*2.1)+w+.6*v, 4.38+v*1.02+.05*abs(u)))      # hoog en iets naar achteren: ogen en snuit blijven vrij
     plak(m, 'goud', 'kop', KROON, .05, res=.07, extra=.05, af=gk); plak(m, 'steen', 'kop', [(0, .27), (.085, .09), (0, -.08), (-.085, .09)], .09, res=.08, extra=.1, af=gk)
     plak(m, 'goud', 'kop', [(-.26, 0), (-.24, .16), (-.08, .1), (0, .42), (.08, .1), (.24, .16), (.26, 0)], .05, res=.08, extra=0, af=lambda u, v, w: V((u*.85, .12-w-.1*v, 4.42+v*.85)))
     # borststuk met edelsteen
@@ -86,7 +86,7 @@ def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); w = dict(rust=1, loop=1.4, aanval=1.6, geraakt=1.5, winst=1.8, slaap=.6)[naam]
     for i, (q, *_) in enumerate(ROOK): h.bij(q+'s1', y=w*6*s_(f+i*1.3)); h.bij(q+'s2', y=w*9*s_(f+i*1.3-.9)); h.schuif(q+'s1', z=.07*w*s_(f+i*2), x=.05*w*c_(f+i*2))
     for z in ('.L', '.R'): h.bij('hanger'+z, y=5*w*s_(f))
-    if naam == 'rust': h.paar('arm', x=-34+3*s_(f)); h.paar('hand', x=22+8*s_(2*f)); h.paar('dij', x=4*s_(f+1)); h.bij('manen1', x=3*s_(f))
+    if naam == 'rust': h.bij('kop', x=-9); h.paar('arm', x=-34+3*s_(f)); h.paar('hand', x=22+8*s_(2*f)); h.paar('dij', x=4*s_(f+1)); h.bij('manen1', x=3*s_(f))
     elif naam == 'loop':                                  # kop rustig en rechtop; rook sleept na in eigen tempo
         h.zweef += .08; h.draai('kop', x=-20); [(h.bij(q+'s1', y=5*s_((1+i % 2)*f-i*1.1)), h.bij(q+'s2', y=9*s_((1+i % 2)*f-i*1.1-1.3)), h.schuif(q+'s1', y=.1+.06*s_(f-i), x=.09*c_(f+i*2), z=.1*s_(f+i*2))) for i, (q, *_) in enumerate(ROOK)]
         h.paar('dij', x=16+4*s_(f)); h.bij('manen1', x=10+3*s_(2*f)); h.paar('arm', x=-22+4*s_(2*f)); h.paar('hand', x=14)
