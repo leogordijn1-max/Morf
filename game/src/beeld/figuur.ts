@@ -1,6 +1,7 @@
 /** Een bewegende pixelsprite in de 3D-wereld, met schaduw op de grond en licht van de plek waar hij staat. */
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import { meldKapot, type AnimNaam, type FiguurDef } from '../data/figuren.ts';
+import { draai, Loper, naarRechts } from '../logica/gang.ts';
 import { GLSL, gedeeld } from './gedeeld.ts';
 import { beeld } from './wereld.ts';
 
@@ -45,12 +46,15 @@ void main(){
   gl_FragColor = vec4(.02,.06,.09, a*zicht);
 }`;
 
+/** In elk aanvalsvel: hier staat hij klaar om te slaan, en hier raakt hij. */
+const KLAAR = 0.3, RAAK = 0.62;
 export class Figuur {
   /** in een gevecht schuift een figuur met een vlam of lange staart iets op, zodat alles in beeld blijft */ gevecht = false; zij = 0;
   readonly groep = new Group(); readonly plek = new Vector3(); def: FiguurDef;
   private readonly m: ShaderMaterial; private readonly s1: ShaderMaterial; private readonly s2: ShaderMaterial;
   private t = Math.random() * 3; private anim: AnimNaam = 'rust'; private eenmaal = 0; richting = 0; spiegel = false;
   /** hoogte boven de grond (sprong, zweven) */ hoog = 0; snelheid = 1; stil = false; dekking = 1;
+  private readonly loper = new Loper(); private vorig = { x: 0, z: 0, eerst: true }; private weg2 = { x: 0, z: 0 }; private voorop = { x: 0, z: 0 }; private slag = { p: 1, stand: 'uit' as 'uit' | 'op' | 'sla' | 'na', duur: 0.3, raak: 0.13, wacht: 0 };
   private vervorm = { x: 1, y: 1 }; private uitv = { t: 9, duur: 0.32, dx: 0, dz: 0 }; private tril = 0; private basis = 0;
   constructor(def: FiguurDef, glans = false) {
     this.def = def; const deel = { kaart: { value: null as Texture | null }, uit: { value: { x: 0, y: 0, z: 1, w: 1 } }, plek: { value: new Vector3() }, maat: { value: new Vector2(def.breedte, def.hoogte) }, rek: { value: new Vector2(1, 1) }, voet: { value: def.voet }, zicht: { value: 1 } }, g = gedeeld();
@@ -69,34 +73,53 @@ export class Figuur {
   set grootte(k: number) { this.m.uniforms.maat!.value.set(this.def.breedte * k, this.def.hoogte * k); }
   get grootte(): number { return this.m.uniforms.maat!.value.x / this.def.breedte; }
   flits(kleur = '#ffffff', k = 1) { this.m.uniforms.flitskleur!.value.set(kleur); this.m.uniforms.flits!.value = k; }
-  speel(a: AnimNaam) { if (this.anim !== a && !this.eenmaal) { this.anim = a; if (a === 'loop') this.t = 0; } }
+  speel(a: AnimNaam) { if (this.anim !== a && !this.eenmaal) { this.anim = a; if (!this.levend) this.t = 0; } }
   /** Eigen aanvalsframes als die er zijn; anders alleen een uitval. */
-  aanval(dx: number, dz: number, duur = this.duur('aanval') ?? 0.34) { this.uitv = { t: 0, duur, dx, dz }; this.eenmalig('aanval'); }
+  aanval(dx: number, dz: number, raak = 0.13) {
+    const d = this.def.anim.aanval, s = this.slag; this.uitv = { t: 0, duur: this.duur('aanval') ?? 0.34, dx, dz }; if (!d) return;
+    if (s.stand !== 'op') s.p = KLAAR; s.stand = 'sla'; s.raak = raak; s.duur = (raak * (s.p - KLAAR)) / (RAAK - KLAAR); this.eenmalig('aanval'); this.eenmaal = 9;
+  }
+  /** Haalt vast uit terwijl de ring loopt, zodat de klap precies op tijd valt. */
+  opladen(ms: number) { if (!this.def.anim.aanval || this.eenmaal) return; this.eenmalig('aanval'); this.eenmaal = 9; this.slag = { p: 0, stand: 'op', duur: Math.min(0.45, ms / 1600), raak: 0.13, wacht: ms / 1000 + 0.5 }; }
+  private slaStap(dt: number) {
+    const s = this.slag, na = this.duur('aanval') ?? 0.6; if (this.anim !== 'aanval') { s.stand = 'uit'; return; }
+    if (s.stand === 'op') { s.p = Math.min(KLAAR, s.p + (dt / s.duur) * KLAAR); if ((s.wacht -= dt) < 0) { s.stand = 'uit'; this.eenmaal = 0; this.anim = 'rust'; } }
+    else if (s.stand === 'sla') { s.p += (dt / s.raak) * (RAAK - KLAAR); if (s.p >= RAAK) { s.p = RAAK; s.stand = 'na'; } }
+    else if ((s.p += dt / na) >= 1) { s.stand = 'uit'; this.eenmaal = 0; this.anim = 'rust'; }
+  }
   klap() { this.tril = 0.32; this.flits(); this.eenmalig('geraakt'); this.vervorm.x = 1.16; this.vervorm.y = 0.86; }
   plof(x = 1.18, y = 0.8) { this.vervorm.x = x; this.vervorm.y = y; }
   /** Juicht als daar een animatie voor is, anders een hupje. */
   juich() { if (this.def.anim.winst) { this.eenmaal = 0; this.eenmalig('winst', 2); } else this.plof(0.86, 1.2); }
   /** Slaapt met eigen frames, of staat stil. */
-  slaap(aan: boolean) { const eigen = !!this.def.anim.slaap; if (aan && eigen) this.speel('slaap'); this.stil = aan && !eigen; }
+  slaap(aan: boolean) { const eigen = !!this.def.anim.slaap; if (aan && eigen) { if (this.anim !== 'slaap') this.opzij(); this.speel('slaap'); } this.stil = aan && !eigen; }
   /** Beweegt het lijf in het vel zelf al genoeg? Dan hoeft de game geen hupjes toe te voegen. */
   get levend() { return this.def.richtingen === 8; }
   /** Zichtbare hoogte boven de grond in meters. */
   get lijf() { return (this.def.lijf ?? this.def.hoogte) * this.grootte; }
   private duur(a: AnimNaam) { const d = this.def.anim[a]; return d && d.n / d.fps; }
-  private eenmalig(a: AnimNaam, keer = 1) { const d = this.def.anim[a]; if (d) { this.anim = a; this.t = 0; this.eenmaal = (d.n / d.fps) * keer; } }
+  /** Een houding met alleen links en rechts: daarna kijkt hij ook echt die kant op, zonder sprong terug. */
+  private opzij() { if (this.levend) { this.spiegel = naarRechts(this.richting, this.spiegel); this.richting = this.spiegel ? 1 : 7; } }
+  private eenmalig(a: AnimNaam, keer = 1) { const d = this.def.anim[a]; if (d) { this.opzij(); this.anim = a; this.t = 0; this.eenmaal = (d.n / d.fps) * keer; } }
   /** Draait naar een kant. richting telt altijd in achtsten; een vel met 4 richtingen of met 1 (gespiegeld) kiest zelf de dichtstbijzijnde. */
-  kijk(dx: number, dz: number) { if (Math.abs(dx) + Math.abs(dz) < 0.02) return; this.richting = (Math.round(Math.atan2(dx, dz) / (Math.PI / 4)) + 8) % 8; if (Math.abs(dx) > 0.02) this.spiegel = dx > 0; }
+  kijk(dx: number, dz: number) { if (Math.abs(dx) + Math.abs(dz) < 0.02) return; this.richting = draai(this.richting, dx, dz); if (Math.abs(dx) > 0.02) this.spiegel = dx > 0; }
   zet(x: number, y: number, z: number) { this.plek.set(x, y, z); }
   werkBij(dt: number) {
-    if (!this.stil) this.t += dt * this.snelheid; if (this.eenmaal && (this.eenmaal -= dt) <= 0) { this.eenmaal = 0; this.anim = 'rust'; }
-    const d = this.def, a = d.anim[this.anim] ?? d.anim.rust, f = a.kolom + (Math.floor(this.t * a.fps) % a.n), n = a.richtingen ?? d.richtingen, rij = a.rij + (n === 2 ? +this.spiegel : Math.round((this.richting * n) / 8) % n), u = this.m.uniforms, uit = u.uit!.value as { x: number; y: number; z: number; w: number };
+    // eenmalige beelden en slapen lopen op echte tijd, lopen op afstand, vleugels op de klok
+    if (!this.stil) this.t += dt * (this.eenmaal || this.anim !== 'loop' ? 1 : this.snelheid); if (this.eenmaal && (this.eenmaal -= dt) <= 0) { this.eenmaal = 0; this.anim = 'rust'; this.t = 0; } this.slaStap(dt);
+    const d = this.def, V = this.vorig, G = d.anim.loop; let mx = this.plek.x - V.x, mz = this.plek.z - V.z, weg = Math.hypot(mx, mz); if (V.eerst || weg > Math.max(0.5, dt * 16)) weg = 0; V.x = this.plek.x; V.z = this.plek.z; V.eerst = false;
+    let nu = this.anim, kol = 0, op = 0; const L = this.loper;
+    if (this.levend && !this.eenmaal && (nu === 'loop' || nu === 'rust')) { if (weg > 1e-5) { this.weg2.x = mx / weg; this.weg2.z = mz / weg; } const was = L.loopt; if (L.stap(dt, weg, this.grootte, G, nu === 'loop')) { nu = 'loop'; kol = L.frame(G); op = L.veer(G) * 0.12 * this.grootte; } else { nu = 'rust'; if (was) this.t = 0; } } else L.loopt = false;
+    mx = nu === 'loop' ? L.voor(G) * this.grootte : 0; mz = mx * this.weg2.z; mx *= this.weg2.x; { const W = this.voorop, r = nu === 'loop' ? 1 - Math.exp(-dt * 40) : 1 - Math.exp(-dt * 12); W.x += (mx - W.x) * r; W.z += (mz - W.z) * r; }
+    const a = d.anim[nu] ?? d.anim.rust; if (nu !== 'loop' || !this.levend) kol = nu === 'aanval' && this.slag.stand !== 'uit' ? Math.min(a.n - 1, Math.floor(this.slag.p * a.n)) : Math.floor(this.t * a.fps + 1e-6) % a.n;
+    const f = a.kolom + kol, n = a.richtingen ?? d.richtingen, rij = a.rij + (n === 2 ? +(this.levend ? naarRechts(this.richting, this.spiegel) : this.spiegel) : Math.round((this.richting * n) / 8) % n), u = this.m.uniforms, uit = u.uit!.value as { x: number; y: number; z: number; w: number };
     const kw = 1 / d.kolommen, kh = 1 / d.rijen, e = 0.0004; uit.x = f * kw + e; uit.y = 1 - (rij + 1) * kh + e; uit.z = kw - 2 * e; uit.w = kh - 2 * e;
     if (d.spiegelen && this.spiegel) { uit.x += uit.z; uit.z = -uit.z; }
     const v = this.vervorm, r = Math.min(1, dt * 11); v.x += (1 - v.x) * r; v.y += (1 - v.y) * r; this.basis += dt;
     const adem = this.anim === 'rust' && !this.stil && !this.levend ? Math.sin(this.basis * 2.6) * 0.012 : 0; u.rek!.value.set(v.x - adem, v.y + adem);
-    let ox = 0, oz = 0; const q = this.uitv; if (q.t < q.duur) { q.t += dt; const k = Math.sin(Math.min(1, q.t / q.duur) * Math.PI); ox = q.dx * k; oz = q.dz * k; u.kantel!.value = Math.sign(q.dx) * -0.16 * k * -1; } else u.kantel!.value = 0;
+    let ox = 0, oz = 0; const q = this.uitv; if (q.t < q.duur) { q.t += dt; const e = this.slag.p, S = this.slag.stand, k = S === 'sla' ? Math.sin((Math.max(0, e - KLAAR) / (RAAK - KLAAR)) * Math.PI / 2) : S === 'na' ? 0.5 + 0.5 * Math.cos((Math.min(1, (e - RAAK) / 0.33)) * Math.PI) : this.levend ? 0 : Math.sin(Math.min(1, q.t / q.duur) * Math.PI); ox = q.dx * k; oz = q.dz * k; u.kantel!.value = Math.sign(q.dx) * -0.16 * k * -1; } else u.kantel!.value = 0;
     if (this.tril > 0) { this.tril -= dt; ox += Math.sin(this.tril * 75) * 0.13; }
-    u.flits!.value = Math.max(0, u.flits!.value - dt * 7); u.zicht!.value = this.dekking; const w = u.plek!.value as Vector3; this.zij += ((this.gevecht ? (this.def.opzij ?? 0) * this.grootte * (this.richting === 1 ? 1 : -1) : 0) - this.zij) * Math.min(1, dt * 5); w.set(this.plek.x + ox + this.zij, this.plek.y + this.hoog, this.plek.z + oz); this.s1.uniforms.hoog!.value = this.s2.uniforms.hoog!.value = this.hoog;
+    u.flits!.value = Math.max(0, u.flits!.value - dt * 7); u.zicht!.value = this.dekking; const w = u.plek!.value as Vector3; this.zij += ((this.gevecht ? (this.def.opzij ?? 0) * this.grootte * (this.richting === 1 ? 1 : -1) : 0) - this.zij) * Math.min(1, dt * 5); w.set(this.plek.x + ox + this.zij + this.voorop.x, this.plek.y + this.hoog + op, this.plek.z + oz + this.voorop.z); this.s1.uniforms.hoog!.value = this.s2.uniforms.hoog!.value = this.hoog + op;
   }
   weg() { this.groep.removeFromParent(); this.m.dispose(); this.s1.dispose(); this.s2.dispose(); }
 }

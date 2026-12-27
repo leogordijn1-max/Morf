@@ -12,16 +12,18 @@ SNUIT = dict(delen=('neus',), onder='wit', breed=5, kleur=dict(H='6b3a5a', N='1b
 def krulpad(basis, kant, *uv): return [(basis[0]+kant*u, basis[1], basis[2]+v) for u, v in uv]
 SL = [(.12, .5, 1.85), (.55, .65, 2.0), (.95, .8, 2.2)]+krulpad((1.25, .9, 2.5), -1, (0, 0), (-.3, .42), (-.27, .85), (.12, 1.2), (.5, 1.52), (.5, 1.92), (.08, 2.05))
 SR = [(-.12, .25, 1.85), (-.55, .28, 2.12), (-.95, .22, 2.42)]+krulpad((-1.22, .12, 2.75), 1, (0, 0), (-.32, .42), (-.27, .85), (.12, 1.2), (.5, 1.5), (.5, 1.88), (.08, 2.0))
-# per kijkrichting: steel (staart1) en vlam (staart3) draaien mee, zodat je altijd de volle krul ziet; van opzij en schuin waaien beide naar achteren
-STEEL = dict(L=(0, 42, 0, 0, 0, 0, 0, 78), R=(0, -78, 0, 0, 0, 0, 0, -42)); KANTEL = dict(L=(0, 14, 36, 18, 0, 36, 36, 36), R=(0, 36, 18, 36, 0, 18, 18, 14)); WAAI = dict(L=(180, 148, 100, 42, 180, 138, 80, 32), R=(0, 148, 100, 42, 0, 138, 80, 32))
-DRAAIMEE = {'staart1.'+z: STEEL[z] for z in 'LR'} | {'staart3.'+z: tuple(((w-b-q+180) % 360-180, e*g) for w, q, g in zip(WAAI[z], STEEL[z], KANTEL[z])) for z, b, e in (('L', 180, -1), ('R', 0, 1))}
+# per kijkrichting: steel (staart1) en vlam (staart3) draaien mee, zodat je altijd de volle krul ziet en er lucht tussen de twee vlammen blijft: rechts staat hoog, links waait lager naar achteren.
+# naar rechts is het spiegelbeeld van naar links (KEER), dus alleen voor, achter en de drie linkse richtingen staan hier: voor, achter, schuin achter, opzij, schuin voor
+KEER = (1, 2, 3); acht = lambda a, b, c, d, e: (a, e, d, c, b, c, d, e)
+STEEL = dict(L=acht(0, -40, 105, 22, 60), R=acht(0, 25, 42, 0, -42)); KANTEL = dict(L=acht(0, -10, 50, 42, 42), R=acht(0, -10, 6, 14, 8)); WAAI = dict(L=acht(180, 180, 138, 80, 32), R=acht(0, 0, 138, 80, 32))
+DRAAIMEE = {'staart1.'+z: STEEL[z] for z in 'LR'} | {'staart3.'+z: tuple(((w-b-q+180) % 360-180, e*g) for w, q, g in zip(WAAI[z], STEEL[z], KANTEL[z])) for z, b, e in (('L', 180, -1), ('R', 0, 1))} | {'oor1.R': acht(0, 0, 0, 0, 38)}   # het verste oor draait schuin van voren zijn schelp naar je toe
 OOR = [(.46, -1.28, 2.1), (.6, -1.13, 2.75), (.67, -.98, 3.45)]; G = (0, 2, 3, 5, 7, 9)
 class Sluiper(Viervoeter):
     """Spreidstand: linksvoor en rechtsachter naar binnen, de andere twee ver uit elkaar. stand 0..1."""
     stand = 1
     def poten(s, h, voor=((0, 0, 0),)*2, achter=((0, 0, 0),)*2, pv=(0, 0), pa=(0, 0)): v = lambda L, D: tuple(tuple(V(q)+V((0, d*s.stand, 0))) for q, d in zip(L, D)); Viervoeter.poten(s, h, v(voor, (.38, -.42)), v(achter, (.55, -.6)), pv, pa)
 L = Sluiper(borst=(-.8, 1.5), heup=(.75, 1.5), nek=(-.85, 1.6), kop=(-1.3, 1.8), kruin=(-1.4, 2.6), voor=[(.48, -.75, 1.45), (.72, -.5, .92), (.94, -1.15, .22), (.95, -1.5, .1)], achter=[(.4, .75, 1.5), (.55, .5, .92), (.62, 1.15, .52), (.63, 1.05, .1)], buik=1.1, stap=.76, kin=.68, extra=keten('staart.L', [SL[i] for i in G], 'heup') | keten('staart.R', [SR[i] for i in G], 'heup') | keten('oor.L', OOR, 'kop'))
-BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {'oor2.L': (4.5, .4, 20), 'oor2.R': (4.5, .4, 20)} | veren(BOT, 'staart', hz=3.4, hoek=20)
+BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {'oor2.L': (4.5, .4, 20), 'oor2.R': (4.5, .4, 20)} | veren(BOT, 'staart', hz=3.4, hoek=12)
 def scheur(m, bot, ps, r=.08, extra=-.52): m.buis('lava', bot, glad(ps, 9) if len(ps) < 4 else ps, [r*q for q in ((.35, 1, 1.15, 1, .3) if len(ps) == 5 else (.35, 1, .9, .25))], 8, extra=extra)
 def krulvlam(m, S, bot, op):
     """Dikke vlam die taps uitloopt in een krul, met losse tongen langs de buitenbocht."""
@@ -63,8 +65,12 @@ def vuur(h, k, n, groot=1, wild=1):                       # elke vlam zijn eigen
 def houding(h, naam, k, n):
     f = k/n*math.tau; t = k/max(1, n-1); u = k/n; L.stand = dict(rust=1, aanval=K(t, (0, 1), (.3, .3), (.75, .3), (1, 1)), geraakt=1).get(naam, 0); L.beweeg(h, naam, k, n); oor = lambda x=0, y=0: [h.bij('oor1'+z, x=x, y=q*y) for q, z in kant]; staart = lambda x=0, y=0: [h.bij('staart1'+z, x=x, y=q*y) for q, z in kant]
     if naam == 'rust': vuur(h, k, n); staart(3*s_(f), 3*s_(f+1)); h.bij('oor1.L', y=K(u, (.15, 0), (.22, 14), (.3, 0)), z=K(u, (.15, 0), (.22, 16), (.3, 0))); h.bij('oor1.R', y=-K(u, (.6, 0), (.68, 14), (.78, 0)), z=-K(u, (.6, 0), (.68, 16), (.78, 0)))
-    elif naam == 'loop': h.bij('nek', x=5); h.bij('kop', x=-5); oor(-14-4*s_(2*f)); staart(-14+5*s_(2*f), 4*s_(f)); vuur(h, k, n); [h.bij('staart4'+z, x=-10) for x, z in kant]
-    elif naam == 'aanval': oor(K(t, (0, 0), (.24, -26), (.6, -26), (.85, 0))); staart(K(t, (0, 0), (.26, -34), (.42, -20), (.64, 58), (.8, 30), (1, 0)), K(t, (.3, 0), (.6, -8), (1, 0))); vuur(h, k, n, K(t, (0, 1), (.24, 1.05), (.55, 1.4), (.75, 1.3), (1, 1)), .7); [h.bij('staart4'+z, x=K(t, (.4, 0), (.66, 22), (1, 0))) for x, z in kant]
+    elif naam == 'loop':                                  # laag sluipen; de linkerstaart loopt een derde pas achter op de rechter en elke golf loopt van steel naar punt
+        h.bij('nek', x=8); h.bij('kop', x=-8); oor(-14-4*s_(2*f))
+        for (x, z), q in zip(kant, (2.1, 0)):
+            h.bij('staart1'+z, x=-9+5*s_(f-q), y=x*(2+4*s_(f-q+.6))); g = 1+.05*s_(2*f-q); h.maat('staart3'+z, g, g, 1+.08*s_(2*f-q+1))
+            for i, a in ((3, 5), (4, 8), (5, 13)): b = a*s_(f-q-.8*(i-2))+.4*a*s_(2*f-q-.9*i); h.bij(f'staart{i}{z}', x=b-(3 if i == 4 else 0), y=.6*b)
+    elif naam == 'aanval': oor(K(t, (0, 0), (.24, -26), (.6, -26), (.85, 0))); [h.bij('staart1'+z, x=K(t-q, (0, 0), (.26, -30), (.42, -20), (.64, g), (.8, g/2), (1-q, 0)), y=x*K(t, (.3, 0), (.6, -8), (1, 0))) for (x, z), q, g in zip(kant, (.09, 0), (14, 50))]; vuur(h, k, n, K(t, (0, 1), (.24, 1.05), (.55, 1.22), (.75, 1.2), (1, 1)), .7); [h.bij('staart4'+z, x=K(t, (.4, 0), (.66, 22), (1, 0))) for x, z in kant]
     elif naam == 'geraakt': oor(K(t, (0, -20), (.2, -30), (.6, -22), (1, 0)), K(t, (0, 5), (.2, 18), (1, 0))); staart(K(t, (0, 8), (.2, 24), (.55, -18), (1, 0)), K(t, (0, 0), (.4, 10), (1, 0))); vuur(h, k, n, K(t, (0, .85), (.25, .5), (.55, .55), (.85, 1.08), (1, 1)), .8)
-    elif naam == 'winst': oor(8*s_(2*f)); staart(8+5*s_(2*f), 3*s_(2*f+1)-4); vuur(h, k, n, 1.1+.08*s_(2*f-1), .8); h.zweef *= 1.25
+    elif naam == 'winst': oor(8*s_(2*f)); [h.bij('staart1'+z, x=g+4*s_(2*f-q), y=x*(2*s_(2*f+1-q)-e)) for (x, z), q, g, e in zip(kant, (1.2, 0), (-4, 8), (-5, 3))]; vuur(h, k, n, 1.08+.06*s_(2*f-1), .6); h.zweef *= 1.25
     elif naam == 'slaap': oor(-22, 6); staart(-30, 4); vuur(h, k, n, .5+.03*s_(f), .5)

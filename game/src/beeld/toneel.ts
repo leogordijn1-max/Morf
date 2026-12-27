@@ -18,7 +18,7 @@ export class GevechtToneel implements Toneel {
   midden(k: Kant, deel = 0.5) { const f = this.f[k]; return new Vector3(f.plek.x + f.zij, f.plek.y + f.lijf * deel, f.plek.z + 0.15); }
   private scherm(k: Kant, deel = 0.5) { return this.c.naarScherm(this.midden(k, deel)); }
   kies(g: Gevecht, moet: boolean): Promise<Keuze> { if (moet) this.zeg('Wie neemt het over?'); return this.s.keuze(g, moet); }
-  ring(doel: Kant, ms: number, verdedigen: boolean, truc: number): Promise<Oordeel> { return this.s.ring(this.scherm(doel), ms, verdedigen, truc); }
+  ring(doel: Kant, ms: number, verdedigen: boolean, truc: number): Promise<Oordeel> { this.f[doel === 'eigen' ? 'vijand' : 'eigen'].opladen(ms); return this.s.ring(this.scherm(doel), ms, verdedigen, truc); }
   uitval(k: Kant) { const a = this.f[k], b = this.f[k === 'eigen' ? 'vijand' : 'eigen']; a.aanval((b.plek.x - a.plek.x) * 0.48, (b.plek.z - a.plek.z) * 0.48); }
   geraakt(k: Kant, n: number, q: Oordeel | '', geblokt = false) { this.f[k].klap(); this.s.zweef((k === 'eigen' ? (geblokt ? 'Geblokt -' : '-') : '') + n + (q === 'P' ? '!' : ''), k === 'eigen' ? '#ff9c94' : q === 'P' ? '#ffc933' : '#fff', this.scherm(k, 0.8)); if (q === 'P') this.c.schud(0.22); }
   async effect(el: Element | 'stoot', van: Kant, k: number) { this.e.element(el, this.midden(van), this.midden(van === 'eigen' ? 'vijand' : 'eigen'), k); await wacht(260); }

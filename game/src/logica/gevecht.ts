@@ -142,7 +142,7 @@ export class Gevecht {
         const q = await t.ring('vijand', ringen[i]!, false, 0);
         if (q === 'P') { perfect++; this.combo++; this.tel.perf++; a.m.daden.perf++; this.tel.combo = Math.max(this.tel.combo, this.combo); this.laadOer(k === 'tik' ? 14 : 9); }
         else { if (q === 'M') this.combo = 0; this.laadOer(q === 'G' ? 6 : 2); }
-        if (k === 'tik' || !i) t.uitval('eigen');
+        t.uitval('eigen');
         if (k === 'tik') await t.wacht(130);
         void t.effect(k === 'tik' ? 'stoot' : el, 'eigen', k === 'tik' ? 0.7 : 1);
         if (k !== 'tik') await t.wacht(ringen.length > 2 ? 110 : 230);

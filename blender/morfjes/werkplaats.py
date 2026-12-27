@@ -72,7 +72,7 @@ class Houding:
     """Wordt aan spec.houding gegeven. draai/schuif/maat werken in wereldassen, ten opzichte van het bot erboven."""
     def __init__(s, rig): s.rig = rig; s.nul()
     def nul(s):
-        s.ogen = 'open'; s.snuit = 'open'; s.zweef = 0; s.vast = False   # vast: zweef telt vanaf de gemodelleerde hoogte, zodat klappende vleugels het lijf niet op en neer duwen
+        s.kant = 1; s.ogen = 'open'; s.snuit = 'open'; s.zweef = 0; s.vast = False   # vast: zweef telt vanaf de gemodelleerde hoogte, zodat klappende vleugels het lijf niet op en neer duwen
         for p in s.rig.pose.bones: p.rotation_quaternion = (1, 0, 0, 0); p.location = (0, 0, 0); p.scale = (1, 1, 1)
     def draai(s, n, x=0, y=0, z=0):
         p = s.rig.pose.bones[n]; R = p.bone.matrix_local.to_3x3(); Q = Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ Matrix.Rotation(math.radians(x), 3, 'X'); p.rotation_quaternion = (R.inverted() @ Q @ R).to_quaternion()
@@ -225,18 +225,29 @@ class Baan:
     """Eén Morfje in Blender: bouwt model en skelet, legt de animaties vast en rendert stroken."""
     def __init__(s, spec, anims=ALLE):
         bpy.ops.wm.read_factory_settings(use_empty=True); s.spec = spec; s.sc = sc = bpy.context.scene; W, H = spec.FRAME; s.hoek = hoek = math.radians(spec.HOEK); s.rig = rig = skelet(spec); s.draaier = bpy.data.objects.new('Draaier', None); sc.collection.objects.link(s.draaier); rig.parent = s.draaier; s.draaier.scale.z = 1/math.cos(hoek)
-        s.mod = Model(spec); spec.bouw(s.mod); s.lijf = lijf = s.mod.object(rig); ho = Houding(rig); s.info = {}; s.voetz = {}; s.zweef = {}; voet = {b: np.array([i for i, w in enumerate(s.mod.w) if w.get(b, 0) > .6]) for b in getattr(spec, 'VOETEN', ())}
+        s.mod = Model(spec); spec.bouw(s.mod); s.lijf = lijf = s.mod.object(rig); ho = Houding(rig); s.info = {}; s.voetz = {}; s.voety = {}; s.zweef = {}; voet = {b: np.array([i for i, w in enumerate(s.mod.w) if w.get(b, 0) > .6]) for b in getattr(spec, 'VOETEN', ())}
         # animaties vastleggen als echte Blender-acties; de laagste punt staat op de grond, tenzij het Morfje zweeft
-        rig.animation_data_create()
-        for naam in anims:
-            an = spec.ANIM[naam]; act = bpy.data.actions.new(naam); act.use_fake_user = True; rig.animation_data.action = act; s.info[naam] = []; s.voetz[naam] = []; s.zweef[naam] = []
+        rig.animation_data_create(); s.schuin = getattr(spec, 'LOOPDRAAI', 0)   # LOOPDRAAI: een krab loopt zoveel graden schuin; 'loop~' is dezelfde pas naar de andere kant
+        for naam in (*anims, *(['loop~'] if s.schuin and 'loop' in anims else [])):
+            an = spec.ANIM[naam.strip('~')]; act = bpy.data.actions.new(naam); act.use_fake_user = True; rig.animation_data.action = act; s.info[naam] = []; s.voetz[naam] = []; s.voety[naam] = []; s.zweef[naam] = []
             for k in range(an['n']+(0 if an.get('eenmalig') else 1)):
-                lijf.hide_viewport = True; ho.nul(); spec.houding(ho, naam, k % an['n'], an['n']); lijf.hide_viewport = False; bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)[:, 2]; z = co.min(); w = rig.pose.bones['wortel']; op = max(ho.zweef, -z) if ho.vast else ho.zweef-z; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, op))
+                lijf.hide_viewport = True; ho.nul(); ho.kant = -1 if '~' in naam else 1; spec.houding(ho, naam.strip('~'), k % an['n'], an['n']); lijf.hide_viewport = False; bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); yy = co.reshape(-1, 3)[:, :2]; co = co.reshape(-1, 3)[:, 2]; z = co.min(); w = rig.pose.bones['wortel']; op = max(ho.zweef, -z) if ho.vast else ho.zweef-z; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, op))
                 for p in rig.pose.bones: [p.keyframe_insert(q, frame=k*4) for q in ('rotation_quaternion', 'location', 'scale')]
-                s.info[naam].append((ho.ogen, ho.snuit)); s.zweef[naam].append(max(0, float(z+op)) if ho.vast else ho.zweef); s.voetz[naam].append({b: float(co[i].min()+op) for b, i in voet.items() if len(i)})
+                s.info[naam].append((ho.ogen, ho.snuit)); s.zweef[naam].append(max(0, float(z+op)) if ho.vast else ho.zweef); s.voetz[naam].append({b: float(co[i].min()+op) for b, i in voet.items() if len(i)}); s.voety[naam].append({b: yy[i].mean(0) for b, i in voet.items() if len(i)})
             if getattr(spec, 'NAVEER', None): lijf.hide_viewport = True; naveer(rig, spec, an['n'], an['fps'], not an.get('eenmalig')); lijf.hide_viewport = False
         # camera en instellingen
         s.pitch = W*5//4; s.cd = bpy.data.cameras.new('Camera'); s.cd.type = 'ORTHO'; s.cam = cam = bpy.data.objects.new('Camera', s.cd); sc.collection.objects.link(cam); sc.camera = cam; s.achter = V((0, -math.cos(hoek), math.sin(hoek))); s.boven = V((0, math.sin(hoek), math.cos(hoek))); s.r = r = sc.render; r.engine = 'BLENDER_EEVEE'; r.film_transparent = True; r.resolution_percentage = 100; sc.view_settings.view_transform = 'Standard'; s.tmp = os.path.join(bpy.app.tempdir, 'f'); s.modus = None
+    def gang(s):
+        """Hoe de loop bij de grond past, voor de game. pas: meters die hij per lus aflegt als de steunvoet stilstaat op de grond; lucht: deel van de lus waarin hij los is (sprong); steun: frames waarop hij het stevigst staat."""
+        spec = s.spec; n = spec.ANIM['loop']['n']; m = spec.PXU/DICHTHEID; Z, Y, W = s.voetz['loop'], s.voety['loop'], s.zweef['loop']; vliegt = min(W[:n]) > .03; los = [k for k in range(n) if W[k] > .03]; D = {}
+        if vliegt or getattr(spec, 'GANG', '') == 'tijd': return D                       # vleugels en zweven lopen op de klok
+        v = [float(np.hypot(*(Y[k+1][b]-Y[k][b]))) for k in range(n) for b in Y[k] if Z[k][b] < .1 and Z[k+1][b] < .1 and W[k] <= .03 and W[k+1] <= .03]; v = [q for q in v if q > .01]
+        g = float(np.median(v))*n*m if v else 0
+        if len(los) > n*.2 and los[-1]-los[0] == len(los)-1:                                # sprong: op de grond schuift hij niet, de afstand maakt hij in de lucht. PAS: sprongafstand in meters
+            D['lucht'] = [round(max(0, los[0]-.5)/n, 3), round(min(n, los[-1]+1.5)/n, 3)]; D['grond'] = round(g, 3); D['pas'] = round(getattr(spec, 'PAS', max(g*1.1, .5*spec.BREEDTE*m)), 3)
+        elif g or hasattr(spec, 'PAS'): D['pas'] = round(getattr(spec, 'PAS', g), 3)
+        c = [sum(z < .1 for z in q.values()) if W[k] <= .03 else -1 for k, q in enumerate(Z[:n])]; D['steun'] = [k for k in range(n) if c[k] == max(c)]
+        return D
     def stand(s, q):
         if s.modus == q: return
         s.modus = q; r = s.r; [m.node_tree.links.new(m.node_tree.nodes[q].outputs[0], m.node_tree.nodes['uit'].inputs[0]) for m in s.lijf.data.materials]; kaart = q == 'kaart'; s.lijf.hide_render = kaart; s.sc.eevee.taa_render_samples = 1 if kaart else 12; r.filter_size = 0 if kaart else 1.5; r.image_settings.file_format = 'OPEN_EXR' if kaart else 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '32' if kaart else '8'
@@ -250,9 +261,9 @@ class Baan:
     def strook(s, naam, ri, ks=None):                     # frames van een animatie in één render; geeft een lijst functies die de pixels uitrekenen
         spec, rig, W, H, pitch = s.spec, s.rig, *s.spec.FRAME, s.pitch; ks = list(range(spec.ANIM[naam]['n'])) if ks is None else ks; n = len(ks)
         if n*pitch*SS > 16000: return s.strook(naam, ri, ks[:n//2])+s.strook(naam, ri, ks[n//2:])   # breder dan 16384 kan de videokaart niet
-        s.stand('kaart'); s.draaier.rotation_euler.z = math.radians(getattr(spec, 'HOEKEN', HOEKEN)[ri]); keer = ri in getattr(spec, 'KEER', ()); s.draaier.scale.x = -1 if keer else 1; los = []; dr = []   # KEER: in deze richtingen staat het Morfje gespiegeld, zodat een vlam of staart zichtbaar blijft
+        kant = 0 if naam != 'loop' or not s.schuin else -1 if ri in (1, 2, 3) else 1; s.stand('kaart'); s.draaier.rotation_euler.z = math.radians(getattr(spec, 'HOEKEN', HOEKEN)[ri]+kant*s.schuin); keer = ri in getattr(spec, 'KEER', ()); s.draaier.scale.x = -1 if keer else 1; los = []; dr = []   # KEER: in deze richtingen staat het Morfje gespiegeld, zodat een vlam of staart zichtbaar blijft
         for i, k in enumerate(ks):
-            s.pose(naam, k); s.meedraaien(ri); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = s.lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location.x += (i-(n-1)/2)*pitch/spec.PXU; s.sc.collection.objects.link(o); los.append(o); d = []
+            s.pose(naam+('~' if kant < 0 else ''), k); s.meedraaien(ri); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = s.lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location.x += (i-(n-1)/2)*pitch/spec.PXU; s.sc.collection.objects.link(o); los.append(o); d = []
             for bot, a, b in spec.DRADEN:
                 M = rig.matrix_world @ rig.pose.bones[bot].matrix @ rig.data.bones[bot].matrix_local.inverted(); d.append([(p.x*spec.PXU+W/2-.5, H-spec.VOET-p.dot(s.boven)*spec.PXU-.5, 30-p.dot(s.achter)) for p in (M @ V(a), M @ V(b))])
             sn = None
@@ -275,8 +286,8 @@ class Baan:
         up(np.array([tuple(p) for p in m.v], np.float32).tobytes()); up(np.array(m.m).tobytes()); up(np.array(m.x, np.float32).round(5).tobytes()); up([sorted((k, round(g, 5)) for k, g in w.items()) for w in m.w]); up({k: tuple(v) for k, v in m.ankers.items()})
         for k in sorted(vars(spec)):
             if k.isupper() and k not in ('ANIM', 'PRENT', 'PRENTMAAT', 'OPZIJ', 'NAVEER', 'HOOGTE', 'BREEDTE') and isinstance(v := getattr(spec, k), (str, int, float, tuple, list, dict)): up((k, v))
-        up((spec.ANIM[naam].get('richtingen', 2), spec.ANIM[naam].get('gespiegeld'))); up(s.info[naam])
-        for k in range(spec.ANIM[naam]['n']): s.pose(naam, k); up(np.array([[c for r in p.matrix for c in r] for p in s.rig.pose.bones], np.float32).round(4).tobytes())
+        up((spec.ANIM[naam].get('richtingen', 2), spec.ANIM[naam].get('gespiegeld'))); up(s.info[naam]); up(s.schuin if naam == 'loop' else 0)
+        for q, k in [(q, k) for q in ((naam, 'loop~') if naam == 'loop' and s.schuin else (naam,)) for k in range(spec.ANIM[naam]['n'])]: s.pose(q, k); up(np.array([[c for r in p.matrix for c in r] for p in s.rig.pose.bones], np.float32).round(4).tobytes())
         return h.hexdigest()
 
 def frames(baan, namen):
@@ -397,12 +408,12 @@ def proef(spec, namen, klok):
     for n in namen: rr = vel[n]; bewaar(os.path.join(WERK, spec.ID, f'strook_{n}.png'), np.concatenate([plak(q[::2] if len(q) > 8 else q, z) for q in rr], 0)); print(n, 'opnieuw' if n in nieuw else 'uit cache', 'AFGESNEDEN' if buiten[n].any() else 'past')
 def vol(spec, klok):
     """Alles renderen wat veranderd is, keuren, en klaarzetten in de werkmap. Schrijft niets naar de game; dat doet 'samen'."""
-    b = Baan(spec); klok('model'); vel, buiten, nieuw = frames(b, [n for n in ALLE if n in spec.ANIM]); klok('frames'); map_ = os.path.join(WERK, spec.ID); schrijf(spec, vel, map_); im, q = vergelijk(spec.ID, b.aanzichten()); bewaar(os.path.join(map_, 'ontwerp.png'), im); F, L = keur(b, vel, buiten, q); klok('keuring')
+    b = Baan(spec); klok('model'); vel, buiten, nieuw = frames(b, [n for n in ALLE if n in spec.ANIM]); klok('frames'); map_ = os.path.join(WERK, spec.ID); schrijf(spec, vel, map_, b.gang()); im, q = vergelijk(spec.ID, b.aanzichten()); bewaar(os.path.join(map_, 'ontwerp.png'), im); F, L = keur(b, vel, buiten, q); klok('keuring')
     z = 3 if spec.FRAME[0] < 110 else 2; bewaar(os.path.join(map_, 'overzicht.png'), onder([plak([vel['rust'][i][0] for i in range(8)], z)]+[plak(vel[n][0][::max(1, len(vel[n][0])//8)][:8], z) for n in ALLE if n in vel]))
     b.stand('mooi'); b.pose('rust', 0); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=os.path.join(map_, 'model.blend'), compress=True); json.dump(dict(fouten=F, letop=L, ontwerp=q, nieuw=nieuw), open(os.path.join(map_, 'keuring.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('GERENDERD', ', '.join(nieuw) or 'niets, alles uit cache'); [print('FOUT', x) for x in F]; [print('LET OP', x) for x in L]; print('GOEDGEKEURD' if not F else 'AFGEKEURD'); return not F
 
-def schrijf(spec, vel, map_):
+def schrijf(spec, vel, map_, gang=None):
     """Sprite-vel, portretje en de beschrijving die de game leest (wordt later een regel in vellen.json)."""
     W, H = spec.FRAME; plek = {}; rij = kol = 0; ruim = 4096//W; breed = sum(spec.ANIM[n]['n'] for n in vel if spec.ANIM[n].get('richtingen', 2) == 8); breed = breed if breed <= ruim else max(spec.ANIM[n]['n'] for n in vel); assert breed <= ruim, 'te veel frames naast elkaar'
     for n in sorted(vel, key=lambda n: -len(vel[n])):
@@ -415,6 +426,7 @@ def schrijf(spec, vel, map_):
             for k, f in enumerate(rr): a[(y+i)*H:(y+i+1)*H, (x+k)*W:(x+k+1)*W] = f
     assert max(a.shape) <= 4096, a.shape; bewaar(os.path.join(map_, 'vel.png'), f1(a)); D = dict(bestand=f'figuren/{spec.ID}.png', kolommen=breed, rijen=rijen, breedte=round(W/DICHTHEID, 4), hoogte=round(H/DICHTHEID, 4), voet=round((spec.VOET-spec.GROND)/H, 4), anim={n: dict(rij=plek[n][0], kolom=plek[n][1], n=spec.ANIM[n]['n'], fps=spec.ANIM[n]['fps'], richtingen=len(vel[n])) for n in vel})
     top = min(np.nonzero(f[..., 3].any(1))[0][0] for f in vel['rust'][0]); D['lijf'] = round((H-spec.VOET-int(top))/DICHTHEID, 4)
+    D['anim']['loop'] |= gang or {}
     if getattr(spec, 'OPZIJ', 0): D['opzij'] = spec.OPZIJ   # in een gevecht zoveel meter naar het midden, zodat een vlam of lange staart in beeld blijft
     # portretje: zelfde indeling en verhouding als de oude px/<id>.png (6 x 2 frames), dus overal in te wisselen
     z, w, h, *_ = oud(spec.ID); pw, ph = getattr(spec, 'PRENTMAAT', (z, round(z*h/w))); N = spec.ANIM['rust']['n']; prent = getattr(spec, 'PRENT', [0, 1, N//3, N//2, 2*N//3, N-1]); rr = [[vel[n][7][k] for k in ks] for n, ks in (('rust', prent), ('loop', [round(i*spec.ANIM['loop']['n']/6) for i in range(6)]))]; v = np.nonzero(np.concatenate([f[..., 3].any(0)[None] for f in rr[0]]).any(0))[0]; r = 200; x0 = int((v[0]+v[-1]+1)//2-pw//2)+r; y0 = max(np.nonzero(f[..., 3].any(1))[0][-1] for f in rr[0]+rr[1])+2-ph+r

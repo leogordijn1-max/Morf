@@ -3,6 +3,7 @@ import { Color, Vector3, type Scene } from 'three';
 import { KARAKTER, KLEUREN, SOORT, type SoortId } from './data/morfjes.ts';
 import { HELD, MORFJE } from './data/figuren.ts';
 import { SLUIPSNELHEID, SLUIPZONE, UITLEG, Wild, type Aard } from './logica/gedrag.ts';
+import { Volgpad } from './logica/gang.ts';
 import { Gevecht, type Afloop } from './logica/gevecht.ts';
 import { aantalLichten, doel, vindLicht, type Licht } from './logica/opdracht.ts';
 import { evolueer, groei, kanEvolueren, maakMorf, naam, teamVan, voegToe } from './logica/team.ts';
@@ -26,7 +27,7 @@ interface WildPaar { w: Wild; f: Figuur; lv: number }
 export class Spel {
   stand: Spelstand; readonly held = new Figuur(HELD); readonly volger: Figuur; wilden: WildPaar[] = [];
   /** vrij = rondlopen, bezig = verhaal of gevecht */ modus: 'titel' | 'vrij' | 'bezig' = 'titel';
-  x: number; z: number; vx = 0; vz = 0; private stil = 0; private stapT = 0; private spoor: [number, number][] = []; private vz2 = { x: 0, z: 0 }; private nachtDoel = 0; private zeker = 5; private waterD = 9; private waterT = 0; private onder: Wild | null = null;
+  x: number; z: number; vx = 0; vz = 0; private stil = 0; private stapT = 0; private readonly vz2 = new Volgpad(); private nachtDoel = 0; private zeker = 5; private waterD = 9; private waterT = 0; private onder: Wild | null = null;
   private readonly w: Wereld; private readonly veld: Veld; private readonly c: Camera; private readonly s: Scherm; private readonly g: Geluid; private readonly i: Invoer; private readonly e: Effecten; private readonly scene: Scene;
   private readonly lichten: Record<Licht, Lichtje>; private readonly kapjes: { x: number; z: number; aan: number }[]; private kapT = 0; private readonly deksel; private readonly kei; private readonly wortels; private readonly wachter: Figuur; private readonly vorst: Figuur; private keiT = 0; private poortT = 0; private instelling: (s: Spelstand, meten: boolean) => void; meten = false;
   constructor(o: { scene: Scene; wereld: Wereld; camera: Camera; scherm: Scherm; geluid: Geluid; invoer: Invoer; effecten: Effecten; stand: Spelstand; instelling: (s: Spelstand, meten: boolean) => void }) {
@@ -62,7 +63,7 @@ export class Spel {
   private bezig() { this.modus = 'bezig'; this.stil = 0; this.i.aan = false; this.i.laatLos(); this.vx = this.vz = 0; this.held.speel('rust'); this.s.toonKop(false); }
   private toonDoel() { const f = this.op.fase; this.s.doel(doel(this.op), aantalLichten(this.op), f === 'zoek' || f === 'terug', this.stand.verz.mon.some(kanEvolueren)); }
   private voor(f: Figuur) { return new Vector3(f.plek.x, f.plek.y + f.lijf * 0.5, f.plek.z + 0.1); }
-  private nieuweVolger() { const m = teamVan(this.stand.verz)[0]; if (!m) return; this.volger.wissel(MORFJE[m.sp], m.glans); this.volger.grootte = SOORT[m.sp].fase ? 0.85 : 0.95; this.volger.dekking = 1; this.spoor = []; for (const [a, b] of [[-0.9, 0.7], [0.9, 0.7], [0, 1], [0, -1], [0, 0]] as const) if (this.veld.vrij(this.x + a, this.z + b)) { this.vz2 = { x: this.x + a, z: this.z + b }; break; } }
+  private nieuweVolger() { const m = teamVan(this.stand.verz)[0]; if (!m) return; this.volger.wissel(MORFJE[m.sp], m.glans); this.volger.grootte = SOORT[m.sp].fase ? 0.85 : 0.95; this.volger.dekking = 1; this.vz2.zet(this.x, this.z); for (const [a, b] of [[-0.9, 0.7], [0.9, 0.7], [0, 1], [0, -1], [0, 0]] as const) if (this.veld.vrij(this.x + a, this.z + b)) { this.vz2.zet(this.x + a, this.z + b); break; } }
 
   /* ---------- elke frame ---------- */
   werkBij(dt: number) {
@@ -73,7 +74,7 @@ export class Spel {
     if (snel) { const [a, b] = v.beweeg(this.x, this.z, this.vx * dt, this.vz * dt), echt = Math.hypot(a - this.x, b - this.z) / Math.max(dt, 1e-4); this.x = a; this.z = b; this.held.richting = (Math.round(Math.atan2(this.vx, this.vz) / (Math.PI / 4)) + 8) % 8; if (echt < 0.35 && snel > 1) snel = 0.2; }
     this.stil = snel > 0.25 ? 0 : this.stil + dt; const loopt = snel > 0.35, H = this.held; H.speel(loopt ? 'loop' : 'rust'); H.snelheid = loopt ? (sluipt ? 0.5 : 0.35 + 0.65 * (snel / LOOP)) : 1; const y = v.hoogte(this.x, this.z); H.zet(this.x, H.plek.y + (y - H.plek.y) * Math.min(1, dt * 16), this.z);
     if (loopt && (this.stapT -= dt * (sluipt ? 0.55 : snel / LOOP)) <= 0) { this.stapT = 0.31; const o = v.ondergrond(this.x, this.z); this.g.voetstap(o, sluipt); if (!sluipt) this.e.stof(new Vector3(this.x, y, this.z + 0.1), o === 'gras' ? '#9db45a' : '#b9a27c', 3); }
-    this.loopVolger(dt, snel, sluipt);
+    this.loopVolger(dt, snel);
     if (this.modus !== 'titel') this.wildStap(dt, vrij, snel);
     this.verhaal(dt, vrij); if (vrij) { this.acties(); this.pijl(); if ((this.zeker -= dt) < 0) { this.zeker = 5; this.bewaar(); } } else this.s.wijs(null);
     for (const f of [H, this.volger, this.wachter, this.vorst]) { f.groep.visible = f.dekking > 0.01; if (f.groep.visible) f.werkBij(dt); }
@@ -81,10 +82,9 @@ export class Spel {
     this.c.doel.set(this.x, y, this.z); this.c.zoomDoel = this.onder ? 0.84 : 1;
     if ((this.waterT -= dt) < 0) { this.waterT = 0.4; let d = 11; for (const R of [1.5, 3, 5, 7.5, 10]) for (let h = 0; h < 6.2; h += 0.785) if (d > R && v.water(this.x + Math.cos(h) * R, this.z + Math.sin(h) * R)) d = R; this.waterD = d; } this.g.omgeving(dt, this.waterD, this.modus === 'vrij' && U.nacht.value < 0.4);
   }
-  private loopVolger(dt: number, snel: number, sluipt: boolean) {
-    const f = this.volger, p = this.vz2; if (this.modus === 'titel' || U.gevecht.value > 0.02) return; const l = this.spoor.at(-1); if (!l || Math.hypot(l[0] - this.x, l[1] - this.z) > 0.18) this.spoor.push([this.x, this.z]); if (this.spoor.length > 90) this.spoor.shift();
-    let loopt = false; const afst = Math.hypot(p.x - this.x, p.z - this.z), wil = 1.15 + f.def.breedte * 0.25;
-    if (afst > 9) { p.x = this.x; p.z = this.z; f.plof(0.5, 1.5); } else if (afst > wil) { let j = 0, best = 1e9; this.spoor.forEach(([a, b], k) => { const d = Math.hypot(a - p.x, b - p.z); if (d <= best) { best = d; j = k; } }); const t = this.spoor[Math.min(this.spoor.length - 1, j + 1)] ?? [this.x, this.z], a = t[0] - p.x, b = t[1] - p.z, d = Math.hypot(a, b), s = Math.min(d, Math.max(sluipt ? 1.3 : 2, snel * 1.02) * (afst > 2.6 ? 1.5 : 1) * dt); if (d > 0.01) { p.x += (a / d) * s; p.z += (b / d) * s; loopt = true; f.kijk(a, b); } }
+  private loopVolger(dt: number, snel: number) {
+    const f = this.volger, p = this.vz2; if (this.modus === 'titel' || U.gevecht.value > 0.02) return;
+    if (p.stap(dt, this.x, this.z, snel, 1.15 + f.def.breedte * 0.25)) f.plof(0.5, 1.5); const loopt = p.loopt; if (loopt) f.kijk(p.rx, p.rz);
     const dut = !loopt && this.modus === 'vrij' && this.stil > DUT && !!f.def.anim.slaap; f.speel(loopt ? 'loop' : dut ? 'slaap' : 'rust'); f.snelheid = loopt ? 0.8 + snel * 0.1 : 1; f.hoog = loopt && !f.levend ? Math.abs(Math.sin(this.stand.seconden * 9)) * 0.07 : 0; const y = this.veld.hoogte(p.x, p.z); f.zet(p.x, f.plek.y + (y - f.plek.y) * Math.min(1, dt * 14), p.z);
   }
   private wildStap(dt: number, vrij: boolean, snel: number) {
@@ -93,7 +93,7 @@ export class Spel {
       const { w, f } = p; if (vrij || !w.bezig) { const g = vrij ? w.stap(dt, sp, this.veld) : null;
         if (g === 'twijfel') this.g.twijfel(); if (g === 'kijk') { this.g.kijk(); f.plof(0.88, 1.16); } if (g === 'nadert') this.g.tik(); if (g === 'sprong') { this.e.element('storm', this.voor(f), this.voor(f), 0.4); f.plof(1.3, 0.7); }
         if (g === 'schrik') { this.g.schrik(); this.e.uiteen(this.voor(f), ['#ffffff', '#ffe27a'], 14); this.s.melding(this.op.uitleg.schrik ? 'Hij schrok en is weg!' : 'Weg! Laat los zodra je ? of ! ziet.'); this.op.uitleg.schrik = 1; } if (g === 'grijp') void this.vang(p); }
-      const zwem = w.aard === 'zwemmer', y = zwem ? -0.3 : this.veld.hoogte(w.x, w.z); f.zet(w.x, y, w.z); f.hoog = zwem ? -0.12 + Math.sin(this.stand.seconden * 2 + w.thuis.x) * 0.05 : w.beweegt ? Math.abs(Math.sin(this.stand.seconden * 10)) * 0.1 : 0; f.speel(w.beweegt ? 'loop' : 'rust'); f.slaap(w.stand === 'slaapt'); f.donker = w.stand === 'slaapt' ? 0.12 : 0; if (w.beweegt) f.kijk(w.vx, w.vz); else if (w.stand !== 'slaapt') f.richting = w.kijktLinks ? 7 : 1; f.spiegel = !w.kijktLinks;
+      const zwem = w.aard === 'zwemmer', y = zwem ? -0.3 : this.veld.hoogte(w.x, w.z); f.zet(w.x, y, w.z); f.hoog = zwem ? -0.12 + Math.sin(this.stand.seconden * 2 + w.thuis.x) * 0.05 : w.beweegt && !f.levend ? Math.abs(Math.sin(this.stand.seconden * 10)) * 0.1 : 0; f.speel(w.beweegt ? 'loop' : 'rust'); f.slaap(w.stand === 'slaapt'); f.donker = w.stand === 'slaapt' ? 0.12 : 0; if (w.beweegt) f.kijk(w.vx, w.vz); else if (w.stand === 'twijfelt' || w.stand === 'kijkt') f.kijk(this.x - w.x, this.z - w.z);
       const nabij = this.modus === 'bezig' && U.gevecht.value > 0.02 && !w.bezig; if (!w.bezig) f.dekking = nabij ? 0 : w.zichtbaar; f.groep.visible = f.dekking > 0.01 && Math.abs(w.z - this.z) < 24; if (f.groep.visible) f.werkBij(dt); if (zwem && w.beweegt && Math.random() < dt * 5) this.e.stof(new Vector3(w.x, -0.2, w.z + 0.1), '#9fe6e0', 2);
       const d = w.afstand(this); if (vrij && w.actief && d < bd) { bd = d; dicht = p; } const q = vrij && f.groep.visible && w.actief && d < 9 ? this.c.naarScherm(new Vector3(w.x, y + f.lijf + 0.35, w.z)) : null; this.s.teken(w, q);
     }
@@ -114,7 +114,7 @@ export class Spel {
   /** Zoekt een open plek vlakbij voor het gevecht. */
   private arena(x: number, z: number) { let best = [x, z] as [number, number], bs = -1; for (let i = 0; i < 40; i++) { const h = i * 2.4, r = Math.sqrt(i) * 0.5, a = x + Math.cos(h) * r, b = z + Math.sin(h) * r; let s = -r * 0.6; for (const [p, q] of [[0, 0], [1.2, -1.5], [-1.1, 1], [1.8, 0], [-1.8, 0], [0, 2], [0, -2.6], [0, 3.4]] as const) if (this.veld.vrij(a + p, b + q)) s += 1; if (s > bs) { bs = s; best = [a, b]; } } return best; }
   private async gevecht(o: { sp: SoortId; lv: number; naam?: string; baas?: boolean; trap: number; vijand: Figuur; bij?: [number, number]; vooraf?: string }): Promise<Afloop> {
-    this.bezig(); const F = o.vijand, eigen = this.volger, m = teamVan(this.stand.verz)[0]!, [ax, az] = o.bij ?? this.arena(this.x, this.z), ay = this.veld.hoogte(ax, az), start = { x: F.plek.x, y: F.plek.y, z: F.plek.z, g: F.grootte }, mij = { ...this.vz2 }, gE = eigen.grootte;
+    this.bezig(); const F = o.vijand, eigen = this.volger, m = teamVan(this.stand.verz)[0]!, [ax, az] = o.bij ?? this.arena(this.x, this.z), ay = this.veld.hoogte(ax, az), start = { x: F.plek.x, y: F.plek.y, z: F.plek.z, g: F.grootte }, mij = { x: this.vz2.x, z: this.vz2.z }, gE = eigen.grootte;
     this.s.gevechtOpen(); this.g.muziek(o.baas ? 'baas' : 'gevecht'); const t = new GevechtToneel(this.s, this.g, this.c, this.e, eigen, F, (aan) => { if (aan && o.baas) this.nachtDoel = 1; }), b = new Gevecht(teamVan(this.stand.verz), { vijand: { sp: o.sp, lv: o.lv, ...(o.naam ? { naam: o.naam } : {}) }, baas: !!o.baas, trap: o.trap, moeilijkheid: this.stand.moeilijkheid }, t);
     this.s.toonKnoppen(b); this.c.tijdGevecht = o.baas ? 1.5 : 1.15; this.c.naarGevecht(new Vector3(ax, ay, az), (this.s.onderHoogte - this.s.bovenHoogte) / 2 + 6); F.gevecht = eigen.gevecht = true; F.spiegel = false; F.richting = 7; eigen.spiegel = true; eigen.richting = 1; F.hoog = eigen.hoog = 0; F.stil = false; F.donker = 0;
     const vx = ax + 1.0, vz = az - 1.5, ex = ax - 0.98, ez = az + 0.9, t0 = performance.now(), D = this.c.tijdGevecht * 1000, vy = this.veld.hoogte(vx, vz), ey = this.veld.hoogte(ex, ez), gv = gevechtsmaat(SOORT[o.sp].fase, !!o.baas), ge = gevechtsmaat(SOORT[m.sp].fase, false); F.speel('loop'); eigen.speel('loop');
@@ -123,7 +123,7 @@ export class Spel {
     if (!this.op.uitleg.vecht) { this.op.uitleg.vecht = 1; await this.s.praat('', ['Elke klap is een ring. Tik als de gekleurde ring precies op de witte cirkel zit.', 'Valt hij aan, dan doe je hetzelfde. Perfect is een parade: geen schade.', 'Bovenin zie je zijn volgende zetten. Perfecte klappen breken zijn pantser, en dan verliest hij een beurt.'], m.sp); }
     t.zeg(o.vooraf ?? 'Jouw beurt.'); const uit = await b.speel();
     if (uit === 'gewonnen') { eigen.juich(); this.g.muziek(''); this.s.groot(o.baas ? 'BEVRIJD' : 'GEWONNEN'); this.g.wijsje([523, 659, 784, 1047]); this.stand.moeilijkheid = Math.min(1.8, this.stand.moeilijkheid + (b.team.reduce((x, q) => x + q.hp / q.max, 0) / b.team.length > 0.8 ? 0.08 : 0.02)); await wacht(o.baas ? 1500 : 1000); } else if (uit === 'verloren') { F.juich(); this.stand.moeilijkheid = Math.max(0.7, this.stand.moeilijkheid - 0.12); this.g.muziek(''); await wacht(300); await this.s.bericht('', b.vijand.hp / b.vijand.max < 0.2 ? 'Zó dichtbij!' : 'Verslagen', `Hij had nog ${Math.ceil((b.vijand.hp / b.vijand.max) * 100)}% leven over.<br><br>${b.tel.brk ? 'Bewaar je oerkracht voor als zijn pantser breekt: dan doe je 1,5 keer schade.' : 'Perfecte klappen breken zijn pantser. Dan verliest hij een beurt.'}<br>Een groter team helpt ook: vang nog een Morfje.`, 'Terug'); }
-    this.s.gevechtDicht(); this.c.naarWereld(); F.gevecht = eigen.gevecht = false; F.grootte = start.g; F.zet(start.x, start.y, start.z); this.vz2 = mij; this.nieuweVolger(); this.held.dekking = 1; this.g.muziek('wereld'); await wacht(700); return uit;
+    this.s.gevechtDicht(); this.c.naarWereld(); F.gevecht = eigen.gevecht = false; F.grootte = start.g; F.zet(start.x, start.y, start.z); this.vz2.zet(mij.x, mij.z); this.nieuweVolger(); this.held.dekking = 1; this.g.muziek('wereld'); await wacht(700); return uit;
   }
   private async wildGevecht(p: WildPaar) {
     p.w.bezig = true; const uit = await this.gevecht({ sp: p.w.sp, lv: p.lv, trap: 1, vijand: p.f });

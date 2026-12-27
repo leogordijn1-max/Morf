@@ -9,7 +9,7 @@
 import vellen from './vellen.json' with { type: 'json' };
 import { SOORTEN, VEL, type SoortId } from './morfjes.ts';
 export type AnimNaam = 'rust' | 'loop' | 'aanval' | 'geraakt' | 'winst' | 'slaap';
-export interface Anim { rij: number; kolom: number; n: number; fps: number; /** alleen als het afwijkt van het vel; 2 = links en rechts */ richtingen?: number }
+export interface Anim { rij: number; kolom: number; n: number; fps: number; /** alleen als het afwijkt van het vel; 2 = links en rechts */ richtingen?: number; /** gang uit de werkplaats, zie logica/gang.ts */ pas?: number; grond?: number; lucht?: number[]; steun?: number[] }
 export interface FiguurDef {
   bestand: string; kolommen: number; rijen: number;
   /** maat van een frame in meters, en waar de voeten staan (deel van de framehoogte, vanaf onder) */

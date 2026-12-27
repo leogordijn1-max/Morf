@@ -4,65 +4,82 @@ from vriesbeer import *
 ID, NAAM = 'gletsjerreus', 'Gletsjerreus'
 FRAME = (152, 152); PXU = 19.6; VOET = 22; HOOGTE, BREEDTE = 5.6, 5.6; KEER = (1, 2, 3)
 IJS = IJS | dict(noord='0a3d89 0793eb 1bcaf8 56e8f0 b0f8f4', groen='0a3d89 12a3c4 21d9c4 3cf0b0 9cf9b4')
-KLEUR = dict(vacht='041146 4582b5 90c6da d4edeb f3fbf5', schaduw='041146 0a2968 235693 4582b5 90c6da', oor='041146 235693 4582b5 569ac8 90c6da', neus='020526 020526 0a1a44 2a3f66 5c6f96', mond='020526 0a2968 0c3fa8 2a6ead 569ac8', tand='0a2968 aed8e2 f0faf3 ffffff ffffff', klauw='041146 78b4d2 d4edeb f0faf3 ffffff') | IJS | oogkleuren('041146', '1ddefb')
-LIJN = DRAADKLEUR = '041146'; ZACHT = ('vacht', 'schaduw', 'klauw'); PLOOI = .3; GEWICHT = dict(neus=2, oor=1.2, ijs=1.2, ijsl=1.4, ijsd=1.1, klauw=1.3, tand=1.5); NAAD = [('klauw', ('vacht',)), ('ijs', ('vacht',)), ('ijsd', ('vacht',)), ('ijsl', ('vacht',))]
+TOON = (.46, .76, .98)
+KLEUR = dict(rijp='041146 1c6fc4 4aaee6 94dcf4 d8f6fa', vacht='041146 4582b5 90c6da d4edeb f3fbf5', schaduw='041146 0a2968 235693 4582b5 90c6da', oor='041146 235693 4582b5 569ac8 90c6da', neus='020526 020526 0a1a44 2a3f66 5c6f96', glim='56e8f0 89f7fb e7fcfb ffffff ffffff', mond='020526 0a2968 0c3fa8 2a6ead 569ac8', tand='0a2968 aed8e2 f0faf3 ffffff ffffff', klauw='041146 78b4d2 d4edeb f0faf3 ffffff') | IJS | oogkleuren('041146', '1ddefb')
+LIJN = DRAADKLEUR = '041146'; ZACHT = ('vacht', 'rijp', 'schaduw', 'klauw'); PLOOI = .3; GEWICHT = dict(neus=2, oor=1.2, ijs=1.2, ijsl=1.4, ijsd=1.1, klauw=1.3, tand=1.5, glim=1.6); NAAD = [('klauw', ('vacht',))]+[(q, ('vacht', 'rijp')) for q in ('ijs', 'ijsd', 'ijsl', 'noord')]
 globals().update(oogset('streng', '041146', 'ffffff', '0355bd', '1ddefb', '89f7fb')); OOGMAAT = (5, 4)
-OOGPATROON = dict(open=['NN...', 'NCNNN', '.NCCN', '..NN.'], half=['.....', 'NNN..', '.NCCN', '..NN.'], dicht=['.....', '.....', 'N...N', '.NNN.'], blij=['.....', '.NNN.', 'N...N', '.....'], knijp=['NN...', '..NN.', '..NN.', 'NN...'])
+OOGPATROON = dict(open=['NNN..', 'NCCNN', '.BCCN', '..NN.'], half=['.....', 'NNN..', '.NCCN', '..NN.'], dicht=['.....', '.....', 'N...N', '.NNN.'], blij=['.....', '.NNN.', 'N...N', '.....'], knijp=['NN...', '..NN.', '..NN.', 'NN...'])
 SNUIT = dict(delen=('neus', 'mond', 'tand'), onder='vacht', breed=9, kleur=dict(H='5c6f96', N='020526', R='0a2968', P='2a6ead', W='ffffff'))
 BRUL = ['...HNN...', '..NNNNN..', '.NWRRRWN.', '.NRRRRRN.', '.NRPPPRN.', '.NWPPPWN.', '..NNNNN..']
 SNUITPATROON = dict(open=BRUL, groot=BRUL[:4]+BRUL[3:], dicht=['...HNN...', '..NNNNN..', '....N....', '.NNNNNNN.', '..W...W..'])
 # waaier van noorderlicht-ijs: wortel, knik, punt, breedte. De eerste vier staan links (groot), de rest rechts (klein)
 WIEK = [((.45, .55, 3.75), (.8, 1.0, 4.45), (1.15, 1.65, 5.02), .3), ((.7, .65, 3.3), (1.35, 1.35, 4.15), (1.95, 2.3, 4.72), .46), ((.8, .7, 2.85), (1.4, 1.4, 3.15), (1.9, 2.05, 3.75), .28), ((.8, .7, 2.45), (1.45, 1.35, 2.72), (2.05, 2.1, 3.02), .21),
         ((-.45, .5, 3.7), (-.7, .75, 4.35), (-.95, 1.15, 4.85), .26), ((-.75, .55, 3.4), (-1.1, .85, 3.95), (-1.4, 1.2, 4.35), .24), ((-1.0, .5, 3.1), (-1.4, .75, 3.45), (-1.7, .95, 3.8), .2)]
-L = Tweevoeter(bekken=(.05, 1.75), borst=(-.05, 2.7), nek=(-.2, 3.45), kop=(-.4, 3.8), kruin=(-.5, 4.6), been=[(.62, .05, 1.75), (.8, -.2, 1.0), (.88, .05, .32), (.92, -.6, .14)], arm=[(1.05, 0, 3.3), (1.48, .05, 2.8), (1.62, -.12, 2.3), (1.68, -.2, 1.65)], zwaar=.85, aanval='stamp', winst='brul',
+L = Tweevoeter(bekken=(.05, 1.75), borst=(-.05, 2.7), nek=(-.2, 3.45), kop=(-.4, 3.8), kruin=(-.5, 4.6), been=[(.66, .05, 1.75), (.9, -.2, 1.0), (1.0, .05, .32), (1.04, -.6, .14)], arm=[(1.05, 0, 3.3), (1.48, .05, 2.8), (1.62, -.12, 2.3), (1.68, -.2, 1.65)], zwaar=.85, aanval='stamp', winst='brul',
                extra={f'wiek{"ABCDEFG"[i]}': (a, b, 'borst') for i, (a, k, b, r) in enumerate(WIEK)} | keten('oor.L', [(.38, -.35, 4.4), (.52, -.32, 4.72)], 'kop'))
-DRAAIMEE = {f'wiek{q}': (0, 0, 0, -48, 0, -48, 0, 0) for q in 'ABCD'}   # schuin van achteren zie je de bladen anders op hun smalle kant
+# per kijkrichting draaien de bladen met hun brede kant naar de camera; schuin van achteren wijzen ze naar achteren, zodat de kop vrij blijft
+DRAAIMEE = {f'wiek{q}': ((-34, 0, .92), 0, 0, (52, 0, .95), (-34, 0, .9), (52, 0, .95), 0, 0) for q in 'ABCD'} | {f'wiek{q}': (0, 0, (0, 0, .2), (-50, 0, 1), 0, (-50, 0, 1), (0, 0, .2), 0) for q in 'EFG'}
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {f'wiek{q}': (2.4+.12*i, .35, 9) for i, q in enumerate('ABCDEFG')}
 
 def wiek(m, bot, a, k, b, r, uit=None, klein=False):
-    """Blad van ijs: blauw aan de wortel, noorderlichtgroen naar de punt, met een lichte bovenhelft."""
-    P = glad([a, k, b], 11); d = P[-1]-P[0]; n = V((d.y, -d.x, 0)).normalized(); n = V(uit).normalized() if uit else n; vs = []; f = []; M = []
+    """Scherf van ijs: breed bij de wortel, met een holle zwiep naar de punt; donkerblauw in de vacht, daarna licht boven de kam en noorderlichtgroen eronder."""
+    a, k, b = V(a), V(k), V(b); L_ = (b-a).length; P = glad([a, k-V((0, 0, .07*L_)), b], 13); d = b-a; n = V(uit).normalized() if uit else V((d.y, -d.x, 0)).normalized(); vs = []; f = []; M = []; kam = []; N = len(P)-1
     for i, p in enumerate(P):
-        u = i/10; t = (P[min(10, i+1)]-P[max(0, i-1)]).normalized(); w = n.cross(t).normalized(); w = w if w.z > 0 else -w; q = r*K(u, (0, .5), (.42, 1), (.7, .72), (1, .03)); z = .22*q+.02; vs += [p+w*q*.8, p+n*z+w*q*.12, p-w*q*1.1, p-n*z+w*q*.12]
-    for i in range(10):
-        for j in range(4): f.append([i*4+j, i*4+(j+1) % 4, (i+1)*4+(j+1) % 4, (i+1)*4+j]); boven = j in (0, 3); M.append(('ijs' if boven else 'ijsd') if i < 3 else 'noord' if boven or i in (3, 9) or klein else 'groen')
-    f += [[0, 1, 2, 3], [40, 41, 42, 43]]; M += ['ijsd', 'noord']; m.erbij(vs, f, M, bot, .1)
+        u = i/N; t = (P[min(N, i+1)]-P[max(0, i-1)]).normalized(); w = n.cross(t).normalized(); w = w if w.z > 0 else -w; q = r*K(u, (0, .7), (.34, 1.12), (.6, .95), (.8, .5), (1, .03)); z = .22*q+.02; vs += [p+w*q*.85, p+n*z+w*q*.1, p-w*q*1.15, p-n*z+w*q*.1]; kam.append((p+w*q*.1, z))
+    for i in range(N):
+        for j in range(4): f.append([i*4+j, i*4+(j+1) % 4, (i+1)*4+(j+1) % 4, (i+1)*4+j]); boven = j in (0, 3); M.append(('ijsd' if i < 2 else 'ijs') if i < 3 else 'ijsl' if boven else 'noord' if i in (3, 4) or i > 10 or klein else 'groen')
+    f += [[0, 1, 2, 3], [N*4+q for q in range(4)]]; M += ['ijsd', 'noord']; m.erbij(vs, f, M, bot, .04)
+    if r > .25: [m.buis('glim', bot, [p+n*e*z for p, z in kam[3:11]], [.028]*8, 5) for e in (1, -1)]
 def vuist(m, x, bot):
-    """Vuist van ijs: hoekige klomp met vier vingers en stekels langs de pols."""
-    R = random.Random(4); W = ['ijs', 'ijsl', 'ijs', 'ijsd']; c = V((x*1.68, -.18, 2.0)); m.bol([W[(i*3+j*2) % 4] for j in range(5) for i in range(10)], bot, c, (.52, .56, .58), n=10, extra=.06)
-    for i in range(4): a = V((x*(1.32+.24*i), -.58-.08*s_(i), 1.98)); m.buis(['ijs', 'ijs', 'ijsd', 'ijsd', 'ijsl']*2+['ijs']*2, bot, [a, a+V((0, -.12, -.2)), a+V((0, .1, -.42))], [.13, .16, .11], 5, extra=.05)
-    for a, b, r in (((1.5, -.35, 2.2), (1.35, -.3, 2.95), .2), ((1.78, -.25, 2.2), (1.85, -.1, 3.15), .23), ((2.0, 0, 2.1), (2.25, .3, 2.9), .2), ((1.75, .25, 2.1), (1.85, .7, 2.75), .19), ((1.95, -.35, 2.05), (2.2, -.45, 2.55), .16)): kristal(m, bot, zij(x, a), zij(x, b), r, 6, .4)
+    """Zware vuist van ijs: grote geslepen vlakken met lichte ribben, vier vingers vooraan en een kroon van scherven om de pols."""
+    c = V((x*1.74, -.12, 0)); Z = 6; R = ((2.74, .3), (2.42, .5), (1.98, .66), (1.52, .5), (1.34, .22)); g = lambda i, z, r: c+V((c_(math.radians(30+60*i))*r*x, s_(math.radians(30+60*i))*r*1.02, z)); vs = [g(i, *q) for q in R for i in range(Z)]; f = []; M = []
+    for j in range(4):
+        for i in range(Z): e = (i+1) % Z; f.append([j*Z+i, j*Z+e, (j+1)*Z+e, (j+1)*Z+i]); M.append((('ijsl', 'ijs', 'ijs'), ('ijs', 'ijsd', 'ijs'), ('ijsd', 'ijsd', 'ijsd'), ('ijsd', 'ijsd', 'ijsd'))[j][i % 3])
+    f += [list(range(Z)), [4*Z+i for i in range(Z)]]; M += ['ijsl', 'ijsd']; m.erbij(vs, f, M, bot, .04)
+    for i in range(0, Z, 2): m.buis('glim', bot, [g(i, 2.42, .51), g(i, 1.98, .67), g(i, 1.6, .56)], [.012, .036, .02], 5)
+    for i in range(3): a = V((x*(1.4+.35*i), -.6+.06*abs(i-1), 0)); m.buis(('ijsl', 'ijs', 'ijsl')[i], bot, [a+V((0, .16, 2.12)), a+V((0, -.1, 1.96)), a+V((0, -.12, 1.62)), a+V((0, .12, 1.44))], [.14, .165, .155, .1], 6, extra=lambda p: -.45*max(0, 1.9-p.z))
+    for a, b, r in (((1.42, -.1, 2.45), (1.4, .02, 3.0), .19), ((1.98, -.2, 2.35), (2.12, -.1, 3.2), .25), ((1.75, .3, 2.35), (1.82, .55, 3.1), .24), ((2.15, .15, 2.1), (2.42, .4, 2.75), .22), ((1.8, .4, 1.95), (1.9, .9, 2.4), .2)): kristal(m, bot, zij(x, a), zij(x, b), r, 5, .35)
 def bouw(m):
-    E = tint(3.4, .12, .25); rug = ['lijf', 'borst']
-    m.lijf([((0, 0, 1.85), (.78, .62, .6)), ((0, -.05, 2.5), (.82, .66, .7)), ((0, .05, 3.1), (1.12, .74, .62)), ((0, .1, 3.45), (.8, .62, .5))], 'vacht', rug, E)
-    # vacht in lagen, van onder naar boven
-    for c, r, a, l, w, u, zd in (((0, 0, 1.6), (.72, .6), 12, .5, .28, .25, 1), ((0, .02, 2.05), (.8, .66), 12, .5, .3, .25, 2), ((0, .05, 2.6), (.86, .72), 12, .55, .32, .3, 3)): krans(m, 'vacht', rug, c, r, a, l, w, 0, 360, u, .1, zd)
-    krans(m, 'vacht', 'borst', (0, .08, 3.2), (1.12, .74), 14, .6, .34, 0, 360, .75, .14, 4); krans(m, 'vacht', ['borst', 'nek'], (0, -.05, 3.62), (.72, .62), 11, .6, .33, 0, 360, .6, .16, 5)
-    pels(m, 'vacht', 'lijf', (0, -.55, 1.9), (0, -.62, 1.1), .34, .5, (0, -1, 0), extra=.12); pels(m, 'schaduw', 'lijf', (0, .35, 1.5), (0, .5, .7), .34, .5, (0, 1, 0)); pels(m, 'schaduw', 'lijf', (0, 0, 1.4), (0, -.05, .85), .3, .8, (0, 1, 0))
+    rug = ['lijf', 'borst']; flank = lambda p: .1-.24*max(0, 1-p.z/3.4)-(.5*max(0, abs(p.x)-.5) if p.y < .2 and p.z < 3 else 0)+.04*ruis(p, 2)
+    m.lijf([((0, .02, 1.85), (.82, .72, .6)), ((0, -.18, 2.35), (.78, .78, .6)), ((0, -.12, 3.05), (1.12, .95, .68)), ((0, .2, 3.35), (.95, .72, .58))], 'vacht', rug, flank)
+    bors, buik = m.voor(0, 2.95, -.02), m.voor(0, 2.2, -.02)
+    # rug: drie lagen grote vachtpunten; voorkant glad met een V van spieren naar het midden
+    for z, a, l, i in ((1.75, 6, .75, 1), (2.3, 6, .75, 2), (2.85, 6, .75, 3)): krans(m, 'vacht', rug, (0, .08, z), (.76, .66), a-i % 2, l, .4, -8+16*(i % 2), 188-16*(i % 2), .45, .06, i)
+    for x, z in kant:
+        for a, b, r in (((.92, -.62, 2.62), (.1, -.98, 2.02), .2), ((.85, -.5, 2.2), (.12, -.86, 1.6), .22)): pels(m, 'vacht', 'lijf', zij(x, a), zij(x, b), r, .5, (0, -1, 0), extra=.06)
+    pels(m, 'vacht', 'lijf', (0, -.72, 1.95), (0, -.78, 1.05), .32, .5, (0, -1, 0), extra=.12); pels(m, 'schaduw', 'lijf', (0, .35, 1.5), (0, .5, .7), .34, .5, (0, 1, 0)); pels(m, 'schaduw', 'lijf', (0, 0, 1.4), (0, -.05, .85), .3, .8, (0, 1, 0))
+    # gelaagde kraag: berijpte ijspunten over de schouders, daarboven twee lagen witte manen
+    krans(m, 'rijp', 'borst', (0, .04, 3.62), (1.05, .8), 12, .85, .38, 0, 360, 1.7, .04, 4, .45); krans(m, 'vacht', 'borst', (0, 0, 3.8), (.82, .68), 11, .85, .38, 0, 360, 1.5, .08, 5, .45); krans(m, 'vacht', ['borst', 'nek'], (0, -.18, 3.92), (.52, .56), 9, .74, .33, 0, 360, .6, .12, 6)
     for i, (a, k, b, r) in enumerate(WIEK): wiek(m, 'wiek'+'ABCDEFG'[i], a, k, b, r, (.35, -1, 0) if i > 3 else None, i > 3)
     # stenen: borst, buik, rug
-    ruit(m, 'borst', (0, -1.02, 2.95), (0, -1, .1), .27, .46, .18); ruit(m, 'lijf', (0, -.95, 2.05), (0, -1, .1), .32, .36, .16); pels(m, 'vacht', 'lijf', (0, -.85, 2.6), (0, -1.12, 2.12), .24, .5, (0, -1, 0), .1)
-    ruit(m, 'borst', (0, .92, 3.45), (0, 1, .25), .24, .6, .16); ruit(m, rug, (0, .92, 2.55), (0, 1, .1), .2, .34, .14)
-    # kop: brullende bek
-    m.lijf([((0, -.55, 4.12), (.5, .5, .44)), ((.28, -.52, 3.98), (.32, .42, .34)), ((-.28, -.52, 3.98), (.32, .42, .34)), ((0, -1.02, 4.12), (.26, .4, .18)), ((0, -.85, 3.68), (.24, .32, .13))], 'vacht', 'kop', lambda p: .16+.04*ruis(p, 3)-.3*max(0, 3.95-p.z), voxel=.04, glad=6)
+    ruit(m, 'borst', bors, (0, -1, .1), .27, .48, .2)
+    for x in (1, -1): m.buis('ijsl' if x > 0 else 'ijs', 'lijf', [buik+V((x*.34, .06, .28)), buik+V((x*.16, -.05, .02)), buik+V((0, -.08, -.3))], [.07, .13, .05], 6)
+    ruit(m, 'borst', (0, 1.3, 3.5), (0, 1, .35), .28, .72, .2); ruit(m, rug, (0, 1.12, 2.55), (0, 1, .1), .24, .4, .16)
+    # kop: brullende bek, diep in de manen
+    m.lijf([((0, -.55, 4.12), (.5, .5, .44)), ((.28, -.52, 3.98), (.32, .42, .34)), ((-.28, -.52, 3.98), (.32, .42, .34)), ((0, -1.02, 4.12), (.26, .4, .18)), ((0, -.85, 3.68), (.24, .32, .13))], 'vacht', 'kop', lambda p: .14+.04*ruis(p, 3)-.35*max(0, 3.95-p.z), voxel=.04, glad=6)
     m.ankers['snuit'] = m.voor(0, 4.24); ogen(m, .27, 4.24, .14, .1, .4, scheef=20); m.bol('neus', 'kop', (0, -1.38, 4.24), (.14, .1, .1), n=12)
     m.bol('mond', 'kop', (0, -.98, 3.9), (.24, .34, .17), n=14)
+    krans(m, 'vacht', 'kop', (0, -.3, 4.3), (.4, .42), 5, .62, .3, 15, 165, .75, .08, 9)
     for x, z in kant:
         for y, zz, d in ((-1.28, 4.0, -.14), (-1.05, 4.0, -.1), (-1.12, 3.78, .12)): m.buis('tand', 'kop', [(x*.17, y, zz), (x*.17, y-.02, zz+d)], [.05, .01], 6)
-        for a, b, r in (((.5, -.5, 4.1), (.8, -.3, 3.95), .17), ((.45, -.55, 3.9), (.72, -.4, 3.62), .19), ((.28, -.65, 3.72), (.4, -.55, 3.35), .19), ((.38, -.25, 4.15), (.62, .1, 3.85), .2)): pels(m, 'vacht', 'kop', zij(x, a), zij(x, b), r, .7, (x*.3, -1, .2), extra=.12)
+        for a, b, r in (((.46, -.5, 4.12), (.95, -.25, 3.98), .2), ((.42, -.6, 3.9), (.84, -.42, 3.6), .22), ((.24, -.72, 3.72), (.42, -.7, 3.28), .2)): pels(m, 'vacht', 'kop', zij(x, a), zij(x, b), r, .6, (x*.3, -1, .2), extra=.1)
         O = V((x*.45, -.35, 4.5)); D = Matrix.Rotation(x*.4, 3, 'Z'); m.bol('vacht', 'oor1'+z, O, (.17, .12, .18), D, 14, .2); m.bol('oor', 'oor1'+z, O+D@V((0, -.08, -.02)), (.1, .06, .1), D, 10)
         # armen, vuisten, benen
-        m.bol('vacht', 'boven'+z, (x*1.12, .02, 3.2), (.46, .5, .5), n=18, extra=tint(3.3, .16, .7)); poot(m, 'vacht', ['boven'+z, 'onder'+z], [zij(x, p) for p in ((1.1, 0, 3.2), (1.42, .02, 2.85), (1.6, -.08, 2.4))], [.44, .4, .34], extra=tint(3.1, .14, .9), n=16); krans(m, 'vacht', 'onder'+z, (x*1.55, .0, 2.65), (.36, .38), 8, .35, .2, 0, 360, .4, .1, 6)
+        m.bol('vacht', 'boven'+z, (x*1.12, .02, 3.08), (.44, .48, .46), n=18, extra=tint(3.3, .04, .7)); poot(m, 'vacht', ['boven'+z, 'onder'+z], [zij(x, p) for p in ((1.1, 0, 3.1), (1.45, .02, 2.85), (1.66, -.06, 2.45))], [.44, .42, .36], extra=tint(3.1, .06, .8), n=16)
         vuist(m, x, 'hand'+z); bn = ['dij'+z, 'scheen'+z, 'voet'+z]
-        poot(m, 'vacht', bn, [zij(x, p) for p in ((.6, 0, 1.65), (.76, -.1, 1.05), (.88, .05, .3))], [(.52, .6), (.48, .52), .4], extra=tint(1.7, .13, .25), n=18); krans(m, 'vacht', bn[:2], (x*.78, -.03, .95), (.46, .5), 9, .4, .25, 0, 360, .3, .1, 7); krans(m, 'vacht', bn[1:], (x*.86, .02, .55), (.42, .45), 9, .32, .22, 0, 360, .45, .1, 8)
-        voet(m, 'vacht', 'voet'+z, (x*.92, -.25), (.42, .55, .22), 3, 'vacht', .34, .04)
-        for i in (-1, 0, 1): m.buis('klauw', 'voet'+z, [(x*.92+i*.27, -.68, .24), (x*.92+i*.29, -.9, .18), (x*.92+i*.3, -1.02, .03)], [.09, .08, .015], 7, extra=.1)
-        ruit(m, 'dij'+z, (x*.86, -.62, 1.35), (x*.35, -1, .1), .17, .38, .14, scheef=-x*6)
+        poot(m, 'vacht', bn, [zij(x, p) for p in ((.62, 0, 1.65), (.86, -.1, 1.05), (1.0, .05, .3))], [(.54, .64), (.5, .56), .42], extra=lambda p, x=x: .1-.5*max(0, .55-abs(p.x))-.22*max(0, 1-p.z/1.7), n=18)
+        krans(m, 'vacht', bn[1:], (x*.98, .02, .72), (.42, .46), 7, .5, .3, 0, 360, .5, .06, 8)
+        voet(m, 'vacht', 'voet'+z, (x*1.04, -.3), (.46, .6, .24), 3, 'vacht', .34, .02)
+        for i in (-1, 0, 1): m.buis('klauw', 'voet'+z, [(x*1.04+i*.29, -.76, .28), (x*1.04+i*.31, -1.02, .22), (x*1.04+i*.32, -1.18, .03)], [.11, .1, .015], 7, extra=.1)
+        ruit(m, 'dij'+z, (x*.95, -.68, 1.35), (x*.35, -1, .1), .19, .42, .16, scheef=-x*6)
 ANIM = dict(STANDAARD, loop=dict(n=12, fps=10, richtingen=8), winst=dict(n=12, fps=9))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); kr = dict(rust=1, loop=1.3, winst=1.8, slaap=.5).get(naam, 0); op = 0; g = 1
     if naam == 'rust': h.bij('hand.L', x=-5*s_(2*f)); h.bij('hand.R', x=5*s_(2*f)); h.snuit = 'dicht' if .55 < k/n < .95 else 'open'
-    elif naam == 'loop': h.bij('lijf', y=3*s_(f))
+    elif naam == 'loop':                                  # gewicht boven de steunvoet, zakt door na elke voetplaatsing; de zware vuisten slingeren er vertraagd achteraan
+        h.schuif('lijf', x=.24*s_(f), z=L.L*(.045*c_(2*f+1.9)-.06)); h.draai('lijf', x=5, y=5*s_(f), z=-7*c_(f)); h.draai('borst', y=-3*s_(f), z=13*c_(f-.2)); h.draai('nek', x=-4, z=-5*c_(f-.2)); h.draai('kop', y=-2*s_(f), z=-1*c_(f))
+        for x, z in kant: h.draai('boven'+z, x=x*23*c_(f-.3)+3, y=-x*11); h.draai('onder'+z, x=-16+10*x*c_(f-.9)); h.draai('hand'+z, x=x*12*c_(f-1.2))
+        A, B = stap(k/n, L.pas, L.til, L.duty), stap(k/n+.5, L.pas, L.til, L.duty); L.benen(h, A, B, 28*A.z/L.til, 28*B.z/L.til)
     elif naam == 'aanval': op = K(t, (0, 0), (.4, 1), (.6, 1.2), (.75, -.3), (1, 0)); g = 1+.15*max(0, op)
     elif naam == 'geraakt': op = -K(t, (0, .4), (.2, 1), (.6, .5), (1, 0)); g = 1+.1*op
     elif naam == 'winst': op = K(k/n, (0, 0), (.16, -.3), (.36, 1), (.7, 1), (.9, 0)); g = 1+.12*max(0, op)

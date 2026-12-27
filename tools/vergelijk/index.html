@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Morfjes: oud en nieuw naast de tekening</title>
+<style>
+:root{--g:#6b9550;--i:#16211c;--v:#f3f6f1;--l:#d5ddd2;--a:#1d6b57}
+*{box-sizing:border-box}body{margin:0;background:var(--v);color:var(--i);font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--v);border-bottom:1px solid var(--l);padding:10px 16px}
+h1{font-size:1.1rem;margin:0 0 8px}main{max-width:1100px;margin:0 auto;padding:8px 16px 60px}
+.k{display:flex;flex-wrap:wrap;gap:8px;align-items:center}select,button{font:inherit;min-height:40px;padding:4px 12px;border:1px solid var(--l);border-radius:8px;background:#fff;color:inherit}
+button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}button:focus-visible,select:focus-visible{outline:3px solid #e0a526}
+label{display:flex;gap:6px;align-items:center}article{padding:22px 0;border-bottom:1px solid var(--l)}h2{font-size:1.15rem;margin:0 0 4px}p{margin:4px 0;max-width:75ch}
+.r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}figure{margin:0;min-width:0}figcaption{font-size:.85rem;margin-top:3px}
+canvas,.t{width:100%;display:block;border-radius:8px;background:var(--g);aspect-ratio:1;image-rendering:pixelated}.t{background:#fff;object-fit:contain}
+.o{color:#6a4a10}@media(max-width:560px){.r{grid-template-columns:1fr 1fr}.r figure:first-child{grid-column:1/-1}.t{aspect-ratio:1.6}}
+</style></head><body>
+<header><h1>Morfjes: oud en nieuw naast de tekening</h1><div class="k">
+<select id="an" aria-label="Animatie"><option value="loop">Lopen</option><option value="rust">Rust</option><option value="aanval">Aanval</option><option value="geraakt">Geraakt</option><option value="winst">Winst</option><option value="slaap">Slapen</option></select>
+<select id="ri" aria-label="Kijkrichting"><option value="7">schuin links voor</option><option value="0">voor</option><option value="1">schuin rechts voor</option><option value="2">rechts</option><option value="3">schuin rechts achter</option><option value="4">achter</option><option value="5">schuin links achter</option><option value="6">links</option><option value="r">draait rond</option></select>
+<label>Snelheid <input id="sn" type="range" min="0.6" max="4.1" step="0.1" value="1.6"><output id="so">1,6 m/s</output></label>
+<button id="ec" aria-pressed="false">Ware grootte</button><button id="tr" aria-pressed="false">Vertraagd</button></div></header><main id="m"></main>
+<script type="module">
+const D=await (await fetch('data.json')).json(),$=q=>document.querySelector(q),m=$('#m'),st={an:'loop',ri:'7',v:1.6,echt:false,traag:false};
+$('#an').onchange=e=>st.an=e.target.value;$('#ri').onchange=e=>st.ri=e.target.value;$('#sn').oninput=e=>{st.v=+e.target.value;$('#so').textContent=st.v.toFixed(1).replace('.',',')+' m/s'};
+for(const[i,k]of[['#ec','echt'],['#tr','traag']])$(i).onclick=e=>{st[k]=!st[k];e.target.setAttribute('aria-pressed',st[k])};
+const zicht=new Set(),io=new IntersectionObserver(L=>L.forEach(x=>{const p=x.target.p;if(x.isIntersecting){p.laad();zicht.add(p)}else zicht.delete(p)}),{rootMargin:'200px'});
+for(const s of D){const a=document.createElement('article');a.id=s.id;a.innerHTML=`<h2>${s.naam}</h2><div class="r"><figure><img class="t" loading="lazy" src="tekening/${s.id}.png" alt="Originele tekening van ${s.naam}"><figcaption>Originele tekening</figcaption></figure><figure><canvas></canvas><figcaption>Voor</figcaption></figure><figure><canvas></canvas><figcaption>Na</figcaption></figure></div>`;
+ for(const[t,c]of[[s.ontwerp],[s.beweging],[s.rest&&'Wijkt nog af: '+s.rest,'o']])if(t){const p=document.createElement('p');p.textContent=t;if(c)p.className=c;a.append(p)}m.append(a);
+ const cs=[...a.querySelectorAll('canvas')];let k=0;a.p={laad(){if(k)return;k=1;for(const[i,w]of['oud','nieuw'].entries()){const im=new Image;im.onload=()=>cs[i].im=im;im.src=w+'/'+s.id+'.png'}},teken(t){cs.forEach((c,i)=>c.im&&teken(c,c.im,s[i?'nieuw':'oud'],i,t))}};io.observe(a)}
+const HOOG=5;
+function teken(c,im,d,nieuw,t){const W=im.width/d.kolommen,H=im.height/d.rijen,px=Math.round(c.clientWidth*devicePixelRatio);if(c.width!==px)c.width=c.height=px;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,px,px);
+ const M=Math.max(W,H*1.05),z=st.echt?Math.max(1,Math.round(1.35*devicePixelRatio)):Math.max(1,Math.floor(px/M)),ri=st.ri==='r'?Math.floor(t/1.2)%8:+st.ri,an=d.anim[st.an],L=d.anim.loop,cyc=an.n/an.fps;let u=t/cyc,vo=0;
+ if(st.an==='loop'){if(nieuw&&L.pas){const p=L.pas*.9;u=t*Math.min(HOOG,st.v/p);if(L.lucht){const[a,b]=L.lucht,q=u%1,g=L.grond||0,l=b-a,v=(L.pas-g*(1-l))/l,X=q<a?g*q:q<b?g*a+v*(q-a):g*a+v*l+g*(q-b);vo=(X-L.pas*q-(g-L.pas)*a/2)*58}}else u=t*(.8+st.v*.1)/cyc}
+ let k=Math.floor(u*an.n)%an.n;if(st.an==='aanval'||st.an==='geraakt'){const q=t%(cyc+.7);k=q<cyc?Math.floor(q*an.fps):-1}
+ const A=k<0?d.anim.rust:an;if(k<0)k=Math.floor(t*A.fps)%A.n;const rij=A.rij+(A.richtingen===8?ri:+(ri>0&&ri<4)),h=[0,.55,1.4,2.4,3.1416,3.87,4.89,5.72][ri],dx=Math.sin(h),dz=Math.cos(h)*.6,grond=Math.round(px*.84),v=st.an==='loop'?st.v*58*t:0;
+ x.fillStyle='#5a8243';for(let a=-9;a<10;a++)for(let b=-3;b<3;b++){const X=((a*26+b*13-dx*v)%240+360)%240-120,Y=((b*10-dz*v)%60+90)%60-30;x.fillRect(Math.round(px/2+X*z),Math.round(grond+Y*z),3*z,z)}
+ x.fillStyle='#0003';x.beginPath();x.ellipse(px/2,grond,W*.24*z,W*.09*z,0,0,7);x.fill();x.drawImage(im,(A.kolom+k)*W,rij*H,W,H,Math.round(px/2-W*z/2+dx*vo*z),Math.round(grond-H*(1-d.voet)*z+dz*vo*z),W*z,H*z)}
+let t=0,l=0;const lus=n=>{t+=Math.min(.05,(n-l)/1000)*(st.traag?.25:1);l=n;for(const p of zicht)p.teken(t);requestAnimationFrame(lus)};requestAnimationFrame(lus);
+</script></body></html>
