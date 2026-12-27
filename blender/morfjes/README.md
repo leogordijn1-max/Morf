@@ -1,34 +1,36 @@
 # De Morfjes-werkplaats
 
-Van ontwerptekening naar speelbaar 3D-gerenderd Morfje. Drie voorbeelden: Parelpup (`drupsel.py`, glijdt op zijn buik), Sintelwelp (`kooltje.py`, vier slanke poten en een vlam) en Eikelpad (`sprietje.py`, vier korte poten, schild en blaadjes).
+Van ontwerptekening naar speelbaar 3D-gerenderd Morfje. Alles gaat via `fabriek.py`, met gewone Python; Blender draait onzichtbaar op de achtergrond.
 
 ```
-blender -b --factory-startup -P blender/morfjes/maak.py -- drupsel [previewmap] [animatie,animatie]
+python blender/morfjes/fabriek.py meet <id>...            maten, schaal en kleuren uit het ontwerp
+python blender/morfjes/fabriek.py snel <id>...            snelle blik: ontwerp naast model, en sleutelframes
+python blender/morfjes/fabriek.py proef <id> loop,aanval  alleen deze animaties, alle richtingen
+python blender/morfjes/fabriek.py vol <id>...             alles renderen wat veranderd is, en keuren
+python blender/morfjes/fabriek.py samen <id>...           goedgekeurde Morfjes in de game zetten
+python blender/morfjes/fabriek.py batch <id>...           vol en daarna samen
+python blender/morfjes/fabriek.py stand                   wat is klaar en hoeveel tijd kostte het
 ```
 
-Zonder lijst animaties schrijft dit alles in één keer (ongeveer een tot twee minuten):
-
-| Uitvoer | Waarvoor |
+| Bestand | Waarvoor |
 |---|---|
-| `game/public/figuren/<id>.png` | het sprite-vel |
-| `game/public/figuren/<id>_prent.png` | portretje voor de menu's, zelfde indeling als `px/<id>.png` |
-| `game/src/data/vellen.json` | beschrijving van het vel; de game gebruikt hem vanzelf |
-| `blender/scenes/morfjes/<id>.blend` | gerigd model met zes echte Blender-acties |
-| previewmap | modelaanzichten, stroken en gifjes per animatie |
+| `anatomie.py` | herbruikbare lichamen (`Viervoeter`, `Rob`) met hun zes bewegingen, en onderdelen: vlam, lok, vlies, blad, mos, plaat, poot, ogen |
+| `<id>.py` | het Morfje zelf: kleuren, gewrichten, eigen vormen en eigen accenten |
+| `werkplaats.py` | model, skelet, render, pixels, cache, vergelijking met het ontwerp en keuring |
 
-Met een lijst animaties is het een snelle proef en blijft de game onaangeraakt. De melding `LET OP past niet in het frame` betekent: `FRAME` groter of de beweging kleiner.
+- **Werkmap:** alles komt eerst in `.werk/morfjes/<id>/`, buiten git. Alleen `samen` schrijft naar de game, in één keer en achter een slot. Meerdere Morfjes tegelijk bouwen kan dus zonder dat ze elkaar overschrijven.
+- **Cache:** per animatie wordt onthouden waarmee hij gemaakt is. Alleen wat echt verandert, wordt opnieuw gerenderd.
+- **Drukte:** hoogstens vier Blenders tegelijk op deze pc (`MORFJES_PLEKKEN`), ook als meerdere agents bezig zijn.
+- **Keuring:** let op afgesneden delen, losse stukken, zwevende voeten, schaal tegenover de oude sprite, kijkrichting, ontbrekende of stilstaande animaties, half doorzichtige pixels, grondhoogte en gelijkenis met het ontwerp. Een `FOUT` houdt een Morfje uit de game; `LET OP` vraagt om een blik.
 
 ## Een nieuw Morfje
 
-1. Zet het ontwerp in `blender/creatures/<id>/<naam>_ontwerp.png`: voorkant, zijkant, achterkant en schuin, op dezelfde schaal.
-2. Kopieer het voorbeeld dat er het meest op lijkt naar `<id>.py` en vul in:
-   - `KLEUR`: per materiaal vijf tinten (lijn, donker, midden, licht, hoogste licht), gemeten in het ontwerp.
-   - `PXU`: sprite-pixels per 100 ontwerp-pixels. Kies hem zo dat hij even groot wordt als `px/<id>.png`.
-   - `BOT`: het skelet. Alleen links invullen, `spiegel()` maakt rechts. `wortel` is verplicht, `kop` ook bij een gestempelde snuit.
-   - `bouw(m)`: `m.lijf` smelt bollen tot één soepele huid, `m.buis` is voor vinnen, poten en staarten, `m.bol` voor ogen en losse delen. `m.voor(x, z)` geeft het punt op het gezicht, zodat neus en ogen altijd aansluiten.
-   - `PRENTMAAT`: framemaat van de oude `px/<id>.png`, voor het portretje.
-   - `ANIM` en `houding(h, naam, k, n)`: de zes bewegingen `rust`, `loop`, `aanval`, `geraakt`, `winst`, `slaap`.
-3. Draai een proef per animatie, bekijk de stroken, en draai dan alles.
+1. Zet het ontwerp in `blender/creatures/<id>/<naam>_ontwerp.png`: voorkant, zijkant, achterkant en schuin, op dezelfde schaal. Draai `meet`.
+2. Kopieer een Morfje met hetzelfde lichaam naar `<id>.py`: `smeulvos.py` (licht, draf), `knopbeer.py` (zwaar, stap) of `plonsotter.py` (rob). Vul kleuren, gewrichten en vormen in. Alleen de linkerkant; rechts volgt vanzelf.
+3. `houding` roept `L.beweeg(h, naam, k, n)` aan. Zet eigen accenten erbovenop met `h.bij`, `deinen` en `flakker`.
+4. Draai `snel` tot het ontwerp en de bewegingen kloppen, dan `vol`, dan `samen`.
+
+Een Morfje mag ook zonder gedeeld lichaam, zoals `kooltje.py`, `sprietje.py` en `drupsel.py`: dan schrijf je `BOT` en alle houdingen zelf.
 
 ## Wat de werkplaats zelf regelt
 
@@ -52,6 +54,6 @@ Met een lijst animaties is het een snelle proef en blijft de game onaangeraakt. 
 - Zijaanzichten verbergen het gezicht. Laat hem in rust om zich heen kijken, dan zie je het toch.
 - Een kop die naar binnen schuift moet stijf aan het bot `kop` zitten. Rekt het vel mee met de nek, dan verdwijnen de ogen.
 - Controleer de terugval door `figuren/<id>*` te blokkeren. Een Morfje dat vooraf geladen wordt, loopt een ander pad dan de rest.
-- Hergebruiken zonder werk: ogen, snuit, licht, lijnen, vel, previews, koppeling met de game. Per Morfje opnieuw: kleuren, vormen en houdingen. Een ander lijf (vier poten, vleugels, geen poten) vraagt ook een eigen loop.
+- Een lichaam dat nog niet bestaat (vleugels, twee benen, krab) hoort als nieuwe klasse in `anatomie.py`, met alle zes bewegingen erin.
 
 De oude sprite `px/<id>.png` blijft altijd staan: hij springt in als het nieuwe vel niet laadt, en met `?origineel` in de link speel je er helemaal mee.

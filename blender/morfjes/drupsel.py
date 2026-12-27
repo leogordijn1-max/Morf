@@ -5,6 +5,7 @@ from werkplaats import ruis, spiegel
 ID, NAAM = 'drupsel', 'Parelpup'
 FRAME = (96, 72); PXU = 9.4; VOET = 14; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.2, 5.8
 # lijn, donker, midden, licht, hoogste licht
+PRENTMAAT = (64, 48)
 KLEUR = dict(blauw='010b49 1c5cce 2e85f0 62befd c4f1ff', vin='010b49 1c5cce 2c82f2 46ccfd d8fdff', wit='1d2a6b acb6d3 d8d8e0 f8f3e9 ffffff', parel='3a2a6e b3a5e4 dcc6f2 f9ecfe ffffff', wenk='acb6d3 d8d8e0 f8f3e9 f8f3e9 ffffff', neus='010b49 010d54 022e83 0b3a94 7fb0f0', roze='481654 be5484 cb608f fa93ab fdb4c5',
              lijn='010b49 010b49 010b49 010b49 010b49', snor='010b49 010b49 010b49 010b49 010b49', oogl='010b49 011a62 01206e 0a3a94 1b62c4', irisl='012276 0b62c0 1590dc 35c4f6 9deeff', glansl='ffffff ffffff ffffff ffffff ffffff')
 KLEUR |= {k[:-1]+'r': KLEUR[k] for k in ('oogl', 'irisl', 'glansl')}

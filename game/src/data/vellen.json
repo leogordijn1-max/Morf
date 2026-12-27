@@ -52,6 +52,165 @@
   "rijen": 12,
   "voet": 0.1806
  },
+ "eikentoren": {
+  "anim": {
+   "aanval": {
+    "fps": 13,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 9,
+    "kolom": 12,
+    "n": 12,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 5,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 8,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/eikentoren.png",
+  "breedte": 2.7586,
+  "hoogte": 2.4828,
+  "kolommen": 24,
+  "lijf": 1.7586,
+  "rijen": 12,
+  "voet": 0.1597
+ },
+ "getijdraak": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 6,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/getijdraak.png",
+  "breedte": 2.8966,
+  "hoogte": 2.6207,
+  "kolommen": 24,
+  "lijf": 1.6034,
+  "rijen": 12,
+  "voet": 0.1645
+ },
+ "knopbeer": {
+  "anim": {
+   "aanval": {
+    "fps": 14,
+    "kolom": 0,
+    "n": 11,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 11,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 12,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 9,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/knopbeer.png",
+  "breedte": 2.3448,
+  "hoogte": 2.3448,
+  "kolommen": 28,
+  "lijf": 1.6379,
+  "rijen": 12,
+  "voet": 0.1544
+ },
  "kooltje": {
   "anim": {
    "aanval": {
@@ -106,6 +265,113 @@
   "rijen": 12,
   "voet": 0.1538
  },
+ "plonsotter": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/plonsotter.png",
+  "breedte": 2.3448,
+  "hoogte": 1.7931,
+  "kolommen": 24,
+  "lijf": 1.0862,
+  "rijen": 12,
+  "voet": 0.1827
+ },
+ "smeulvos": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 14,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 6,
+    "kolom": 0,
+    "n": 14,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/smeulvos.png",
+  "breedte": 2.6207,
+  "hoogte": 2.6207,
+  "kolommen": 22,
+  "lijf": 1.5862,
+  "opzij": 0.2,
+  "rijen": 12,
+  "voet": 0.1382
+ },
  "sprietje": {
   "anim": {
    "aanval": {
@@ -158,5 +424,59 @@
   "lijf": 0.9483,
   "rijen": 12,
   "voet": 0.1932
+ },
+ "vulkaros": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 13,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 6,
+    "kolom": 0,
+    "n": 13,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/vulkaros.png",
+  "breedte": 2.8966,
+  "hoogte": 2.6207,
+  "kolommen": 21,
+  "lijf": 1.7241,
+  "opzij": 0.25,
+  "rijen": 12,
+  "voet": 0.1513
  }
 }

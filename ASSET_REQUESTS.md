@@ -70,7 +70,7 @@ Creatures lopen nu altijd van opzij. Met een voor- en achterkant voelt het bos e
 
 - `NAAM_wereld.png`: 6 kolommen, **8 rijen**, zelfde framemaat als in de tabel hierboven.
 - Rij 1 t/m 4 stilstaan: voor, rechts, achter, links. Rij 5 t/m 8 lopen, in dezelfde volgorde.
-- Parelpup (`drupsel`), Sintelwelp (`kooltje`) en Eikelpad (`sprietje`) zijn klaar en lopen in acht richtingen. Daarna `klinklarf`, `vonkkuiken`.
+- Alle negen starters en hun evoluties zijn klaar en lopen in acht richtingen: Sintelwelp, Smeulvos, Vulkaros, Parelpup, Koraalrob, Oceaanvorst, Eikelpad, Mospantser en Oerwoudreus. Daarna `klinklarf`, `vonkkuiken`.
 - Voorbeeld: `drupsel_wereld.png` is 384 x 384.
 
 ## 4. Gezicht van de Fluisterboom

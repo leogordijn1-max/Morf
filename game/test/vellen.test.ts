@@ -13,5 +13,6 @@ for (const [id, v] of Object.entries(vellen)) test(`vel van ${id} klopt`, () => 
   assert.ok(Math.abs(w / v.kolommen / 58 - v.breedte) < 0.001 && Math.abs(h / v.rijen / 58 - v.hoogte) < 0.001, 'frames zijn niet 58 pixels per meter');
   for (const n of ['rust', 'loop', 'aanval', 'geraakt', 'winst', 'slaap'] as const) { const a = v.anim[n]; assert.ok(a, `${n} ontbreekt`); assert.equal(a.richtingen, n === 'rust' || n === 'loop' ? 8 : 2); assert.ok(a.kolom + a.n <= v.kolommen && a.rij + a.richtingen <= v.rijen, `${n} valt buiten het vel`); }
   const oud = new URL(`../../px/${id}.png`, import.meta.url); assert.ok(existsSync(oud), 'de originele sprite is de reserve en moet blijven');
-  assert.deepEqual(maat(new URL('../public/' + v.bestand.replace('.png', '_prent.png'), import.meta.url)), maat(oud), 'het prentje moet dezelfde indeling hebben als de oude sprite');
+  const [pw, ph] = maat(new URL('../public/' + v.bestand.replace('.png', '_prent.png'), import.meta.url)), [ow, oh] = maat(oud); assert.equal(pw % 6, 0); assert.equal(ph % 2, 0);
+  assert.ok(Math.abs((pw / 6) * (oh / 2) / (ow / 6) - ph / 2) <= 1, 'het prentje moet dezelfde indeling en verhouding hebben als de oude sprite');
 });
