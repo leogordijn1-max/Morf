@@ -23,19 +23,19 @@ globals().update(oogset('rond', '2c0b57', 'fff6c8', '3d0f7f', 'faa63c', 'fde069'
 OOGMAAT = (7, 7); OOGPATROON = dict(open=['..NNN..', '.NNCNN.', 'NNNCNNN', 'NCCWCCN', 'NNCCCNN', '.NCNCN.', '..NNN..'], half=['.......', '.......', 'NNNNNNN', 'NCCWCCN', 'NNCCCNN', '.NCNCN.', '..NNN..'], dicht=['.......', '.......', '.......', 'N.....N', 'NN...NN', '.NNNNN.', '.......'], blij=['.......', '.......', '.NNNNN.', 'NN...NN', 'N.....N', '.......', '.......'], knijp=['.......', 'NN.....', '..NNN..', '....NNN', '..NNN..', 'NN.....', '.......'])
 SNUIT = dict(delen=('mond',), onder='gezicht', breed=5, kleur=dict(N='3a1030', R='c14a5c', P='f08c8c'))
 SNUITPATROON = dict(open=['NNNNN', 'NRPRN', '.NNN.'], groot=['NNNNN', 'NRRRN', 'NPPPN', '.NNN.'], dicht=['N...N', '.NNN.'])
-SEG = [('lijf', -.38, 1.12, (.84, .52, .74)), ('rug1', .15, 1.03, (.98, .5, .93)), ('rug2', .68, .92, (.96, .46, .83)), ('rug3', 1.18, .82, (.86, .44, .73)), ('rug4', 1.6, .72, (.7, .4, .61))]
-L = Kruiper(midden=(-.3, 1.1), kop=(-.65, 1.5), kruin=(-.9, 2.75), poten=[((.42, -.5, .5), (.46, -.6, .32), (.42, -.62, .14)), ((.5, .15, .45), (.55, .12, .3), (.5, .1, .14)), ((.5, .75, .45), (.55, .72, .3), (.5, .7, .14)), ((.42, 1.3, .45), (.46, 1.27, .3), (.42, 1.25, .14))], rug=[(-.1, 1.05), (.45, .98), (.95, .87), (1.4, .77), (1.95, .72)], pas=.3, til=.16, aanval='ram', intrek=.12, golf=.07,
+SEG = [('lijf', -.38, 1.12, (.84, .52, .74)), ('rug1', .15, .95, (.96, .5, .84)), ('rug2', .68, .8, (.93, .47, .7)), ('rug3', 1.18, .69, (.84, .45, .59)), ('rug4', 1.62, .6, (.7, .43, .5))]
+L = Kruiper(midden=(-.3, 1.1), kop=(-.65, 1.5), kruin=(-.9, 2.75), poten=[((.4, -.5, .8), (.56, -.62, .46), (.42, -.62, .14)), ((.46, .15, .8), (.66, .12, .46), (.5, .1, .14)), ((.46, .75, .75), (.66, .72, .44), (.5, .7, .14)), ((.38, 1.3, .7), (.56, 1.27, .42), (.42, 1.25, .14))], rug=[(-.1, 1.05), (.45, .98), (.95, .87), (1.4, .77), (1.95, .72)], pas=.74, til=.24, aanval='ram', intrek=.12, golf=.07,
             extra={'arm.L': ((.55, -.62, 1.25), (.4, -1.02, .98), 'lijf'), 'sprieten': ((0, -.85, 2.65), (0, -.85, 3.0), 'kop')} | keten('spriet.L', [(.36, -.85, 2.62), (.42, -.85, 3.05), (.62, -.85, 3.45)], 'sprieten') | {'ster.L': ((.66, -.85, 3.66), (.66, -.85, 4.0), 'spriet2.L')})
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'spriet', 3, .28, 11, 1)
 W = (0, -14, -46, 26, 0, -26, 46, 14); DRAAIMEE = {'sprieten': W, 'ster.L': (0, -18, -34, 16, 0, -16, 34, 18), 'ster.R': (0, -18, -34, 16, 0, -16, 34, 18)}   # sprieten uiteen, sterren plat naar de camera
 def bouw(m):
     for i, (b, y, z, r) in enumerate(SEG):
-        m.bol(lambda p, z=z, r=r, i=i: 'buik' if p.z < z-.36*r[2] or i == 0 and p.y < -.55 and abs(p.x) < .6 else 'seg', b, (0, y, z), r, n=40, extra=lambda p, y=y, r=r, z=z: .2*(p.y-y < -.3*r[1])+.1*(p.z > z+.5*r[2])-.08)
+        m.bol(lambda p, z=z, r=r, i=i: 'buik' if p.z < z-.36*r[2] or i == 0 and p.y < -.55 and abs(p.x) < .6 else 'seg', b, (0, y, z), r, n=40, extra=lambda p, y=y, r=r, z=z: .14*(p.z > z+.3*r[2])-(.62 if i and p.y-y < -.3*r[1] or i < 4 and p.y-y > .6*r[1] else 0)+.06)
         k = .62
         for x in (1, -1):                                  # een gouden ster op elke zij
             u = V((x*s_(math.pi*k), 0, -c_(math.pi*k)+.0)); q = V((r[0]*u.x, y, z+r[2]*u.z)); g = V((u.x/r[0], 0, u.z/r[2])).normalized(); ster(m, 'goud', b, q+g*.02, .2-.012*i, n=g, dik=.07, binnen=.36)
         if 0 < i < 4: u = V((0, .45, .89)); g = V((0, u.y/r[1], u.z/r[2])).normalized(); ster(m, 'goud', b, V((0, y+r[1]*u.y, z+r[2]*u.z))+g*.02, .22, n=g, dik=.07, binnen=.36)
-    ster(m, 'goud', 'rug4', (0, 1.99, .85), .3, n=(0, 1, .35), dik=.07, binnen=.34)
+    ster(m, 'goud', 'rug4', (0, 2.03, .72), .28, n=(0, 1, .35), dik=.07, binnen=.34)
     # hoofd met een hartvormig gezicht
     def hoofd(p):
         x = abs(p.x)
@@ -52,7 +52,7 @@ ANIM = dict(STANDAARD)
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1); u = k/n; R = L.R; mt = lambda g: [h.maat('ster'+z, g, g, g) for x, z in kant]
     if naam == 'rust': h.paar('spriet1', y=5*s_(f), x=4*s_(2*f)); mt(1+.07*s_(2*f)); h.paar('arm', x=6*s_(2*f)); [h.maat(b, 1+.02*s_(2*f-i), 1, 1+.02*s_(2*f-i)) for i, b in enumerate(R)]
-    elif naam == 'loop': [h.schuif(b, z=.1*s_(f+i*1.6), y=.04*c_(f+i*1.6)) for i, b in enumerate(R)]; h.paar('spriet1', x=5*s_(2*f), y=4*s_(f)); h.bij('arm.L', x=16*s_(f)); h.bij('arm.R', x=-16*s_(f)); h.bij('kop', x=-4*s_(f))      # de golf duwt hem vooruit
+    elif naam == 'loop': [h.schuif(b, z=.07*s_(f+i*1.6), y=-.11*(1-c_(f+i*.45))/2) for i, b in enumerate(R)]; h.schuif('kop', y=.13*s_(f), z=.04*s_(f)); h.paar('spriet1', x=5*s_(2*f), y=4*s_(f)); h.bij('arm.L', x=16*s_(f)); h.bij('arm.R', x=-16*s_(f)); h.bij('kop', x=-4*s_(f))      # het achterlijf trekt in, daarna schuift de kop vooruit
     elif naam == 'aanval': g = K(t, (0, 0), (.26, -1), (.56, 1.3), (.8, .3), (1, 0)); h.paar('spriet1', x=20*g, y=-7*g); h.paar('spriet2', x=9*g); [h.bij('ster'+z, x=-24*g) for x, z in kant]; mt(K(t, (0, 1), (.3, .85), (.56, 1.4), (1, 1))); [h.schuif(b, y=-.1*g*(i+1)/3) for i, b in enumerate(R)]; h.paar('arm', x=-40*max(0, g))   # de sterren zwiepen naar voren
     elif naam == 'geraakt': g = K(t, (0, .5), (.25, 1), (.6, .7), (1, 0)); [h.schuif(b, y=-.09*g) for b in R]; h.paar('spriet1', x=-26*g, y=14*g); mt(1-.2*g); h.paar('arm', x=-50*g)
     elif naam == 'winst': r = max(0, s_(2*f)); h.paar('arm', x=-60-20*s_(4*f), y=-14); h.paar('spriet1', y=10*s_(4*f)); mt(1.1+.12*s_(4*f)); [h.bij('ster'+z, y=x*72*u) for x, z in kant]                    # de sterren draaien rond

@@ -9,7 +9,7 @@ globals().update(oogset('streng', '060411', 'fffbe8', '060411', '302573', 'f9ce0
 L = Tweevoeter(bekken=(.6, 1.35), borst=(.0, 1.6), nek=(-.55, 1.95), kop=(-.95, 2.3), kruin=(-1.2, 3.0), been=[(.5, .3, 1.3), (.56, .5, .75), (.52, .3, .2), (.52, -.2, .08)], vleugel=[(.5, -.15, 2.0), (1.3, -.15, 2.35), (2.2, -.15, 2.8), (3.4, -.15, 3.3)], pas=.95, til=.3, aanval='duik', slaapvleugel=(-34, 0),
                extra=keten('staart', [(0, .8, 1.35), (.9, .8, 1.35), (2.2, .8, 1.3)], 'lijf') | keten('kuif.L', [(.25, -1.5, 2.8), (.46, -1.0, 3.2), (.36, -.6, 3.95)], 'kop') | {'bek': ((0, -1.45, 2.35), (0, -1.8, 2.2), 'kop')})
 BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'schouder', 'vleugel1'); tussen(BOT, 'staartas', 'staart1'); tussen(BOT, 'staartkantel', 'staartas')
-DRAAIMEE = beide('schouder', ((66, 23), (140, -4), (100, -8), (42, 8), (71, 32), (22, 12), 80, 40)) | {'staartas': ((90, 0), (128, 7), (100, 7), (42, 22), (-90, 90), (138, 22), (80, 7), (52, 7)), 'staartkantel': ((0, 0),)*4+((90, -80),)+((0, 0),)*3}
+DRAAIMEE = beide('schouder', ((50, -25, .7, (0, 0, -1.15)), (140, -4), (100, -8), (42, 8), (71, 32), (22, 12), 80, 40)) | {'staartas': ((90, 0), (128, 7), (100, 7), (42, 22), (-90, 90), (138, 22), (80, 7), (52, 7)), 'staartkantel': ((0, 0),)*4+((90, -80),)+((0, 0),)*3}
 NAVEER = veren(BOT, 'staart', 3, .4, 12, 1) | veren(BOT, 'kuif', 3.5, .35, 14, 2) | veren(BOT, 'vleugel', 4, .5, 10, 3)
 def bouw(m):
     def romp(p): return 'creme' if p.y < .15 and p.z < 2.0+.35*min(0, p.y) *-1 and abs(p.x) < .42 and (p.y < -.35 or p.z < 1.35) else 'blauw'

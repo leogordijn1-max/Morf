@@ -81,15 +81,15 @@ def klauwpoot(m, L, dik=.12, teen=.42, mat='snavel', nagel='nagel', ringen=True,
 
 # ================= het kuiken =================
 ID, NAAM = 'vonkkuiken', 'Vonkkuiken'
-HOEKEN = (0, 32, 96, 138, 180, 222, 264, 328); FRAME = (88, 96); PXU = 13.4; VOET = 18; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.9, 4.4
+HOEKEN = (0, 32, 85, 138, 180, 222, 275, 328); FRAME = (88, 96); PXU = 13.4; VOET = 18; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.9, 4.4
 KLEUR = dict(geel='1b071f d08c28 f1b43d fee877 fef3c7', creme='1b071f e2a848 fbd77c fef3c7 fffbe8', blauw='0c020e 1b1038 281a4a 3a2a7a 5546a0', snavel='2f1615 905a20 d88210 f9b106 fbd25a', mond='2f1615 7a2a18 a8401c c85a24 d87038') | oogkleuren('1b071f', 'f9b106')
 TOON = (.34, .56, .98); HUID = 'geel'; LIJN = DRAADKLEUR = '1b071f'; PLOOI = .3; ZACHT = ('geel', 'creme'); DRAAD = (); DRADEN = []; NAAD = [('blauw', ('geel',))]; GEWICHT = dict(snavel=1.2, blauw=1.1)
-globals().update(oogset('rond', '1b071f', 'ffffff', '1b071f', '5a3a20', 'f9b106')); OOGMAAT = (6, 7); OOGPATROON = OOGPATROON | dict(open=['.NNNN.', 'NWWDDN', 'WWWDDN', 'WWDDDW', 'WDDDDW', 'WBCCBW', '.NNNN.'])
+globals().update(oogset('rond', '1b071f', 'ffffff', '1b071f', '5a3a20', 'f9b106')); OOGMAAT = (8, 9); OOGPATROON = dict(open=['..NNNN..', '.NDDDDN.', 'NWWDDDDN', 'WWWDDDDW', 'WWDDDDDW', 'WDDDDWDW', 'WBCCCCBW', '.WBCCBW.', '..NNNN..'], half=['........', '........', '........', 'NNNNNNNN', 'WDDDDDDW', 'WDDDDWDW', 'WBCCCCBW', '.WBCCBW.', '..NNNN..'], dicht=['........', '........', '........', '........', 'N......N', 'NN....NN', '.NNNNNN.', '........', '........'], blij=['........', '........', '........', '.NNNNNN.', 'NN....NN', 'N......N', '........', '........', '........'], knijp=['........', '........', 'NN......', '..NNN...', '....NNN.', '..NNN...', 'NN......', '........', '........'])
 L = Tweevoeter(bekken=(.1, .8), borst=(.05, 1.2), nek=(.0, 1.7), kop=(0, 1.95), kruin=(-.05, 3.3), been=[(.5, .08, .8), (.52, .2, .48), (.52, .05, .16), (.52, -.3, .08)], vleugel=[(.9, -.1, 1.75), (1.55, -.1, 1.7), (2.2, -.1, 1.65), (2.9, -.1, 1.6)], pas=.56, til=.36, slaapvleugel=(-6, 0),
                extra=keten('kuif', [(.12, 0, 3.3), (.36, 0, 3.8), (.05, 0, 4.15), (-.35, 0, 3.95)], 'kop') | {'bek': ((0, -.95, 2.4), (0, -1.35, 2.3), 'kop')})
 BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'schouder', 'vleugel1'); tussen(BOT, 'kuifas', 'kuif1')
-BOT['kuifas'] = ((0, 0, 3.3), (0, 0, 3.6), 'kop')
-DRAAIMEE = beide('schouder', ((69, 30), (72, -6), (100, -10), (42, 0), 69, (15, 4), (80, -10), (44, -2))) | {'kuifas': KRUL}
+BOT |= {'zicht'+z: ((x*.56, -.85, 2.62), (x*.56, -.85, 2.9), 'kop') for x, z in kant}; BOT['kuifas'] = ((0, 0, 3.3), (0, 0, 3.6), 'kop')
+DRAAIMEE = beide('schouder', ((69, 30), (72, -6), (100, -10), (42, 0), 69, (15, 4), (80, -10), (44, -2))) | {'kuifas': KRUL, 'zicht.L': ((0, 0),)*2+((0, 0, .02),)+((0, 0),)*5, 'zicht.R': ((0, 0),)*6+((0, 0, .02),)+((0, 0),)}   # opzij blijft alleen het oog aan de camerakant over
 NAVEER = veren(BOT, 'kuif', 3, .3, 20, 2) | veren(BOT, 'vleugel', 4, .45, 14, 3)
 def bouw(m):
     buik = lambda p: 'creme' if p.y < -.55 and p.z > .95 and abs(p.x) < .6-.5*max(0, 1.3-p.z) or p.y > .5 and .75 < p.z < 1.6 and abs(p.x) < .4 else 'geel'
@@ -104,7 +104,7 @@ def bouw(m):
         for zz, l, h in ((2.55, .3, .1), (2.28, .36, .35), (2.02, .28, .7)):
             for y in (-.15, .3): pluk(m, 'geel', 'kop', (x*.95, y, zz), (x*(1.05+l), y+.1, zz-.1*h), .24, .6, op=(0, -.3, 1), extra=0)
     for i in range(6): a = math.radians(-70+28*i); pluk(m, 'geel', 'kop', (s_(a)*.95, c_(a)*.95, 2.15), (s_(a)*1.15, c_(a)*1.18, 1.72), .28, .5, op=(s_(a), c_(a), 0), extra=-.04)
-    ogen(m, .5, 2.64, .29, .33, draai=.4, uit=-.02)
+    N0 = len(m.v); ogen(m, .56, 2.62, .36, .41, draai=.75, uit=-.08); m.w[N0:] = [{'zicht.L' if p.x > 0 else 'zicht.R': 1} for p in m.v[N0:]]
     m.bol('mond', 'kop', (0, -1.08, 2.25), (.24, .18, .16), n=12); snavel(m, 'kop', (-.95, 2.45), (-1.42, 2.43), .27, haak=.25); m.buis('snavel', 'bek', [(0, -.95, 2.23), (0, -1.17, 2.13), (0, -1.33, 2.15)], [(.2, .1), (.15, .08), (.04, .04)], 10, extra=-.1)
     lok(m, 'geel', ['kuif1', 'kuif2', 'kuif3'], [(-.02, 0, 3.2), (.28, 0, 3.44), (.38, 0, 3.72), (.16, 0, 3.94), (-.18, 0, 3.96), (-.38, 0, 3.8), (-.26, 0, 3.66)], .22, .8, .45, .9, op=(0, 1, 0), n=16, extra=[-.15+.02*i for i in range(16)], punt=.05)
     for x, z in kant:
