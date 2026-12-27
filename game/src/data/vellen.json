@@ -1,4 +1,57 @@
 {
+ "bergkoning": {
+  "anim": {
+   "aanval": {
+    "fps": 14,
+    "kolom": 0,
+    "n": 11,
+    "richtingen": 2,
+    "rij": 16
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 18
+   },
+   "loop": {
+    "fps": 10,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 8,
+    "rij": 8
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 22
+   },
+   "winst": {
+    "fps": 9,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 20
+   }
+  },
+  "bestand": "figuren/bergkoning.png",
+  "breedte": 3.0345,
+  "hoogte": 2.7586,
+  "kolommen": 16,
+  "lijf": 1.7069,
+  "rijen": 24,
+  "voet": 0.1562
+ },
  "bliksemvleugel": {
   "anim": {
    "aanval": {
