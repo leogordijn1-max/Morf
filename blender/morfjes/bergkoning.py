@@ -1,5 +1,6 @@
 """Bergkoning (bergkoning), naar blender/creatures/bergkoning/bergkoning_ontwerp.png: een machtige bergram met reusachtige groene krulhoorns, een kroon, een smaragd op de borst en manen die als wind achter hem aan golven."""
 from wolklam import *
+from windram import bef
 ID, NAAM = 'bergkoning', 'Bergkoning'
 FRAME = (176, 160); PXU = 18.6; VOET = 26; HOOGTE, BREEDTE = 5.6, 6.0
 KLEUR = dict(vacht='061016 858b8d bfb8ac f5ead6 fdf7e6', maan='061016 858b8d c6bfb2 f8edd9 fdf8ea', mint='061016 3da583 4fb58d 69cc9a 93d7ad', tip='061016 3da583 5cc093 7fd3a6 b6e8c0', hoef='061016 074c45 11705a 259671 69cc9a', oorbin='061016 7a5a5c a8807c c49a94 d4b0a8', hoorn='061016 11705a 259671 49b08a 69cc9a', hoornd='061016 074c45 074c45 11705a 259671', steen='061016 11705a 259671 49b08a 93d7ad', steenl='061016 49b08a 69cc9a 93d7ad d8f0dc', steend='061016 074c45 11705a 11705a 259671', neus='061016 061016 303a40 5e6a6e 858b8d', mond='061016 303a40 303a40 5e6a6e 5e6a6e') | oogkleuren('061016', '49b08a')
@@ -29,6 +30,10 @@ def been(m, B, G, R, x):
     s = stand(m); poot(m, 'vacht', B, [zij(x, p) for p in G], R, extra=lambda p: .1-.2*max(0, p.z-1.6), n=18); e = zij(x, G[-1]); hoef(m, B[2], e.x, e.y-.1, .31, .4)
     for a in range(-90, 270, 60): q = math.radians(a); d = V((c_(q), s_(q), 0)); pels(m, 'vacht', B[2], e+d*.2+V((0, 0, .45)), e+d*.42+V((0, 0, .17)), .19, .6, tuple(d), extra=.12)
     pels(m, 'vacht', B[0], zij(x, G[1])+V((0, .12, .2)), zij(x, G[1])+V((0, .42, .02)), .2, .6, (0, 1, .2), extra=.12); huid(m, *s)
+def haak(m, bot, c, uit, om, r=.2):
+    """Beenteken: een schuine streep die onderaan in één open haak omkrult. Zo blijft hij op ware grootte leesbaar."""
+    n = V(uit).normalized(); u = V((0, 0, 1)).cross(n); G = [(-.16*om, .62), (.04*om, .4), (.2*om, .16)]+[(om*r*c_(math.radians(a)), r*s_(math.radians(a))-.02) for a in (-10, -60, -115, -170, -225, -270)]
+    streep(m, bot, [V(c)+u*a+V((0, 0, b)) for a, b in G], uit, .068, 34, extra=.02)
 def bouw(m):
     rug = ['heup', 'borst']; s = stand(m)
     m.lijf([((0, -.7, 2.35), (.88, .9, .8)), ((0, .15, 2.25), (.74, .95, .62)), ((0, .8, 2.2), (.82, .68, .7)), ((.45, .85, 1.95), (.42, .58, .62)), ((-.45, .85, 1.95), (.42, .58, .62)), ((.45, -.8, 1.95), (.4, .5, .6)), ((-.45, -.8, 1.95), (.4, .5, .6)), ((0, -.85, 3.05), (.62, .62, .65))], 'vacht', rug, lambda p: .12-.4*max(0, 1.95-p.z)*(abs(p.x) < .6), voxel=.06, glad=8); romp = m.boom
@@ -36,16 +41,17 @@ def bouw(m):
         m.boom = romp                                     # anders valt de tekening van rechts op het linkerbeen
         spiraal(m, rug, (x*.85, .92, 2.25), (x, .15, .1), .36, 1.35, .09, 120, x, [(-.05, -.55)]); streep(m, rug, [zij(x, p) for p in ((.85, -.55, 2.15), (.85, -.75, 1.98), (.85, -1.05, 1.9))], (x, -.2, 0), .08)
         been(m, ['boven'+z, 'onder'+z, 'voorpoot'+z], ((.5, -.8, 1.95), (.56, -.78, 1.25), (.56, -.95, .4)), [(.44, .5), (.32, .34), .25], x)
-        spiraal(m, ['onder'+z], (x*.57, -1.1, .88), (x*.45, -1, 0), .2, 1.15, .08, 210, x); streep(m, ['boven'+z, 'onder'+z], [zij(x, p) for p in ((.42, -1.2, 1.7), (.6, -1.2, 1.5), (.68, -1.15, 1.3))], (x*.4, -1, 0), .08)
-        been(m, ['dij'+z, 'scheen'+z, 'achterpoot'+z], ((.55, .85, 1.95), (.75, .8, 1.3), (.84, 1.05, .8), (.85, 1.08, .42)), [(.46, .56), (.38, .42), .27, .24], x); spiraal(m, ['scheen'+z], (x*.95, 1.05, .92), (x, .6, 0), .21, 1.2, .08, 100, -x)
+        haak(m, ['boven'+z, 'onder'+z], (x*.58, -1.1, 1.02), (x*.4, -1, 0), x)
+        been(m, ['dij'+z, 'scheen'+z, 'achterpoot'+z], ((.55, .85, 1.95), (.75, .8, 1.3), (.84, 1.05, .8), (.85, 1.08, .42)), [(.46, .56), (.38, .42), .27, .24], x); haak(m, ['dij'+z, 'scheen'+z], (x*.95, .98, 1.05), (x, .45, 0), -x)
     for i in range(8): pels(m, 'vacht', rug, (s_(i*2.1)*.3, -.6+i*.2, 1.85), (s_(i*2.1)*.38, -.5+i*.2, 1.38), .2, .6, (0, 1, 0), extra=-.25)
     # kop: smal en lang, met een norse blik
     m.lijf([((0, -1.32, 4.0), (.46, .52, .5)), ((0, -1.62, 3.78), (.33, .46, .38)), ((0, -1.92, 3.6), (.24, .25, .22))], 'vacht', 'kop', lambda p: .2-.5*max(0, 3.55-p.z), voxel=.045, glad=7)
     kijkers(m, .31, 4.0, .2, .14, .75, uit=-.02, scheef=16); m.ankers['snuit'] = m.voor(0, 3.72); m.bol('neus', 'kop', m.voor(0, 3.67, -.02), (.13, .08, .09), n=10)
     # bef in lagen
     B = ['bef1', 'bef2']
-    for r, (z, y, bx, by, l, n_, q) in enumerate(((2.05, -1.15, .45, .42, .95, 6, .2), (2.5, -1.1, .7, .55, .9, 9, .21), (2.95, -1.05, .72, .6, .85, 9, .21), (3.4, -1.0, .58, .52, .75, 9, .19))): krans(m, 'maan', B if r < 3 else ['nek', 'bef1'], (0, y, z), (bx, by), n_, l, q, 185, 355, .16+.06*r, .1+.02*r, r+1)
-    lok(m, 'maan', B, [(0, -1.4, 2.3), (.05, -1.62, 1.8), (-.02, -1.5, 1.1)], .34, .7, .3, .8, (0, -1, 0), extra=.16)
+    M = ('maan', 'maan2'); m.bol('vacht', 'bef1', (0, -1.0, 2.55), (.7, .5, .9), n=16, extra=-.4)
+    bef(m, B, (0, -.92, 0), (.74, .62), [(-100, -86, 3.4, 2.1, .2), (100, 86, 3.4, 2.1, .2), (-74, -58, 3.4, 1.8, .21), (74, 58, 3.4, 1.8, .21), (-48, -32, 3.35, 1.55, .21), (48, 32, 3.35, 1.55, .21), (0, 6, 3.3, 1.2, .25)], 8, M)
+    bef(m, ['nek', 'bef1'], (0, -.98, 0), (.66, .62), [(-92, -104, 3.55, 2.75, .18), (92, 104, 3.55, 2.75, .18), (-26, -28, 3.45, 2.75, .18), (26, 24, 3.45, 2.65, .18), (-58, -66, 3.5, 2.7, .18), (58, 66, 3.5, 2.7, .18)], 7, M, .16)
     # smaragd met een groene band die in krullen over de schouders loopt
     edelsteen(m, 'steen', (0, -1.8, 2.42), (0, -1, .1), .3, .45)
     for x, z in kant: lok(m, 'steen', 'borst', [zij(x, p) for p in ((.2, -1.8, 2.45), (.55, -1.68, 2.42), (.92, -1.25, 2.45), (1.02, -1.0, 2.75), (.86, -1.05, 3.1), (.82, -1.0, 3.45))], .12, .8, .45, .7, (0, 0, 1), 20, 10, extra=.05); lok(m, 'steen', 'borst', [zij(x, p) for p in ((.9, -1.28, 2.5), (1.1, -1.12, 2.25), (1.2, -.8, 2.3), (1.14, -.72, 2.52), (1.12, -.9, 2.52))], .11, .8, .3, .9, (0, 0, 1), 16, 10, extra=.05)
@@ -54,20 +60,23 @@ def bouw(m):
         if naam != 'rug': [sliert(m, naam[:-2], P, r, x, z) for x, z in kant]
     for naam, P, r in TUSSEN: [lint(m, schakels(BOT, naam+z)[:3], [zij(x, p) for p in P], r, 5.2*r, 'maan2', .04) for x, z in kant]
     b = schakels(BOT, 'rug')
-    lok(m, 'maan2', ['nek']+b, [(0, -.8, 4.0), (0, -.02, 3.5), (0, .85, 2.92), (0, 1.42, 2.3), (0, 1.5, 1.45)], .74, .22, .5, .5, (0, .7, .7), 14, 14, extra=-.5)   # schaduw onder de lokken
+    lok(m, 'maan2', ['nek']+b, [(0, -.8, 4.0), (0, -.02, 3.5), (0, .85, 2.92), (0, 1.42, 2.3), (0, 1.5, 1.45)], .74, .22, .5, .5, (0, .7, .7), 14, 14, extra=-.32)   # schaduw onder de lokken
     rugy = lambda t: next(a+(b_-a)*(t-t0)/.2 for t0, a, b_ in ((.8, 1.86, 1.9), (.6, 1.72, 1.86), (.4, 1.18, 1.72), (.2, .35, 1.18), (0, -.8, .35)) if t >= t0)
-    for i, (x, l) in enumerate(((-.78, .62), (-.47, .86), (-.16, .98), (.16, .8), (.47, 1.0), (.78, .7))):
-        P = []
-        for q in range(9): t = q/8*l; g = .2*s_(t*8.5-.3)*min(1, t*2.5); P.append((x*min(1.15, .35+1.5*t)+g, rugy(t), 4.25-3.05*t-.12*s_(t*math.pi)))
-        lok(m, 'maan2' if i % 2 else 'maan', ['nek']+b, glad(P, 26), .19, .75, .45, .7, (0, .7, .6), 26, 12, extra=.06)
-    for x, y in ((.31, 1.62), (-.32, 1.55)): lok(m, 'tip', b, [(x, y-.35, 2.5), (x*1.35, y-.02, 2.0), (x*1.05, y+.05, 1.5)], .1, .5, .4, .6, (0, 1, .3), extra=.05)
+    def baan(x, l, t0=0, zw=.24, wip=.3, breed=1.2, hoog=0, fase=0):
+        # golvende baan over de rug: smal bij de kruin, breder bij de schouders; de punt wipt naar buiten
+        P = []; k_ = 1 if x > 0 else -1
+        for q in range(12): v = q/11; t = t0+v*(l-t0); P.append((x*min(breed, .3+1.7*t)+zw*s_(t*8+fase)*min(1, v*2.2)+k_*wip*max(0, v-.7)**2*11, rugy(max(0, min(1, t)))+hoog, 4.25-3.05*t+.1*max(0, v-.8)*5))
+        return glad(P, 34)
+    for x, l, f_ in ((-.3, .93, .3), (.36, .97, 0)): lok(m, 'mint', ['nek']+b, baan(x, l, .35, .27, .25, 1.2, -.02, f_), .17, .7, .5, .5, (0, .7, .6), 34, 12, extra=0)   # groen tussen de lokken
+    for i, (x, l, r, f_) in enumerate(((-.82, .7, .24, .5), (.84, .74, .24, -.3), (-.5, .9, .27, .35), (.5, .86, .27, -.1), (.0, 1.06, .33, .1))): lok(m, 'maan2' if i in (2, 3) else 'maan', ['nek']+b, baan(x, l, 0, .26, .3, 1.2, .05*i, f_), r, .6, .5, .45, (0, .7, .6), 34, 14, extra=[.02+.03*i-.2*(q < 5) for q in range(34)])
+    for i, (x, l, r) in enumerate(((-1.0, .42, .2), (1.0, .4, .2), (-.55, .5, .21), (.55, .47, .21), (.08, .4, .2))): lok(m, 'maan2' if i in (0, 1, 4) else 'maan', ['nek']+b[:2], baan(x, l, -.02, .1, .32, 1.0, .16, i), r, .6, .45, .5, (0, .7, .6), 34, 12, extra=.12)   # korte bovenlaag
     for x, z in kant:
         P = [zij(x, p) for p in ((.32, -1.2, 3.98), (.66, -1.22, 4.02), (.98, -1.2, 4.1))]; lok(m, 'vacht', 'oor1'+z, P, .19, .45, .5, .5, (0, -.4, 1), extra=.12); lok(m, 'oorbin', 'oor1'+z, [p+V((0, -.1, -.01)) for p in P[:2]]+[P[2]+V((-x*.06, -.06, 0))], .11, .4, .5, .5, (0, -.4, 1))
         for a, bb, r in (((.3, -1.1, 3.75), (.72, -.95, 3.45), .17), ((.34, -.95, 3.55), (.8, -.7, 3.15), .19)): pels(m, 'maan', ['kop', 'nek'], zij(x, a), zij(x, bb), r, .6, (0, -.6, .6), extra=.12)
         # hoorns, met bladeren aan de voet en een omgekrulde punt
         H = hoornpad((1.0, -.5, 4.12), (.68, .73, 0), .88, .32, 155, -235, (.32, -.28, -.06), 80, 1.0); d = (H[-1]-H[-2]).normalized(); H = H[:-1]+krul(H[-1], d, .6, [40, 80, 90], tuple(d.cross(V((.75, -.6, .1)))), 14)
         ramshoorn(m, 'kop', [zij(x, p) for p in H], .36, .07, 7)
-        for a, bb, br in (((.2, -1.5, 4.36), (.5, -1.72, 4.78), .15), ((.3, -1.45, 4.3), (.82, -1.55, 4.6), .15), ((.26, -1.55, 4.25), (.66, -1.78, 4.35), .12), ((.4, -1.2, 4.6), (.8, -1.15, 5.08), .15)): plaat(m, 'steen', 'kop', zij(x, a), zij(x, bb), br, .3, (0, -1, .5), extra=.08)
+        for a, bb, br in (((.2, -1.5, 4.36), (.5, -1.72, 4.78), .15), ((.3, -1.45, 4.3), (.82, -1.55, 4.6), .15), ((.26, -1.55, 4.25), (.66, -1.78, 4.35), .12), ((.4, -1.2, 4.6), (.8, -1.15, 5.08), .15)): plaat(m, 'steen', 'kop', zij(x, a), zij(x, bb), br, .3, (0, -1, .5), 'steenl', extra=.08)
     from vriesbeer import kristal
     n0 = len(m.m); KR = dict(ijs='steen', ijsd='steend', ijsl='steenl'); erbij = m.erbij
     m.erbij = lambda vs, fs, mat, bot, extra=0: erbij(vs, fs, [KR[q] for q in mat], bot, extra)
