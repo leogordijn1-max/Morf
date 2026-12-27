@@ -14,7 +14,7 @@ python blender/morfjes/fabriek.py stand                   wat is klaar en hoevee
 
 | Bestand | Waarvoor |
 |---|---|
-| `anatomie.py` | herbruikbare lichamen (`Viervoeter`, `Rob`) met hun zes bewegingen, en onderdelen: vlam, lok, vlies, blad, mos, plaat, poot, ogen |
+| `anatomie.py` | herbruikbare lichamen (`Viervoeter`, `Rob`, `Tweevoeter`, `Kruiper`, `Zwever`) met hun zes bewegingen, en onderdelen: vlam, lok, vlies, blad, mos, plaat, poot, ogen |
 | `<id>.py` | het Morfje zelf: kleuren, gewrichten, eigen vormen en eigen accenten |
 | `werkplaats.py` | model, skelet, render, pixels, cache, vergelijking met het ontwerp en keuring |
 
@@ -26,7 +26,7 @@ python blender/morfjes/fabriek.py stand                   wat is klaar en hoevee
 ## Een nieuw Morfje
 
 1. Zet het ontwerp in `blender/creatures/<id>/<naam>_ontwerp.png`: voorkant, zijkant, achterkant en schuin, op dezelfde schaal. Draai `meet`.
-2. Kopieer een Morfje met hetzelfde lichaam naar `<id>.py`: `smeulvos.py` (licht, draf), `knopbeer.py` (zwaar, stap) of `plonsotter.py` (rob). Vul kleuren, gewrichten en vormen in. Alleen de linkerkant; rechts volgt vanzelf.
+2. Kopieer een Morfje met hetzelfde lichaam naar `<id>.py`: `smeulvos.py` (licht, draf), `knopbeer.py` (zwaar, stap), `neonkikker.py` (hop), `plonsotter.py` (rob), `stormarend.py` (vogel), `titanridder.py` (twee benen met armen), `kristalkrab.py` (krab), `sterrups.py` (rups), `nachtmompel.py` (vliegt) of `mompel.py` (hipt). Vul kleuren, gewrichten en vormen in. Alleen de linkerkant; rechts volgt vanzelf.
 3. `houding` roept `L.beweeg(h, naam, k, n)` aan. Zet eigen accenten erbovenop met `h.bij`, `deinen` en `flakker`.
 4. Draai `snel` tot het ontwerp en de bewegingen kloppen, dan `vol`, dan `samen`.
 
@@ -55,6 +55,9 @@ Een Morfje mag ook zonder gedeeld lichaam, zoals `kooltje.py`, `sprietje.py` en 
 - Zijaanzichten verbergen het gezicht. Laat hem in rust om zich heen kijken, dan zie je het toch.
 - Een kop die naar binnen schuift moet stijf aan het bot `kop` zitten. Rekt het vel mee met de nek, dan verdwijnen de ogen.
 - Controleer de terugval door `figuren/<id>*` te blokkeren. Een Morfje dat vooraf geladen wordt, loopt een ander pad dan de rest.
-- Een lichaam dat nog niet bestaat (vleugels, twee benen, krab) hoort als nieuwe klasse in `anatomie.py`, met alle zes bewegingen erin.
+- `DRAAIMEE` op een klapperende vleugel kantelt de slag mee. Zet er een hulpbot voor, zoals `tussen()` in `vonkkuiken.py`.
+- Het laagste punt bepaalt de grond: een hangende vleugel of schaar tilt het hele lijf op. Zwevers hebben daarom `h.vast`.
+- Een lijn deelt vormen via import uit zijn eerste Morfje. Verander je dat bestand, draai dan ook `vol` voor de rest van de lijn.
+- Een lichaam dat nog niet bestaat hoort als nieuwe klasse in `anatomie.py`, met alle zes bewegingen erin.
 
 De oude sprite `px/<id>.png` blijft altijd staan: hij springt in als het nieuwe vel niet laadt, en met `?origineel` in de link speel je er helemaal mee.

@@ -583,6 +583,59 @@
   "rijen": 12,
   "voet": 0.1538
  },
+ "kosmosvlinder": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 16
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 18
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 8,
+    "rij": 8
+   },
+   "rust": {
+    "fps": 9,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 0,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 22
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 20
+   }
+  },
+  "bestand": "figuren/kosmosvlinder.png",
+  "breedte": 3.1724,
+  "hoogte": 2.8966,
+  "kolommen": 16,
+  "lijf": 1.7759,
+  "rijen": 24,
+  "voet": 0.1488
+ },
  "kristalbeer": {
   "anim": {
    "aanval": {
@@ -690,6 +743,165 @@
   "rijen": 12,
   "voet": 0.1694
  },
+ "maancocon": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/maancocon.png",
+  "breedte": 2.3448,
+  "hoogte": 2.4828,
+  "kolommen": 24,
+  "lijf": 1.7069,
+  "rijen": 12,
+  "voet": 0.1597
+ },
+ "mompel": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 13,
+    "kolom": 16,
+    "n": 10,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/mompel.png",
+  "breedte": 1.7931,
+  "hoogte": 2.1379,
+  "kolommen": 26,
+  "lijf": 1.2069,
+  "rijen": 12,
+  "voet": 0.1532
+ },
+ "nachtmompel": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 14,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 9,
+    "kolom": 0,
+    "n": 14,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/nachtmompel.png",
+  "breedte": 2.8966,
+  "hoogte": 2.6207,
+  "kolommen": 22,
+  "lijf": 1.4483,
+  "rijen": 12,
+  "voet": 0.1645
+ },
  "neonkikker": {
   "anim": {
    "aanval": {
@@ -795,6 +1007,59 @@
   "lijf": 1.0862,
   "rijen": 12,
   "voet": 0.1827
+ },
+ "schimvorst": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 8,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 10,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/schimvorst.png",
+  "breedte": 2.8966,
+  "hoogte": 3.0345,
+  "kolommen": 24,
+  "lijf": 1.9483,
+  "rijen": 12,
+  "voet": 0.1307
  },
  "smeulvos": {
   "anim": {
@@ -1008,6 +1273,59 @@
   "lijf": 1.069,
   "rijen": 12,
   "voet": 0.181
+ },
+ "sterrups": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/sterrups.png",
+  "breedte": 1.7931,
+  "hoogte": 1.7931,
+  "kolommen": 24,
+  "lijf": 1.0,
+  "rijen": 12,
+  "voet": 0.1635
  },
  "stormarend": {
   "anim": {
@@ -1274,5 +1592,111 @@
   "opzij": 0.25,
   "rijen": 12,
   "voet": 0.1513
+ },
+ "windram": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/windram.png",
+  "breedte": 2.6207,
+  "hoogte": 2.2069,
+  "kolommen": 24,
+  "lijf": 1.2414,
+  "rijen": 12,
+  "voet": 0.1797
+ },
+ "wolklam": {
+  "anim": {
+   "aanval": {
+    "fps": 15,
+    "kolom": 0,
+    "n": 10,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 10,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/wolklam.png",
+  "breedte": 1.5862,
+  "hoogte": 1.5862,
+  "kolommen": 24,
+  "lijf": 0.8966,
+  "rijen": 12,
+  "voet": 0.163
  }
 }
