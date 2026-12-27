@@ -7,14 +7,14 @@ KLEUR = dict(huid='150433 2e0965 3f0f83 5319aa 7d3ae2', nacht='150433 1c0644 270
 TOON = (.36, .62, .95); HUID = 'snoet'; LIJN = DRAADKLEUR = '150433'; PLOOI = .17; ZACHT = ('vacht',); DRAAD = (); DRADEN = []; NAAD = [('snoet', ('kraag',)), ('kraag', ('huid', 'nacht', 'ring')), ('lint', ('nacht', 'ring', 'goud'))]; GEWICHT = dict(licht=1.9, goud=1.25, neus=2); SNUIT = None
 globals().update(oogset('rond', '2b0f38', 'fff4c8', '883e44', 'f39b4e', 'fcd17e'))
 OOGMAAT = (5, 5); OOGPATROON = dict(open=['.NNN.', 'NWCCN', 'NCNDN', 'NCDCN', '.NNN.'], half=['.....', '.....', 'NNNNN', 'NCDCN', '.NNN.'], dicht=['.....', '.....', 'N...N', '.NNN.', '.....'], blij=['.....', '..NN.', '.N..N', 'N....', '.....'], knijp=['.....', 'NN...', '..NN.', 'NN...', '.....'])
-SCH = (.36, .62, 2.75); VS = (0, -4, (98, -1, 1.12), (16, 0), 0, (-8, 0), (80, -5, 1.26), (28, -3, 1.08))   # opzij is de dichtste vleugel groter, zoals in het ontwerp
+SCH = (.36, .62, 2.75); VS = (0, -4, (98, 14, 1.2, (0, -.2, .1)), (16, 0), 0, (-8, 0), (82, 5, 1.36, (0, -.25, .22)), (28, -3, 1.08))   # opzij is de dichtste vleugel groter, zoals in het ontwerp
 def lijn3(P): return [(a, .48, b) for a, b in P]
 LA = [(.3, 2.15), (.42, 1.3), (.74, .98), (1.2, 1.2), (1.8, 1.42), (2.42, 1.36), (2.56, 1.08), (2.32, .86)]; LB = [(.42, 2.0), (.62, 1.35), (.95, .92), (1.35, .76), (1.78, .9), (2.06, .68), (1.86, .42)]
 L = Zwever(midden=(.1, 2.3), borst=(0, 2.7), kop=(-.05, 2.9), kruin=(-.15, 3.6), vleugel=[SCH, (1.3, .25, 3.35), (2.1, .25, 3.8), (2.86, .25, 3.95)], zweef=.35, slagen=2, uitslag=17, vouw=0, slaaphoek=16,
            extra={'onderv.L': (SCH, (1.6, .3, 1.75), 'vleugel1.L'), 'achterlijf': ((0, .12, 2.45), (0, .1, 1.55), 'lijf'), 'hanger': ((0, .08, 1.52), (0, .08, 1.0), 'achterlijf'), 'maan': ((0, -.12, 4.02), (0, -.12, 4.4), 'lijf')}
            | keten('spriet.L', [(.14, -.15, 3.46), (.6, -.15, 3.68), (.93, -.15, 4.1), (.84, -.15, 4.68)], 'kop') | keten('linta.L', lijn3([LA[0], LA[2], LA[4], LA[7]]), 'lijf') | keten('lintb.L', lijn3([LB[0], LB[2], LB[4], LB[6]]), 'lijf'))
 BOT, VOETEN = L.BOT, L.VOETEN; [tussen(BOT, a, b) for a, b in (('schouder', 'vleugel1'), ('sprietvoet', 'spriet1'), ('voeta', 'linta1'), ('voetb', 'lintb1'))]
-DRAAIMEE = beide('schouder', VS) | beide('sprietvoet', (0, -10, 128, 10, 0, -10, 50, 20)) | beide('voeta', (0, -8, (118, -14), 16, 0, -8, (78, -16), 26)) | beide('voetb', (0, -8, (112, -16), 16, 0, -8, (68, -20), 26)) | {'maan': CAMERA}
+DRAAIMEE = beide('schouder', VS) | beide('sprietvoet', (0, -10, (112, 4), 10, 0, -10, (66, 20), 20)) | beide('voeta', (0, -8, (92, -2, .001), 16, 0, -8, (90, -2, 1.16), 26)) | beide('voetb', (0, -8, (92, -14, .001), 16, 0, -8, (90, -13, 1.12), 26)) | beide('onderv', (0, 0, (0, -8), 0, 0, 0, (0, -14, .86), 0)) | {'maan': CAMERA, 'achterlijf': (0, 0, -48, 0, 0, 0, 48, 0)}
 NAVEER = veren(BOT, 'spriet', 3.2, .35, 14, 2) | veren(BOT, 'onderv', 4, .5, 12, 1) | {'onderv.L': (3.6, .5, 12), 'onderv.R': (3.6, .5, 12), 'hanger': (2.4, .25, 30)} | veren(BOT, 'linta', 2.4, .4, 18, 1) | veren(BOT, 'lintb', 2.2, .4, 18, 1)
 def bouw(m):
     m.buis('huid', ['lijf', 'achterlijf'], [(0, .1, 2.75), (0, .1, 2.4), (0, .11, 2.1), (0, .1, 1.8), (0, .09, 1.55), (0, .08, 1.44)], [.3, .35, .35, .27, .13, .03], 20)
@@ -23,9 +23,9 @@ def bouw(m):
     ster(m, 'goud', 'hanger', (0, .08, 1.24), .19, dik=.09, binnen=.3, lang=1.35); ster(m, 'goud', 'hanger', (0, .08, 1.24), .19, dik=.09, binnen=.3, lang=1.35, n=(1, 0, 0))
     # kraag van lange witte plukken, dan de kop
     for z0, z1, r0, r1, n, d in ((2.98, 2.72, .28, .94, 11, .19), (2.88, 2.36, .24, .7, 8, .2)):
-        for i in range(n): a = (i+.5)/n*math.tau; u = V((s_(a), -c_(a), 0)); v = max(0, c_(a)); w = .1*(i % 2); pluk(m, 'kraag', ['lijf', 'kop'], V((0, 0, z0))+u*r0, V((0, .02, z1-.16*v-w))+u*(r1-.26*v-w), d, .5, op=u+V((0, 0, .8)), extra=.12 if i % 2 else -.12, zak=-.06)   # losse veren die uitwaaieren
+        for i in range(n): a = (i+.5)/n*math.tau; u = V((s_(a), -c_(a), 0)); v = max(0, c_(a)); w = .1*(i % 2); pluk(m, 'kraag', ['lijf', 'kop'], V((0, 0, z0))+u*r0, V((0, .02, z1-.02*v-w))+u*(r1-.26*v-w), d, .5, op=u+V((0, 0, .8)), extra=.12 if i % 2 else -.12, zak=-.06)   # losse veren die uitwaaieren
     m.bol('vacht', ['lijf', 'kop'], (0, .02, 2.84), (.34, .32, .26), n=20, extra=-.2); lok(m, 'goud', 'lijf', [(0, -.56, 2.74), (0, -.64, 2.62), (0, -.58, 2.42)], .1, .6, .35, .7, op=(0, -1, 0), extra=.05)
-    m.lijf([((0, -.12, 3.24), (.5, .46, .4)), ((0, -.4, 3.12), (.23, .32, .18)), ((0, -.68, 3.05), (.1, .16, .09))], lambda p: 'snoet' if p.y < -.26 and p.z < 3.24+.6*abs(p.x)-1.3*max(0, abs(p.x)-.26) else 'vacht', 'kop', .06, voxel=.035)
+    m.lijf([((0, -.12, 3.24), (.5, .46, .4)), ((0, -.4, 3.12), (.23, .32, .18)), ((0, -.62, 3.05), (.11, .16, .1))], lambda p: 'snoet' if p.y < -.26 and p.z < 3.24+.6*abs(p.x)-1.3*max(0, abs(p.x)-.26) else 'vacht', 'kop', .06, voxel=.035)
     ogen(m, .26, 3.23, .15, .16, draai=.6, uit=-.01, scheef=6); m.bol('neus', 'kop', m.voor(0, 3.06), (.065, .05, .05), n=8)
     for i in range(5): x = (i-2)*.12; pluk(m, 'vacht', 'kop', (x, -.2, 3.46), (x*1.9, .14, 3.62-.05*abs(i-2)), .1, .7, extra=.1)
     for a in (-1, 0, 1): pluk(m, 'vacht', 'kop', (a*.2, .15, 3.3), (a*.34, .46, 2.98), .18, .6, op=(0, 1, 0), extra=0)

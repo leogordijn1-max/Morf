@@ -244,8 +244,8 @@ class Baan:
         else: s.draaier.scale = (1, 1, 1)
     def pose(s, naam, k): a = bpy.data.actions[naam]; s.rig.animation_data.action = a; s.rig.animation_data.action_slot = a.slots[0]; s.sc.frame_set(k*4)
     def meedraaien(s, ri):
-        """DRAAIMEE {bot: acht hoeken, (hoek, kantel) of (hoek, kantel, maat)}: draait een bot per kijkrichting om de staande as, en kantelt hem in het voorvlak, zodat een platte vlam of vin altijd zijn mooiste kant toont."""
-        for b, hoeken in getattr(s.spec, 'DRAAIMEE', {}).items(): p = s.rig.pose.bones[b]; R = p.bone.matrix_local.to_3x3(); q = hoeken[ri] if isinstance(hoeken[ri], tuple) else (hoeken[ri], 0); z, y = q[:2]; p.scale = p.scale*(q[2] if len(q) > 2 else 1); p.rotation_quaternion = p.rotation_quaternion @ (R.inverted() @ Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ R).to_quaternion()
+        """DRAAIMEE {bot: acht hoeken, (hoek, kantel), (hoek, kantel, maat) of (hoek, kantel, maat, (x, y, z) verschuiving)}: draait een bot per kijkrichting om de staande as, en kantelt hem in het voorvlak, zodat een platte vlam of vin altijd zijn mooiste kant toont."""
+        for b, hoeken in getattr(s.spec, 'DRAAIMEE', {}).items(): p = s.rig.pose.bones[b]; R = p.bone.matrix_local.to_3x3(); q = hoeken[ri] if isinstance(hoeken[ri], tuple) else (hoeken[ri], 0); z, y = q[:2]; p.scale = p.scale*(q[2] if len(q) > 2 else 1); p.location = p.location+R.inverted() @ V(q[3]) if len(q) > 3 else p.location; p.rotation_quaternion = p.rotation_quaternion @ (R.inverted() @ Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ R).to_quaternion()
     def beeld(s): p = s.tmp+('.exr' if s.modus == 'kaart' else '.png'); s.r.filepath = p; bpy.ops.render.render(write_still=True); return laad(p)
     def strook(s, naam, ri, ks=None):                     # frames van een animatie in één render; geeft een lijst functies die de pixels uitrekenen
         spec, rig, W, H, pitch = s.spec, s.rig, *s.spec.FRAME, s.pitch; ks = list(range(spec.ANIM[naam]['n'])) if ks is None else ks; n = len(ks)
