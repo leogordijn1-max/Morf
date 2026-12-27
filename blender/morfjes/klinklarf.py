@@ -36,7 +36,7 @@ def oogvorm(b, h, **p): return dict(OOGMAAT=(b, h), OOGPATROON=p)
 
 ID, NAAM = 'klinklarf', 'Klinklarf'
 FRAME = (84, 64); PXU = 12.2; VOET = 14; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 3.4, 4.4
-KLEUR = dict(huid='0b0416 12062e 180f48 211b5a 32297a', staal='270c3d 6a557d 948ba8 bdb8c9 dfdce5', staald='270c3d 5b3568 7e6f93 a79dbb d4cfd9', koper='2c0c1a 822728 ac4732 dc6b38 f4a14c', diep='040207 0b0416 12062e 180f48 211b5a', vacht='270c3d 431654 5b3568 6a557d 7e6f93') | oogkleuren('0b0416', 'f28a1e')
+KLEUR = dict(paars='270c3d 4a1868 6a2590 8a3fb0 a866c8', huid='0b0416 12062e 180f48 211b5a 32297a', staal='270c3d 6a557d 948ba8 bdb8c9 f4f1f8', staald='270c3d 5b3568 7e6f93 a79dbb d4cfd9', koper='2c0c1a 822728 ac4732 dc6b38 f4a14c', diep='040207 0b0416 12062e 180f48 211b5a', vacht='270c3d 431654 5b3568 6a557d 7e6f93') | oogkleuren('0b0416', 'f28a1e')
 TOON = (.42, .72, .97); HUID = 'huid'; LIJN = DRAADKLEUR = '0b0416'; PLOOI = .26; ZACHT = (); DRAAD = (); DRADEN = []; NAAD = [('koper', ('huid', 'diep'))]; GEWICHT = dict(koper=1.35)
 globals().update(oogset('rond', '0b0416', 'ffffff', '7a2410', 'ee7a14', 'ffc23a'))
 globals().update(oogvorm(4, 5, open=['.BB.', 'BCCB', 'BCWB', 'BCCB', '.BB.'], half=['....', '....', 'BCCB', 'BCCB', '.BB.'], dicht=['....', '....', 'B..B', '.BB.', '....'], blij=['....', '.CC.', 'C..C', 'C..C', '....'], knijp=['C...', '.CC.', '..CC', '.CC.', 'C...']))
@@ -54,10 +54,10 @@ def gordel(m, bot, y0, y1, hoek, dik=.1, mat='staal', n=40, r=12, voor=False):
     for laag in (0, 1):
         for i in range(r+1):
             for j in range(n+1):
-                e = RAND/(y1-y0); v = 0 if i == 0 else 1 if i == r else e+(1-2*e)*(i-1)/(r-2); a = -H+2*H*j/n; kort = .22*(abs(a)/H)**6; y = y0+(y1-y0)*(kort*.5+v*(1-kort)); z1 = lees(HOOG, y); w = lees(WIJD, y); d = 0 if laag else dik*(1+.25*(i > r-2)); X, Z = boog(a, w+d, (z1-.3)/2+d); vs.append(V((X, y, (z1+.3)/2+Z))); ex.append(-.02 if i > r-2 else -.1 if i == 0 and voor else -.5 if i < 2 and laag == 0 else -.12-.1*(i < 4))   # donker waar hij onder de vorige plaat vandaan komt
+                e = RAND/(y1-y0); v = 0 if i == 0 else 1 if i == r else e+(1-2*e)*(i-1)/(r-2); a = -H+2*H*j/n; kort = .22*(abs(a)/H)**6; y = y0+(y1-y0)*(kort*.5+v*(1-kort)); z1 = lees(HOOG, y); w = lees(WIJD, y); d = 0 if laag else dik*(1+.25*(i > r-2)); X, Z = boog(a, w+d, (z1-.3)/2+d); vs.append(V((X, y, (z1+.3)/2+Z))); ex.append(-.02 if i > r-2 else -.1 if i == 0 and voor else -.5 if i < 2 and laag == 0 else -.1*(i < 4)-.34*(abs(a)/H)**2+(.55 if mat == 'staal' and .2 < abs(a) < .8 and 3 < i < 9 else 0))   # donker onder de vorige plaat en onderaan, met een glansvlek bovenop
     g = lambda l, i, j: l*(r+1)*(n+1)+i*(n+1)+j
     for i in range(r):
-        for j in range(n): f.append([g(1, i, j), g(1, i, j+1), g(1, i+1, j+1), g(1, i+1, j)]); M.append('koper' if i > r-2 or voor and i < 1 or j < 1 or j > n-2 else mat)
+        for j in range(n): f.append([g(1, i, j), g(1, i, j+1), g(1, i+1, j+1), g(1, i+1, j)]); M.append('koper' if i > r-2 or voor and i < 1 or j < 1 or j > n-2 else 'paars' if i in (r-3, r-2) else mat)
     for i in range(r):
         for j in (0, n): f.append([g(0, i, j), g(1, i, j), g(1, i+1, j), g(0, i+1, j)]); M.append('koper')
     for j in range(n): f += [[g(0, 0, j), g(0, 0, j+1), g(1, 0, j+1), g(1, 0, j)], [g(0, r, j), g(1, r, j), g(1, r, j+1), g(0, r, j+1)]]; M += ['koper' if voor else mat, 'koper']
@@ -68,14 +68,14 @@ def bouw(m):
     # kop: gladde helm met een gewelfde rand boven elk oog
     def rand(x): x = abs(x); return 1.98-.62*((x-.5)/.5)**2*(1 if x > .5 else .55)
     def helm(p): return 'huid' if p.y < -1.0 and p.z < rand(p.x) and abs(p.x) < 1.1 or p.z < .55 else 'staal'
-    m.lijf([((0, -.78, 1.46), (1.42, 1.12, 1.1)), ((0, -1.1, 1.1), (1.1, .8, .75))], helm, 'kop', lambda p: -.08 if helm(p) == 'staal' else 0, voxel=.06)
+    m.lijf([((0, -.78, 1.46), (1.42, 1.12, 1.1)), ((0, -1.1, 1.1), (1.1, .8, .75))], helm, 'kop', lambda p: (.55 if (p-V((0, -1.0, 2.5))).length < .46 else .02-.3*max(0, 1.7-p.z)) if helm(p) == 'staal' else 0, voxel=.06)
     ogen(m, .5, 1.45, .2, .27, draai=.45, uit=0); m.bol('vacht', 'kop', m.voor(0, 1.12), (.12, .05, .035), n=8)
     for x, z in kant:
         pr = [m.voor(x*q, rand(q)+.05, .02) for q in (.0, .25, .5, .75, .95)]; m.buis('staald', 'kop', pr, [.07]*5, 8, extra=.12)
         for p in ((.95, -1.4, 2.02), (1.33, -.95, 1.35)): nagel(m, 'kop', zij(x, p), .1)
         m.bol('staald', 'kop', (x*.98, -1.32, .78), (.2, .2, .2), n=10); nagel(m, 'kop', (x*1.0, -1.5, .78), .07)
     nagel(m, 'kop', (0, -1.4, 2.24), .11); nagel(m, 'kop', (0, -.9, 2.57), .09)
-    gordel(m, R[0], -.46, .56, 134, .1, voor=True); gordel(m, R[1], .46, 1.14, 134, .04); m.bol('staal', R[2], (0, 1.12, 1.22), (1.04, .7, .84), n=30, extra=-.06)
+    gordel(m, R[0], -.46, .56, 134, .1, voor=True); gordel(m, R[1], .46, 1.14, 134, .04); m.bol('staal', R[2], (0, 1.12, 1.22), (1.04, .7, .84), n=30, extra=lambda p: .55 if (p-V((0, 1.5, 1.92))).length < .36 else .02-.35*max(0, 1.45-p.z))
     for p in ((0, 1.56, 1.88), (.62, 1.62, 1.3), (-.62, 1.62, 1.3)): nagel(m, R[2], p, .09)
     for y, b, d in ((.1, R[0], .1), (.8, R[1], .04)): nagel(m, b, (0, y, lees(HOOG, y)+d-.05), .09)
     m.buis('koper', 'staart1', [(0, 1.55, 1.02), (0, 1.8, .92), (0, 1.98, .74), (0, 2.06, .56), (0, 2.08, .48)], [.16, .21, .2, .13, .04], 12, extra=[0, .05, .1, 0, -.1])
