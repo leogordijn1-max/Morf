@@ -11,8 +11,8 @@ KLEUR = GIF | dict(paars='1e092d 341052 4c1c6d 5e2580 743098', rand='1e092d 5e25
 TOON = (.42, .72, .97); HUID = 'paars'; LIJN = DRAADKLEUR = '1e092d'; PLOOI = .28; ZACHT = ('buik',); DRAAD = (); DRADEN = []; NAAD = [('rand', ('paars',))]; GEWICHT = dict(roze=1.25, geel=1.35, mond=1.2)
 globals().update(oogset('rond', '140d17', 'ffffff', '140d17', '88a00b', 'cae60e'))
 OOGPATROON = dict(OOGPATROON, open=['..NNN..', '.NWWNN.', 'NNWWNNN', 'NNNNNCN', 'NBNNCCN', '.NCCCN.', '..NNN..'], half=['.......', '.......', 'NNNNNNN', 'NNNNNCN', 'NBNNCCN', '.NCCCN.', '..NNN..']); OOGMAAT = (7, 7)
-SNUIT = dict(delen=('mond',), onder='buik', breed=11, kleur=dict(H='7f3b9b', N='341052', R='c03a62', P='ee7090'))
-SNUITPATROON = dict(open=['N.......N', '.NNNNNNN.', '..RRRRR..', '...PPP...'], groot=['N.......N', '.NNNNNNN.', '..RRRRR..', '..RPPPR..', '...PPP...'], dicht=['.........', '.N.....N.', '..NNNNN..'])
+SNUIT = dict(delen=('mond', 'neus'), onder='buik', breed=11, kleur=dict(H='7f3b9b', N='341052', R='c03a62', P='ee7090'))
+SNUITPATROON = dict(open=['N.........N', 'NNNNNNNNNNN', '.NRRRRRRRN.', '..NPPPPPN..', '...NNNNN...'], groot=['N.........N', 'NNNNNNNNNNN', '.NRRRRRRRN.', '.NRPPPPPRN.', '..NPPPPPN..', '...NNNNN...'], dicht=['...........', 'N.........N', '.NN.....NN.', '...NNNNN...'])
 
 # ================= vormen voor de hele giflijn =================
 def stippen(L):
@@ -47,7 +47,7 @@ def bouw(m):
     ST = [((0, -.35, 1.95), (.36, .42, .3)), ((0, .75, 1.75), (.2, .24, .3))]+[(zij(x, p), r) for x in (1, -1) for p, r in (((1.02, -.92, .76), .21), ((1.26, -.55, .6), .12), ((1.28, .2, 1.05), .26), ((.8, .55, 1.6), .27), ((.78, 1.05, 1.0), .2), ((.42, 1.25, 1.42), .14), ((1.32, -.3, 1.0), .1))]; st = stippen(ST)
     def huid(p):
         if st(p): return 'roze'
-        return 'buik' if p.z < .98+.24*max(0, 1-(p.x/.62)**2)*(p.y < -.6)-.22*max(0, abs(p.x)-.35)-.25*max(0, p.y+.2)+.1*c_(p.x*3)*(p.y < -.7) and p.y < .95 else 'paars'
+        return 'buik' if p.z < 1.1-.12*p.x*p.x-.22*max(0, p.y+.7) and p.y < .95 else 'paars'
     m.lijf([((0, -.3, .98), (1.34, 1.18, .94)), ((0, -.55, .78), (1.2, 1.0, .76)), ((0, .5, 1.05), (1.0, .85, .72)), ((0, 1.05, 1.08), (.42, .7, .4))], huid, lambda p: 'kop' if p.y < .15 else ({'kop': max(0, 1-(p.y-.15)/.5), 'lijf': min(1, (p.y-.15)/.5)} if p.y < .9 else {'lijf': .5, 'staart1': .5} if p.y > 1.2 else 'lijf'), lambda p: .06+.12*max(0, p.z-1.5), voxel=.05, glad=8)
     ogen(m, .72, 1.34, .36, .42, .45, uit=-.06)
     for k_ in (1, -1): D = Matrix.Rotation(k_*.45, 3, 'Z'); m.bol('paars', 'kop', m.voor(k_*.72, 1.34)+D@V((k_*.03, .2, .05)), (.44, .2, .47), D, 18, .05)   # ooglid: van achteren zie je geen ogen
@@ -73,7 +73,7 @@ ANIM = dict(STANDAARD, loop=dict(n=8, fps=10, richtingen=8))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1)
     if naam == 'rust': [h.bij(b, z=-3*(1+.3*i)*s_(f-.7*i)) for i, b in enumerate(schakels(BOT, 'staart'))]; deinen(h, BOT, 'staart', k, n, 4, 'x', 1, .8, 1); h.bij('lijf', z=3*s_(f+2)); h.snuit = 'open'
-    elif naam == 'loop': h.bij('lijf', z=-9*s_(f)); h.bij('kop', z=5*s_(f)); h.bij('lijf', x=-8)
+    elif naam == 'loop': h.bij('lijf', z=-5*s_(f), x=-8); h.bij('kop', z=4.5*s_(f)); [h.draai(b, z=(5, 9, 13, 15)[i]*s_(f-.75*i)) for i, b in enumerate(schakels(BOT, 'staart'))]      # de golf groeit naar de staartpunt, de kop blijft recht
     elif naam == 'aanval': a = K(t, (.3, 0), (.6, 1), (.85, 0)); h.maat('lijf', 1-.1*a, 1+.16*a, 1-.08*a)
     elif naam == 'geraakt': a = K(t, (0, .7), (.2, 1), (.6, 0)); h.maat('lijf', 1+.1*a, 1-.12*a, 1+.08*a)      # blaast zich even op
     elif naam == 'winst': h.bij('lijf', z=16*s_(2*f), y=8*s_(f))
