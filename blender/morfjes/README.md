@@ -42,6 +42,7 @@ Een Morfje mag ook zonder gedeeld lichaam, zoals `kooltje.py`, `sprietje.py` en 
 - `h.been(...)` zet een voet op een vaste plek en buigt de knie zelf, zodat poten niet glijden als het lijf beweegt. `h.wereld(...)` houdt bijvoorbeeld de kop waterpas.
 - `GLOED` maakt materiaal dat zelf licht geeft: van binnen geel, naar de rand rood, van welke kant je ook kijkt.
 - `KEER` spiegelt het Morfje in gekozen richtingen, zodat een vlam of staart opzij zichtbaar blijft.
+- `DRAAIMEE` draait een bot per kijkrichting, zodat een platte vlam of vin altijd zijn volle vorm laat zien (zie `smeulvos.py`).
 - `OPZIJ` schuift hem in een gevecht zoveel meter naar het midden, zodat een vlam of lange staart in beeld blijft.
 - `NAAD` trekt een lijn langs losse delen die over het lijf vallen, en geeft ze een lichte bovenrand.
 - `DRADEN` zijn lijnen van precies één pixel, voor snorharen en voelsprieten.

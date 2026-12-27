@@ -8,9 +8,13 @@ KLEUR = dict(vacht='1b0426 240832 3c1746 582a5d 7a4090', manen='1b0426 2a0a38 43
 TOON = (.4, .72, .97); HUID = 'vacht'; LIJN = DRAADKLEUR = '1b0426'; PLOOI = .28; ZACHT = ('wit', 'vlam', 'lava'); DRAAD = (); DRADEN = []; GLOED = ('vlam', 'lava'); NAAD = [('manen', ('vacht',))]; GEWICHT = dict(neus=2, merk=1.6, lava=1.5)
 globals().update(oogset('vos', '1b0426', 'fff6d0', '4a1210', 'e8920f', 'fdc81e', 'd8a8f0'))
 SNUIT = dict(delen=('neus',), onder='wit', breed=5, kleur=dict(H='6b3a5a', N='1b0426', R='a83a48', P='ee6f78')); SNUITPATROON = dict(open=['.NNN.', '..N..', 'NN.NN'], groot=['.NNN.', '..N..', 'NNNNN', '.RPR.'], dicht=['.NNN.', '..N..', '.N.N.'])
-# staarten: rechts hoog en naar voren, links lager en verder naar achteren
-SL = [(.12, .5, 1.85), (.55, .65, 2.0), (.95, .8, 2.2), (1.25, .9, 2.52), (1.62, 1.1, 2.88), (1.6, 1.62, 3.12), (1.28, 2.2, 3.3), (1.08, 2.55, 3.62), (1.15, 2.4, 3.98), (1.35, 2.0, 4.05)]
-SR = [(-.12, .25, 1.85), (-.55, .28, 2.12), (-.95, .22, 2.42), (-1.22, .12, 2.75), (-1.62, -.02, 3.22), (-1.5, .25, 3.68), (-1.0, .75, 3.98), (-.68, 1.15, 4.32), (-.82, 1.0, 4.7), (-1.18, .62, 4.72)]
+# staarten: rechts hoog en naar voren, links lager en verder naar achteren. De vlammen liggen plat in het vlak dat je van voren ziet en krullen naar binnen
+def krulpad(basis, kant, *uv): return [(basis[0]+kant*u, basis[1], basis[2]+v) for u, v in uv]
+SL = [(.12, .5, 1.85), (.55, .65, 2.0), (.95, .8, 2.2)]+krulpad((1.25, .9, 2.5), -1, (0, 0), (-.3, .42), (-.27, .85), (.12, 1.2), (.5, 1.52), (.5, 1.92), (.08, 2.05))
+SR = [(-.12, .25, 1.85), (-.55, .28, 2.12), (-.95, .22, 2.42)]+krulpad((-1.22, .12, 2.75), 1, (0, 0), (-.32, .42), (-.27, .85), (.12, 1.2), (.5, 1.5), (.5, 1.88), (.08, 2.0))
+# per kijkrichting: steel (staart1) en vlam (staart3) draaien mee, zodat je altijd de volle krul ziet; van opzij en schuin waaien beide naar achteren
+STEEL = dict(L=(0, 42, 0, 0, 0, 0, 0, 78), R=(0, -78, 0, 0, 0, 0, 0, -42)); KANTEL = dict(L=(0, 14, 36, 18, 0, 36, 36, 36), R=(0, 36, 18, 36, 0, 18, 18, 14)); WAAI = dict(L=(180, 148, 100, 42, 180, 138, 80, 32), R=(0, 148, 100, 42, 0, 138, 80, 32))
+DRAAIMEE = {'staart1.'+z: STEEL[z] for z in 'LR'} | {'staart3.'+z: tuple(((w-b-q+180) % 360-180, e*g) for w, q, g in zip(WAAI[z], STEEL[z], KANTEL[z])) for z, b, e in (('L', 180, -1), ('R', 0, 1))}
 OOR = [(.46, -1.28, 2.1), (.6, -1.13, 2.75), (.67, -.98, 3.45)]; G = (0, 2, 3, 5, 7, 9)
 class Sluiper(Viervoeter):
     """Spreidstand: linksvoor en rechtsachter naar binnen, de andere twee ver uit elkaar. stand 0..1."""
@@ -21,9 +25,9 @@ BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = {'oor2.L': (4.5, .4, 20), 'oor2.R': (4.5
 def scheur(m, bot, ps, r=.08, extra=-.52): m.buis('lava', bot, glad(ps, 9) if len(ps) < 4 else ps, [r*q for q in ((.35, 1, 1.15, 1, .3) if len(ps) == 5 else (.35, 1, .9, .25))], 8, extra=extra)
 def krulvlam(m, S, bot, op):
     """Dikke vlam die taps uitloopt in een krul, met losse tongen langs de buitenbocht."""
-    P = glad(S, 26); R = [K(i/25, (0, .09), (.2, .42), (.36, .5), (.55, .36), (.72, .17), (.9, .08), (1, .02)) for i in range(26)]; warm = lambda i: -.42-.55*(i/25)**2-(.4 if i < 2 else 0); m.buis('vlam', bot, P, [(r, max(.02, r*.8)) for r in R], 20, op=op, extra=[warm(i) for i in range(26)])
-    for i, kz, l in ((5, 1, .62), (9, 1, .7), (13, 1, .6), (11, -1, .55)):
-        t = (P[i+1]-P[i-1]).normalized(); w = V(op); w = (w-t*w.dot(t)).normalized(); d = P[i]-(P[i-4]+P[i+4])/2; d = (d-w*d.dot(w)-t*d.dot(t)).normalized()*kz; a = P[i]+d*R[i]*.55; e = -.55-.012*i; lok(m, 'vlam', bot, [a, a+d*l*.42+t*l*.35, a+d*l*.5+t*l*1.0], R[i]*.5, .7, .25, .9, op, 9, 9, [e-.07*q for q in range(9)])
+    P = glad(S, 26); R = [K(i/25, (0, .08), (.2, .35), (.38, .44), (.58, .35), (.74, .19), (.9, .09), (1, .02)) for i in range(26)]; warm = lambda i: -.62-.6*(i/25)**2-(.4 if i < 2 else 0); m.buis('vlam', bot, P, [(r, max(.02, r*.8)) for r in R], 20, op=op, extra=[warm(i) for i in range(26)])
+    for i, kz, l in ((5, 1, .4), (9, 1, .48), (13, 1, .4), (12, -1, .36)):
+        t = (P[i+1]-P[i-1]).normalized(); w = V(op); w = (w-t*w.dot(t)).normalized(); d = P[i]-(P[i-4]+P[i+4])/2; d = (d-w*d.dot(w)-t*d.dot(t)).normalized()*kz; a = P[i]+d*R[i]*.55; e = -.8-.012*i; lok(m, 'vlam', bot, [a, a+d*l*.42+t*l*.35, a+d*l*.5+t*l*1.0], R[i]*.5, .7, .25, .9, op, 9, 9, [e-.07*q for q in range(9)])
 def bouw(m):
     m.lijf([((0, -.72, 1.5), (.55, .6, .48)), ((0, .05, 1.6), (.42, .7, .36)), ((0, .75, 1.52), (.5, .55, .42)), ((0, -1.1, 1.72), (.42, .42, .42))], lambda p: 'rood' if p.z < 1.33+.06*s_(p.y*14) and -.35 < p.y < .5 else 'vacht', ['heup', 'borst', 'nek'], lambda p: .1*ruis(p)-.12)
     for x, z in kant:                                     # manen: stekels naar achteren en opzij, plus een paar op de rug
@@ -51,8 +55,8 @@ def bouw(m):
         poot(m, kous(.6), ['dij'+z, 'scheen'+z, 'achterpoot'+z], Z(*L.achter[:3], (.63, 1.12, .12)), [(.38, .54), (.3, .38), .19, .17], n=20); voet(m, 'wit', 'achterpoot'+z, (x*.63, 1.0), (.23, .3, .15), teenmaat=.34)
         scheur(m, ['boven'+z, 'onder'+z], Z((.8, -.8, 1.42), (.94, -.66, 1.18), (.88, -.86, 1.02), (1.0, -.76, .74), (1.0, -1.02, .46))); scheur(m, 'dij'+z, Z((.74, .35, 1.72), (.83, .62, 1.52), (.84, .58, 1.36), (.8, .95, 1.12)), .13); scheur(m, 'scheen'+z, Z((.78, .72, .92), (.8, .95, .74), (.78, 1.0, .62), (.75, 1.2, .42)), .07)
         # dunne staart met een krullende vlam
-        S = SL if x > 0 else SR; st = ['staart%d%s' % (i, z) for i in (1, 2, 3, 4, 5)]; m.buis('vacht', st[:3], glad(S[:5], 12), [.12, .11, .1, .095, .09, .09, .09, .09, .09, .09, .08, .06], 10, extra=.1); krulvlam(m, S[3:], st[1:], (x*.8, 1, 0) if x < 0 else (1, .45, 0))
-ANIM = STANDAARD | dict(rust=dict(n=14, fps=6, richtingen=8))   # hoogstens 14: een bredere strook past niet in een render (16384 px)
+        S = SL if x > 0 else SR; st = ['staart%d%s' % (i, z) for i in (1, 2, 3, 4, 5)]; m.buis('vacht', st[:3], glad(S[:5], 12), [.12, .11, .1, .095, .09, .09, .09, .09, .09, .09, .08, .06], 10, extra=.1); krulvlam(m, S[3:], st[1:], (0, 1, 0))
+ANIM = STANDAARD | dict(rust=dict(n=14, fps=6, richtingen=8))
 def vuur(h, k, n, groot=1, wild=1):                       # elke vlam zijn eigen ritme
     f = k/n*math.tau; T = (3, 4) if n > 9 else (2, 3)
     for (x, z), (a, b), q in zip(kant, (T, T[::-1]), (0, 2.1)): g = groot*(1+.06*s_(b*f+q)); h.maat('staart3'+z, g, g, groot*(1+.09*s_(a*f+q+1))); h.bij('staart3'+z, y=5*wild*s_(a*f+q), x=4*wild*c_(b*f+q)); h.bij('staart4'+z, y=9*wild*s_(b*f+q-.8), x=6*wild*s_(a*f+q)); h.bij('staart5'+z, y=15*wild*s_(a*f+q-1.6), x=9*wild*c_(b*f+q-1))

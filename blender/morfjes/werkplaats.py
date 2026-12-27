@@ -243,13 +243,16 @@ class Baan:
         if kaart: s.cam.rotation_euler = (math.pi/2-s.hoek, 0, 0); s.cam.location = s.achter*30+s.boven*((s.spec.FRAME[1]/2-s.spec.VOET)/s.spec.PXU); s.draaier.scale.z = 1/math.cos(s.hoek)
         else: s.draaier.scale = (1, 1, 1)
     def pose(s, naam, k): a = bpy.data.actions[naam]; s.rig.animation_data.action = a; s.rig.animation_data.action_slot = a.slots[0]; s.sc.frame_set(k*4)
+    def meedraaien(s, ri):
+        """DRAAIMEE {bot: acht hoeken of (hoek, kantel)}: draait een bot per kijkrichting om de staande as, en kantelt hem in het voorvlak, zodat een platte vlam of vin altijd zijn mooiste kant toont."""
+        for b, hoeken in getattr(s.spec, 'DRAAIMEE', {}).items(): p = s.rig.pose.bones[b]; R = p.bone.matrix_local.to_3x3(); z, y = hoeken[ri] if isinstance(hoeken[ri], tuple) else (hoeken[ri], 0); p.rotation_quaternion = p.rotation_quaternion @ (R.inverted() @ Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ R).to_quaternion()
     def beeld(s): p = s.tmp+('.exr' if s.modus == 'kaart' else '.png'); s.r.filepath = p; bpy.ops.render.render(write_still=True); return laad(p)
     def strook(s, naam, ri, ks=None):                     # frames van een animatie in één render; geeft een lijst functies die de pixels uitrekenen
         spec, rig, W, H, pitch = s.spec, s.rig, *s.spec.FRAME, s.pitch; ks = list(range(spec.ANIM[naam]['n'])) if ks is None else ks; n = len(ks)
         if n*pitch*SS > 16000: return s.strook(naam, ri, ks[:n//2])+s.strook(naam, ri, ks[n//2:])   # breder dan 16384 kan de videokaart niet
         s.stand('kaart'); s.draaier.rotation_euler.z = math.radians(getattr(spec, 'HOEKEN', HOEKEN)[ri]); keer = ri in getattr(spec, 'KEER', ()); s.draaier.scale.x = -1 if keer else 1; los = []; dr = []   # KEER: in deze richtingen staat het Morfje gespiegeld, zodat een vlam of staart zichtbaar blijft
         for i, k in enumerate(ks):
-            s.pose(naam, k); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = s.lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location.x += (i-(n-1)/2)*pitch/spec.PXU; s.sc.collection.objects.link(o); los.append(o); d = []
+            s.pose(naam, k); s.meedraaien(ri); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = s.lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location.x += (i-(n-1)/2)*pitch/spec.PXU; s.sc.collection.objects.link(o); los.append(o); d = []
             for bot, a, b in spec.DRADEN:
                 M = rig.matrix_world @ rig.pose.bones[bot].matrix @ rig.data.bones[bot].matrix_local.inverted(); d.append([(p.x*spec.PXU+W/2-.5, H-spec.VOET-p.dot(s.boven)*spec.PXU-.5, 30-p.dot(s.achter)) for p in (M @ V(a), M @ V(b))])
             sn = None
@@ -264,7 +267,7 @@ class Baan:
         return [(maak1, i, k) for i, k in enumerate(ks)]
     def aanzichten(s, maat=60, breed=7.4, hoog=6.4):      # voor, opzij (naar links), achter, schuin: zoals het ontwerpblad, zelfde schaal
         s.stand('mooi'); s.pose('rust', 0); s.r.resolution_x, s.r.resolution_y = int(breed*maat), int(hoog*maat); s.cd.ortho_scale = max(breed, hoog); s.cam.rotation_euler = (math.pi/2-.1, 0, 0); s.cam.location = V((0, -math.cos(.1), math.sin(.1)))*30+V((0, 0, hoog/2-.5)); B = []
-        for g in (0, 270, 180, 315): s.draaier.rotation_euler.z = math.radians(g); B.append(s.beeld())
+        for g, ri in ((0, 0), (270, 6), (180, 4), (315, 7)): s.pose('rust', 0); s.rig.animation_data.action = None; s.meedraaien(ri); s.draaier.rotation_euler.z = math.radians(g); B.append(s.beeld())
         s.draaier.rotation_euler.z = 0; return B
     def sleutel(s, naam):                                 # vingerafdruk: zelfde model, houdingen en instellingen = zelfde pixels, dus niet opnieuw renderen
         spec, m = s.spec, s.mod; h = hashlib.sha1(); up = lambda x: h.update(x if isinstance(x, bytes) else repr(x).encode())
