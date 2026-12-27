@@ -15,7 +15,7 @@ export const gevechtsmaat = (fase: number, baas: boolean) => (baas ? 1.62 : [1.6
 export class GevechtToneel implements Toneel {
   private readonly s: Scherm; private readonly g: Geluid; private readonly c: Camera; private readonly e: Effecten; private readonly f: Record<Kant, Figuur>; private readonly nacht: (aan: boolean) => void;
   constructor(s: Scherm, g: Geluid, c: Camera, e: Effecten, eigen: Figuur, vijand: Figuur, nacht: (aan: boolean) => void) { this.s = s; this.g = g; this.c = c; this.e = e; this.f = { eigen, vijand }; this.nacht = nacht; }
-  midden(k: Kant, deel = 0.5) { const f = this.f[k]; return new Vector3(f.plek.x, f.plek.y + f.lijf * deel, f.plek.z + 0.15); }
+  midden(k: Kant, deel = 0.5) { const f = this.f[k]; return new Vector3(f.plek.x + f.zij, f.plek.y + f.lijf * deel, f.plek.z + 0.15); }
   private scherm(k: Kant, deel = 0.5) { return this.c.naarScherm(this.midden(k, deel)); }
   kies(g: Gevecht, moet: boolean): Promise<Keuze> { if (moet) this.zeg('Wie neemt het over?'); return this.s.keuze(g, moet); }
   ring(doel: Kant, ms: number, verdedigen: boolean, truc: number): Promise<Oordeel> { return this.s.ring(this.scherm(doel), ms, verdedigen, truc); }

@@ -1,13 +1,18 @@
 /** Laadt het gebied dat Blender maakt (blender/fluisterbos/wereld.py) en tekent het met een klein aantal tekenopdrachten. */
-import { BufferAttribute, BufferGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, Mesh, NearestFilter, NoColorSpace, PlaneGeometry, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, Group, ImageBitmapLoader, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, Mesh, NearestFilter, NoColorSpace, PlaneGeometry, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, type IUniform } from 'three';
 import { Veld, type VeldInfo } from '../logica/veld.ts';
 import { GLSL, U, gedeeld } from './gedeeld.ts';
 
 type Plaats = [x: number, y: number, z: number, schaal: number, draai: number, licht: number];
 export interface WereldInfo extends VeldInfo { modellen: Record<string, [number, number, number]>; inst: Record<string, Plaats[]>; plekken: Record<string, [number, number, number]>; kei: [number, number]; waterval: [number, number] }
-const tl = new TextureLoader();
+const tl = new TextureLoader(), bl = new ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+/** Pakt het plaatje uit buiten de hoofddraad, zodat een groot sprite-vel de game niet even stilzet. Kan een browser dat niet, dan op de gewone manier. */
+async function laadBeeld(url: string): Promise<Texture> {
+  if (typeof createImageBitmap === 'function') try { const t = new Texture(await bl.loadAsync(url) as unknown as HTMLImageElement); t.flipY = false; t.needsUpdate = true; return t; } catch { /* hieronder nog een keer */ }
+  return tl.loadAsync(url);
+}
 export async function beeld(url: string, pixel = true, kleur = true): Promise<Texture> {
-  const t = await tl.loadAsync(url);
+  const t = await laadBeeld(url);
   t.colorSpace = kleur ? SRGBColorSpace : NoColorSpace; t.magFilter = pixel ? NearestFilter : LinearFilter; t.minFilter = pixel ? NearestFilter : LinearFilter; t.generateMipmaps = false;
   return t;
 }

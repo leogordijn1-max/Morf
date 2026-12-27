@@ -25,7 +25,7 @@ voor, rechtsvoor, rechts, rechtsachter, achter, linksachter, links, linksvoor.
 
 ## Nieuw: een ontwerptekening is genoeg
 
-Parelpup is de proef voor een snellere weg. Per Morfje heb ik alleen nog **één ontwerptekening** nodig, geen sprite-vellen:
+Parelpup, Sintelwelp en Eikelpad zijn zo gemaakt. Per Morfje heb ik alleen nog **één ontwerptekening** nodig, geen sprite-vellen:
 
 - Vier aanzichten in één beeld: voorkant, zijkant (kijkt naar links), achterkant, en schuin van voren (kijkt naar links).
 - Alle vier op dezelfde schaal, los van elkaar, op een effen witte achtergrond, zonder tekst.
@@ -55,8 +55,8 @@ Nu beweegt en vervormt de game het bestaande plaatje. Eigen houdingen maken geve
 |---|---|---|---|---|---|
 | 1 | De Oude Mospantser | `knopbeer_actie.png` | 116 x 113 | 696 x 226 | Komt op zijn achterpoten en stampt neer |
 | 2 | Parelpup | klaar | | | Gemaakt in Blender, met zes animaties. Zie `blender/morfjes/` |
-| 3 | Sintelwelp | `kooltje_actie.png` | 65 x 77 | 390 x 154 | Springt met vlammende staart naar voren |
-| 4 | Eikelpad | `sprietje_actie.png` | 58 x 61 | 348 x 122 | Trekt zich in en ramt met zijn schild |
+| 3 | Sintelwelp | klaar | | | Gemaakt in Blender, met zes animaties en een levende vlam |
+| 4 | Eikelpad | klaar | | | Gemaakt in Blender, met zes animaties en verende blaadjes |
 | 5 | Klinklarf | `klinklarf_actie.png` | 61 x 42 | 366 x 84 | Rolt zich half op en ramt |
 | 6 | Vonkkuiken | `vonkkuiken_actie.png` | 55 x 60 | 330 x 120 | Vleugels wijd, pikt, vonkjes in de veren |
 | 7 | Gifvisje | `gifvisje_actie.png` | 72 x 37 | 432 x 74 | Blaast zich op en spuugt |
@@ -70,7 +70,7 @@ Creatures lopen nu altijd van opzij. Met een voor- en achterkant voelt het bos e
 
 - `NAAM_wereld.png`: 6 kolommen, **8 rijen**, zelfde framemaat als in de tabel hierboven.
 - Rij 1 t/m 4 stilstaan: voor, rechts, achter, links. Rij 5 t/m 8 lopen, in dezelfde volgorde.
-- Parelpup (`drupsel`) is klaar en loopt in acht richtingen. Nu eerst de andere creatures die je kunt laten meelopen: `kooltje`, `sprietje`. Daarna `klinklarf`, `vonkkuiken`.
+- Parelpup (`drupsel`), Sintelwelp (`kooltje`) en Eikelpad (`sprietje`) zijn klaar en lopen in acht richtingen. Daarna `klinklarf`, `vonkkuiken`.
 - Voorbeeld: `drupsel_wereld.png` is 384 x 384.
 
 ## 4. Gezicht van de Fluisterboom

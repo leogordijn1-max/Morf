@@ -21,7 +21,7 @@ class Model:
     def __init__(s, spec): s.spec, s.v, s.f, s.m, s.w, s.x = spec, [], [], [], [], []; s.naam = list(spec.KLEUR); s.ankers = {}
     def erbij(s, vs, fs, mat, bot, extra=0):
         n = len(s.v); vs = [V(p) for p in vs]; s.v += vs; s.f += [[n+i for i in f] for f in fs]
-        s.m += [s.naam.index(mat(sum((vs[i] for i in f), V())/len(f)) if callable(mat) else mat) for f in fs]; s.x += [extra(p) if callable(extra) else extra for p in vs]
+        s.m += [s.naam.index(mat[j] if isinstance(mat, list) else mat(sum((vs[i] for i in f), V())/len(f)) if callable(mat) else mat) for j, f in enumerate(fs)]; s.x += extra if isinstance(extra, list) else [extra(p) if callable(extra) else extra for p in vs]
         for p in vs: b = bot(p) if callable(bot) else bot; s.w.append({b: 1} if isinstance(b, str) else b if isinstance(b, dict) else s.zacht(p, b))
     def zacht(s, p, botten, macht=4):
         g = {}
@@ -58,6 +58,7 @@ class Model:
 def materiaal(spec, n, i):
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; N, L = t.nodes, t.links; N.clear(); K = [hx(c) for c in spec.KLEUR[n].split()]; m.diffuse_color = (*K[3], 1)
     g = N.new('ShaderNodeNewGeometry'); d = N.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; d.inputs[1].default_value = LICHT; L.new(g.outputs['Normal'], d.inputs[0]); r = N.new('ShaderNodeMath'); r.operation = 'MULTIPLY_ADD'; r.inputs[1].default_value = .5; L.new(d.outputs['Value'], r.inputs[0])
+    if n in getattr(spec, 'GLOED', ()): L.new(g.outputs['Incoming'], d.inputs[1]); r.inputs[1].default_value = 1.3   # vuur en licht: het hart is altijd het felst, van welke kant je ook kijkt
     a = N.new('ShaderNodeAttribute'); a.attribute_name = 'extra'; p = N.new('ShaderNodeMath'); p.inputs[1].default_value = .5; L.new(a.outputs['Fac'], p.inputs[0]); L.new(p.outputs[0], r.inputs[2])
     ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'; E = ramp.color_ramp.elements; lin = lambda c: (*[q**2.2 for q in c], 1); E[0].color = lin(K[1]); E[1].position = spec.TOON[0]; E[1].color = lin(K[2])
     for q, c in zip(spec.TOON[1:], K[3:]): e = E.new(q); e.color = lin(c)
@@ -75,6 +76,16 @@ class Houding:
         p = s.rig.pose.bones[n]; R = p.bone.matrix_local.to_3x3(); Q = Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ Matrix.Rotation(math.radians(x), 3, 'X'); p.rotation_quaternion = (R.inverted() @ Q @ R).to_quaternion()
     def schuif(s, n, x=0, y=0, z=0): p = s.rig.pose.bones[n]; p.location = p.bone.matrix_local.to_3x3().inverted() @ V((x, y, z))
     def maat(s, n, x=1, y=1, z=1): p = s.rig.pose.bones[n]; R = p.bone.matrix_local.to_3x3(); p.scale = [abs(sum(R[i][j]**2*q for i, q in enumerate((x, y, z)))) for j in range(3)]
+    def _w(s): bpy.context.view_layer.update(); w = s.rig.pose.bones['wortel']; return w.matrix @ w.bone.matrix_local.inverted()
+    def wereld(s, n, x=0, y=0, z=0):
+        """Als draai, maar ten opzichte van de grond: de stand van de botten erboven telt niet mee (kop waterpas, staart omhoog)."""
+        W = s._w().to_quaternion().to_matrix(); p = s.rig.pose.bones[n]; Q = Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ Matrix.Rotation(math.radians(x), 3, 'X'); p.matrix = Matrix.Translation(p.matrix.translation) @ (W @ Q @ p.bone.matrix_local.to_3x3()).to_4x4()
+    def been(s, boven, onder, voet, doel, pool, plat=0):
+        """Zet de enkel (kop van bot 'voet') op 'doel' en buigt de knie naar 'pool'. Zo blijft een poot staan terwijl het lijf beweegt."""
+        W = s._w(); P = s.rig.pose.bones; b, o, v = P[boven], P[onder], P[voet]; A = b.matrix.translation.copy(); T = W @ V(doel); R = W.to_quaternion().to_matrix(); l1, l2 = b.bone.length, o.bone.length; d = T-A; D = min(d.length, (l1+l2)*.998); u = d.normalized(); T = A+u*D
+        a = (l1*l1-l2*l2+D*D)/(2*D); q = R @ V(pool); q = (q-u*q.dot(u)).normalized(); K = A+u*a+q*math.sqrt(max(0, l1*l1-a*a))
+        for p, x, y in ((b, A, K), (o, K, T)): M = p.bone.matrix_local.to_3x3(); p.matrix = Matrix.Translation(x) @ ((R @ (M @ V((0, 1, 0)))).rotation_difference(y-x).to_matrix() @ R @ M).to_4x4(); bpy.context.view_layer.update()
+        v.matrix = Matrix.Translation(T) @ (R @ Matrix.Rotation(math.radians(plat), 3, 'X') @ v.bone.matrix_local.to_3x3()).to_4x4()
     def paar(s, n, x=0, y=0, z=0): s.draai(n+'.L', x, y, z); s.draai(n+'.R', x, -y, -z)      # gespiegeld links en rechts
 def skelet(spec):
     ar = bpy.data.armatures.new('Skelet'); rig = bpy.data.objects.new('Skelet', ar); bpy.context.scene.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
@@ -82,6 +93,28 @@ def skelet(spec):
         e = ar.edit_bones.new(n); e.head, e.tail = a, b
         if p: e.parent = ar.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT'); [setattr(p, 'rotation_mode', 'QUATERNION') for p in rig.pose.bones]; return rig
+def naveer(rig, spec, n, fps, rond):
+    """Laat losse delen vanzelf nadeinen: elk bot in spec.NAVEER is een veer (slagen per seconde, demping, hoogste uitslag in graden) die zijn houding achterna loopt."""
+    sc = bpy.context.scene; P = rig.pose.bones; N = [p.name for p in P]; rel = {p.name: (p.bone.parent.matrix_local.inverted() if p.parent else Matrix()) @ p.bone.matrix_local for p in P}; B = []
+    for k in range(n): sc.frame_set(k*4); B.append({p.name: p.matrix_basis.copy() for p in P})
+    def alles():
+        U = []
+        for k in range(n):
+            g = {}
+            for p in P: g[p.name] = (g[p.parent.name] if p.parent else Matrix()) @ rel[p.name] @ B[k][p.name]
+            U.append(g)
+        return U
+    for b, (hz, demp, hoogst) in spec.NAVEER.items():
+        G = alles(); par = P[b].parent.name; L = P[b].bone.length; tip = [G[k][b] @ V((0, L, 0)) for k in range(n)]; x, v = tip[0].copy(), V(); X = {0: x.copy()}; w = hz*math.tau; dt = 1/fps/12
+        for ronde in range(5 if rond else 1):
+            for k in range(n if rond else n-1):
+                for s in range(12): v += ((tip[k].lerp(tip[(k+1) % n], (s+1)/12)-x)*w*w-v*2*demp*w)*dt; x += v*dt
+                X[(k+1) % n] = x.copy()
+        for k in range(n):
+            h = G[k][b].translation; q = (tip[k]-h).rotation_difference(X[k]-h); hoek = min(q.angle, math.radians(hoogst)); q = Matrix.Rotation(hoek, 4, q.axis) if q.angle > 1e-4 else Matrix()
+            B[k][b] = (G[k][par] @ rel[b]).inverted() @ Matrix.Translation(h) @ q @ Matrix.Translation(-h) @ G[k][b]
+    for k in range(n+(1 if rond else 0)):
+        for b in spec.NAVEER: P[b].matrix_basis = B[k % n][b]; [P[b].keyframe_insert(q, frame=k*4) for q in ('rotation_quaternion', 'location', 'scale')]
 def spiegel(bot):                                         # vult .R aan vanuit .L
     for n, (a, b, p) in list(bot.items()):
         if n.endswith('.L'): bot[n[:-2]+'.R'] = ((-a[0], *a[1:]), (-b[0], *b[1:]), p[:-2]+'.R' if p and p.endswith('.L') else p)
@@ -100,7 +133,7 @@ def stempel(a, T, kleur, x0, y0, w, masker):
         for i in range(w):
             c = r[(int(round(i*(len(r)-1)/max(1, w-1))))]; X, Y = x0+i, y0+j
             if c != '.' and 0 <= X < W and 0 <= Y < H and masker[Y, X]: a[Y, X, :3] = hx(kleur[c])
-def pixels(spec, R, ogen='open', draden=(), snuit=None):              # R: (H*SS, W*SS, 4), rij 0 = boven
+def pixels(spec, R, ogen='open', draden=(), snuit=None, keer=False):              # R: (H*SS, W*SS, 4), rij 0 = boven
     W, H = spec.FRAME; NM = list(spec.KLEUR); P = np.array([[hx(c) for c in k.split()] for k in spec.KLEUR.values()]); B = R.reshape(H, SS, W, SS, 4).transpose(0, 2, 1, 3, 4).reshape(H, W, SS*SS, 4); ruw = np.where(R[..., 3] > .5, np.rint(R[..., 0]), 0).astype(int)
     idk = np.where(B[..., 3] > .5, np.rint(B[..., 0]), 0).astype(int); draad = [NM.index(n)+1 for n in spec.DRAAD]; vol = (idk > 0) & ~np.isin(idk, draad); oog = {k: [NM.index(n)+1 for n in v] for k, v in spec.OOGDELEN.items()}; alle = sum(oog.values(), [])
     tel = np.stack([(idk == i+1).sum(-1)*(0 if i+1 in alle+draad else spec.GEWICHT.get(n, 1)) for i, n in enumerate(NM)], -1).astype(np.float32); tel[..., NM.index(spec.HUID)] += np.isin(idk, alle).sum(-1)*.9
@@ -115,18 +148,18 @@ def pixels(spec, R, ogen='open', draden=(), snuit=None):              # R: (H*SS
         for dy, dx in ((1, 0), (0, 1), (0, -1)): rand |= masker & B2 & np.roll(L & masker & (diep < 90), (-dy, -dx), (0, 1)) & (np.roll(diep, (-dy, -dx), (0, 1)) < diep+.05)
         toon[L & np.roll(~L, 1, 0) & (toon > 1)] = 4
     toon[half & (toon > 1) & (toon < 4)] -= 1; toon[rand] = np.where(zacht[rand], 1, 0); a = np.zeros((H, W, 4), np.float32); a[masker, :3] = P[m, toon][masker]; a[masker, 3] = 1; lijn, op_lijf = hx(spec.LIJN), hx(spec.DRAADKLEUR)
-    k = dict(zip('NWDBC', [hx(c) for c in spec.OOGKLEUR.split()]))
+    k = dict(zip('NWDBCL', [hx(c) for c in spec.OOGKLEUR.split()]))
     for kant, ids in oog.items():
         y, x = np.nonzero(np.isin(ruw, ids))
         if len(x) < SS*SS*1.2: continue
-        T = OOG[ogen]; bw, bh = spec.OOGMAAT; w = max(1, min(bw, int(round((x.max()-x.min()+1)/SS+.2)))); x0 = int(round((x.max()+x.min()+1)/2/SS-w/2)); y0 = int(round((y.max()+y.min()+1)/2/SS-bh/2))
+        T = getattr(spec, 'OOGPATROON', {}).get(ogen, OOG[ogen]); bw, bh = spec.OOGMAAT; w = max(1, min(bw, int(round((x.max()-x.min()+1)/SS+.2)))); x0 = int(round((x.max()+x.min()+1)/2/SS-w/2)); y0 = int(round((y.max()+y.min()+1)/2/SS-bh/2))
         if ogen == 'knijp' and w < 3: T = OOG['dicht']
         if w < (3 if ogen in ('open', 'half') else 2): continue
         for j in range(bh):
             for i in range(w):
-                q = i if w == bw else int(round(i*(bw-1)/max(1, w-1))); q = q*len(T[0])//bw; r = T[j*len(T)//bh]; c = (r[::-1] if ogen == 'knijp' and kant == 'L' else r)[q]; X, Y = x0+i, y0+j
+                q = i if w == bw else int(round(i*(bw-1)/max(1, w-1))); q = q*len(T[0])//bw; r = T[j*len(T)//bh]; c = (r[::-1] if (ogen == 'knijp' or getattr(spec, 'OOGSPIEGEL', False)) and (kant == 'L') != keer else r)[q]; X, Y = x0+i, y0+j
                 if c != '.' and 0 <= X < W and 0 <= Y < H and masker[Y, X]: a[Y, X, :3] = k[c]
-    if snuit: x, y, w, T = snuit; T = SNUIT[T]; stempel(a, T, spec.SNUIT['kleur'], int(round(x-(w-1)/2)), int(round(y)), w, masker)
+    if snuit: x, y, w, T = snuit; T = getattr(spec, 'SNUITPATROON', SNUIT)[T]; stempel(a, T, spec.SNUIT['kleur'], int(round(x-(w-1)/2)), int(round(y)), w, masker)
     rl = np.zeros((H, W), bool); kl = np.zeros((H, W, 3), np.float32)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): n = np.roll(masker, (dy, dx), (0, 1)) & ~masker & ~rl; kl[n] = P[np.roll(m, (dy, dx), (0, 1)), 0][n]; rl |= n
     a[rl, :3] = kl[rl]; a[rl, 3] = 1
@@ -174,11 +207,13 @@ def maak(spec, kijk=None, alleen=None):
     # animaties vastleggen als echte Blender-acties; de laagste punt staat op de grond, tenzij het Morfje zweeft
     rig.animation_data_create(); info = {}
     for naam, an in spec.ANIM.items():
+        if alleen and naam not in ['rust', *alleen]: continue   # proef: alleen wat nodig is
         act = bpy.data.actions.new(naam); act.use_fake_user = True; rig.animation_data.action = act; info[naam] = []
         for k in range(an['n']+(0 if an.get('eenmalig') else 1)):
-            ho.nul(); spec.houding(ho, naam, k % an['n'], an['n']); bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[:, 2].min(); w = rig.pose.bones['wortel']; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, ho.zweef-z))
+            lijf.hide_viewport = True; ho.nul(); spec.houding(ho, naam, k % an['n'], an['n']); lijf.hide_viewport = False; bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[:, 2].min(); w = rig.pose.bones['wortel']; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, ho.zweef-z))
             for p in rig.pose.bones: [p.keyframe_insert(q, frame=k*4) for q in ('rotation_quaternion', 'location', 'scale')]
             info[naam].append((ho.ogen, ho.snuit))
+        if getattr(spec, 'NAVEER', None): lijf.hide_viewport = True; naveer(rig, spec, an['n'], an['fps'], not an.get('eenmalig')); lijf.hide_viewport = False
     def pose(naam, k): a = bpy.data.actions[naam]; rig.animation_data.action = a; rig.animation_data.action_slot = a.slots[0]; sc.frame_set(k*4)
     # camera en instellingen
     pitch = W*5//4; cd = bpy.data.cameras.new('Camera'); cd.type = 'ORTHO'; cam = bpy.data.objects.new('Camera', cd); sc.collection.objects.link(cam); sc.camera = cam; cam.rotation_euler = (math.pi/2-hoek, 0, 0); achter = V((0, -math.cos(hoek), math.sin(hoek))); boven = V((0, math.sin(hoek), math.cos(hoek))); cam.location = achter*30+boven*((H/2-spec.VOET)/spec.PXU)
@@ -186,7 +221,7 @@ def maak(spec, kijk=None, alleen=None):
     def stand(q): [m.node_tree.links.new(m.node_tree.nodes[q].outputs[0], m.node_tree.nodes['uit'].inputs[0]) for m in lijf.data.materials]
     stand('kaart'); lijf.hide_render = True; tmp = os.path.join(bpy.app.tempdir, 'f.exr')
     def strook(naam, ri):                                 # alle frames van een animatie in één render
-        n = spec.ANIM[naam]['n']; draaier.rotation_euler.z = math.radians(getattr(spec, 'HOEKEN', HOEKEN)[ri]); los = []; dr = []
+        n = spec.ANIM[naam]['n']; draaier.rotation_euler.z = math.radians(getattr(spec, 'HOEKEN', HOEKEN)[ri]); keer = ri in getattr(spec, 'KEER', ()); draaier.scale.x = -1 if keer else 1; los = []; dr = []   # KEER: in deze richtingen staat het Morfje gespiegeld, zodat een vlam of staart zichtbaar blijft
         for k in range(n):
             pose(naam, k); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location.x += (k-(n-1)/2)*pitch/spec.PXU; sc.collection.objects.link(o); los.append(o); d = []
             for bot, a, b in spec.DRADEN:
@@ -194,12 +229,12 @@ def maak(spec, kijk=None, alleen=None):
             sn = None
             if getattr(spec, 'SNUIT', None):              # hoe ver kijkt de kop naar de camera? 1 = recht, onder .6 zie je hem van opzij
                 M = rig.matrix_world @ rig.pose.bones['kop'].matrix @ rig.data.bones['kop'].matrix_local.inverted(); q = (M.to_3x3() @ V((0, -1, 0))).normalized(); z = q.dot(achter); p = M @ mod.ankers['snuit']
-                if z > .6: sn = (p.x*spec.PXU+W/2-.5, H-spec.VOET-p.dot(boven)*spec.PXU-.5, max(5, round(7*min(1, z+.1))), info[naam][k][1])
+                if z > .6: sn = (p.x*spec.PXU+W/2-.5, H-spec.VOET-p.dot(boven)*spec.PXU-.5, max(5, round(spec.SNUIT.get('breed', 7)*min(1, z+.1))), info[naam][k][1])
             dr.append((d, sn))
         r.resolution_x, r.resolution_y = n*pitch*SS, H*SS; cd.ortho_scale = max(n*pitch, H)/spec.PXU; r.filepath = tmp; bpy.ops.render.render(write_still=True); q = laad(tmp); uit = []
         for o in los: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
         for k in range(n):
-            x0 = (k*pitch+(pitch-W)//2)*SS; buiten = q[:, k*pitch*SS:x0, 3].max(initial=0)+q[:, x0+W*SS:(k+1)*pitch*SS, 3].max(initial=0); f = pixels(spec, q[:, x0:x0+W*SS], info[naam][k][0], *dr[k]); z = np.nonzero(f[..., 3].any(1))[0]
+            x0 = (k*pitch+(pitch-W)//2)*SS; buiten = q[:, k*pitch*SS:x0, 3].max(initial=0)+q[:, x0+W*SS:(k+1)*pitch*SS, 3].max(initial=0); f = pixels(spec, q[:, x0:x0+W*SS], info[naam][k][0], *dr[k], keer); z = np.nonzero(f[..., 3].any(1))[0]
             if buiten or f[0, :, 3].any() or f[-1, :, 3].any(): print('LET OP past niet in het frame:', naam, RICHTING[ri], k, 'rijen', z.min(), z.max())
             uit.append(f)
         return uit
@@ -210,7 +245,7 @@ def maak(spec, kijk=None, alleen=None):
         else: vel[n] = [strook(n, ri) for ri in (range(8) if an.get('richtingen', 2) == 8 else GEVECHT)]
     if not alleen: schrijf(spec, vel)
     # nette materialen terug, .blend en controlebeelden
-    lijf.hide_render = False; stand('mooi'); draaier.rotation_euler.z = 0; pose('rust', 0); r.image_settings.file_format = 'PNG'; r.filter_size = 1.5; sc.eevee.taa_render_samples = 16; bpy.context.preferences.filepaths.save_version = 0
+    lijf.hide_render = False; stand('mooi'); draaier.rotation_euler.z = 0; draaier.scale.x = 1; pose('rust', 0); r.image_settings.file_format = 'PNG'; r.filter_size = 1.5; sc.eevee.taa_render_samples = 16; bpy.context.preferences.filepaths.save_version = 0
     if not alleen: os.makedirs(os.path.join(ROOT, 'blender', 'scenes', 'morfjes'), exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'blender', 'scenes', 'morfjes', spec.ID+'.blend'), compress=True)
     if kijk: voorbeelden(spec, vel, kijk, (sc, cam, cd, draaier, pose, r)); 
     print('KLAAR', spec.ID)
@@ -229,8 +264,9 @@ def schrijf(spec, vel):
     assert max(a.shape) <= 4096, a.shape; bewaar(os.path.join(ROOT, 'game', 'public', 'figuren', spec.ID+'.png'), a); pad = os.path.join(ROOT, 'game', 'src', 'data', 'vellen.json'); D = json.load(open(pad, encoding='utf-8')) if os.path.exists(pad) else {}
     D[spec.ID] = dict(bestand=f'figuren/{spec.ID}.png', kolommen=breed, rijen=rijen, breedte=round(W/DICHTHEID, 4), hoogte=round(H/DICHTHEID, 4), voet=round((spec.VOET-spec.GROND)/H, 4), anim={n: dict(rij=plek[n][0], kolom=plek[n][1], n=spec.ANIM[n]['n'], fps=spec.ANIM[n]['fps'], richtingen=len(vel[n])) for n in vel})
     top = min(np.nonzero(f[..., 3].any(1))[0][0] for f in vel['rust'][0]); D[spec.ID]['lijf'] = round((H-spec.VOET-top)/DICHTHEID, 4)
-    # portretje: zelfde indeling als de oude px/<id>.png (6 x 2 frames van 64 x 48), dus overal in te wisselen
-    pw, ph = 64, 48; rr = [[vel[n][7][k] for k in ks] for n, ks in (('rust', spec.PRENT), ('loop', [round(i*spec.ANIM['loop']['n']/6) for i in range(6)]))]; vol = np.nonzero(np.concatenate([f[..., 3].any(0)[None] for f in rr[0]]).any(0))[0]; x0 = int((vol[0]+vol[-1]+1)//2-pw//2); y0 = max(np.nonzero(f[..., 3].any(1))[0][-1] for f in rr[0]+rr[1])+2-ph
+    if getattr(spec, 'OPZIJ', 0): D[spec.ID]['opzij'] = spec.OPZIJ   # in een gevecht zoveel meter naar het midden, zodat een vlam of lange staart in beeld blijft
+    # portretje: zelfde indeling als de oude px/<id>.png (6 x 2 frames van PRENTMAAT), dus overal in te wisselen
+    pw, ph = getattr(spec, 'PRENTMAAT', (64, 48)); rr = [[vel[n][7][k] for k in ks] for n, ks in (('rust', spec.PRENT), ('loop', [round(i*spec.ANIM['loop']['n']/6) for i in range(6)]))]; vol = np.nonzero(np.concatenate([f[..., 3].any(0)[None] for f in rr[0]]).any(0))[0]; x0 = int((vol[0]+vol[-1]+1)//2-pw//2); y0 = max(np.nonzero(f[..., 3].any(1))[0][-1] for f in rr[0]+rr[1])+2-ph
     bewaar(os.path.join(ROOT, 'game', 'public', 'figuren', spec.ID+'_prent.png'), np.concatenate([np.concatenate([f[y0:y0+ph, x0:x0+pw] for f in q], 1) for q in rr], 0))
     json.dump(D, open(pad, 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True); print('vel', a.shape, plek)
 

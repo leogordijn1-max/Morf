@@ -5,7 +5,7 @@ import { U } from './beeld/gedeeld.ts';
 import { Sfeer } from './beeld/sfeer.ts';
 import { beeld, Wereld } from './beeld/wereld.ts';
 import { spriteVel } from './beeld/figuur.ts';
-import { MORFJE } from './data/figuren.ts';
+import { MORFJE, meldKapot } from './data/figuren.ts';
 import { Meter } from './debug.ts';
 import { Geluid } from './geluid.ts';
 import { Invoer } from './invoer.ts';
@@ -18,7 +18,7 @@ async function start() {
   const doek = el<HTMLCanvasElement>('#doek'), ui = el('#ui'), spelEl = el('#spel'), oud = laad(), stand = oud ?? nieuw(), geluid = new Geluid(stand.geluidUit), scherm = new Scherm(ui, geluid), invoer = new Invoer(doek, ui);
   const r = new WebGLRenderer({ canvas: doek, antialias: false, powerPreference: 'high-performance', stencil: false }); r.info.autoReset = false; const scene = new Scene(); scene.background = new Color('#4f8f8a');
   const glim = { value: [new Vector3(), new Vector3(), new Vector3()] }; ui.insertAdjacentHTML('beforeend', '<div class="melding" id="laden">Het bos wordt wakker…</div>');
-  const [wereld, bg] = await Promise.all([Wereld.laad('wereld/', glim), beeld('bg/0.webp'), ...(['klinklarf', 'knopbeer', 'sprietje', 'vonkkuiken', 'gifvisje'] as const).map((s) => spriteVel(MORFJE[s].bestand))]);
+  const [wereld, bg] = await Promise.all([Wereld.laad('wereld/', glim), beeld('bg/0.webp'), ...(['klinklarf', 'knopbeer', 'sprietje', 'vonkkuiken', 'gifvisje'] as const).map((s) => { const d = MORFJE[s]; return spriteVel(d.bestand).catch((e: unknown) => { if (!d.reserve) throw e; meldKapot(d); return spriteVel(d.reserve.bestand); }); })]);
   const camera = new Camera(), sfeer = new Sfeer(wereld, bg), effecten = new Effecten(), meter = new Meter(ui); scene.add(wereld.groep, sfeer.groep, effecten.mesh);
   let dpr = 1, factor = 1, licht = stand.licht;
   const maat = () => { const w = spelEl.clientWidth, h = spelEl.clientHeight; dpr = Math.max(0.9, Math.min(devicePixelRatio || 1, licht ? 1.25 : 2) * factor); r.setPixelRatio(dpr); r.setSize(w, h, false); camera.maat(w, h); };

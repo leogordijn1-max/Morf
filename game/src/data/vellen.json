@@ -51,5 +51,112 @@
   "lijf": 0.6897,
   "rijen": 12,
   "voet": 0.1806
+ },
+ "kooltje": {
+  "anim": {
+   "aanval": {
+    "fps": 16,
+    "kolom": 0,
+    "n": 9,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 9,
+    "n": 7,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 12,
+    "kolom": 16,
+    "n": 8,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 7,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 13,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/kooltje.png",
+  "breedte": 2.069,
+  "hoogte": 1.7931,
+  "kolommen": 24,
+  "lijf": 1.2414,
+  "opzij": 0.2,
+  "rijen": 12,
+  "voet": 0.1538
+ },
+ "sprietje": {
+  "anim": {
+   "aanval": {
+    "fps": 14,
+    "kolom": 0,
+    "n": 9,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "geraakt": {
+    "fps": 13,
+    "kolom": 9,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 8
+   },
+   "loop": {
+    "fps": 11,
+    "kolom": 16,
+    "n": 12,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "rust": {
+    "fps": 6,
+    "kolom": 0,
+    "n": 16,
+    "richtingen": 8,
+    "rij": 0
+   },
+   "slaap": {
+    "fps": 4,
+    "kolom": 12,
+    "n": 8,
+    "richtingen": 2,
+    "rij": 10
+   },
+   "winst": {
+    "fps": 11,
+    "kolom": 0,
+    "n": 12,
+    "richtingen": 2,
+    "rij": 10
+   }
+  },
+  "bestand": "figuren/sprietje.png",
+  "breedte": 1.6552,
+  "hoogte": 1.5172,
+  "kolommen": 28,
+  "lijf": 0.9483,
+  "rijen": 12,
+  "voet": 0.1932
  }
 }

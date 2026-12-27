@@ -15,6 +15,7 @@ export interface FiguurDef {
   /** maat van een frame in meters, en waar de voeten staan (deel van de framehoogte, vanaf onder) */
   breedte: number; hoogte: number; voet: number;
   /** hoogte van het lijf zelf in meters, als het frame veel lucht heeft */ lijf?: number;
+  /** zoveel meter schuift hij in een gevecht naar het midden */ opzij?: number;
   richtingen: number;
   /** kijkt naar links getekend; de game spiegelt voor rechts */
   spiegelen: boolean;

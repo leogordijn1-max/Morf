@@ -46,6 +46,7 @@ void main(){
 }`;
 
 export class Figuur {
+  /** in een gevecht schuift een figuur met een vlam of lange staart iets op, zodat alles in beeld blijft */ gevecht = false; zij = 0;
   readonly groep = new Group(); readonly plek = new Vector3(); def: FiguurDef;
   private readonly m: ShaderMaterial; private readonly s1: ShaderMaterial; private readonly s2: ShaderMaterial;
   private t = Math.random() * 3; private anim: AnimNaam = 'rust'; private eenmaal = 0; richting = 0; spiegel = false;
@@ -95,7 +96,7 @@ export class Figuur {
     const adem = this.anim === 'rust' && !this.stil && !this.levend ? Math.sin(this.basis * 2.6) * 0.012 : 0; u.rek!.value.set(v.x - adem, v.y + adem);
     let ox = 0, oz = 0; const q = this.uitv; if (q.t < q.duur) { q.t += dt; const k = Math.sin(Math.min(1, q.t / q.duur) * Math.PI); ox = q.dx * k; oz = q.dz * k; u.kantel!.value = Math.sign(q.dx) * -0.16 * k * -1; } else u.kantel!.value = 0;
     if (this.tril > 0) { this.tril -= dt; ox += Math.sin(this.tril * 75) * 0.13; }
-    u.flits!.value = Math.max(0, u.flits!.value - dt * 7); u.zicht!.value = this.dekking; const w = u.plek!.value as Vector3; w.set(this.plek.x + ox, this.plek.y + this.hoog, this.plek.z + oz); this.s1.uniforms.hoog!.value = this.s2.uniforms.hoog!.value = this.hoog;
+    u.flits!.value = Math.max(0, u.flits!.value - dt * 7); u.zicht!.value = this.dekking; const w = u.plek!.value as Vector3; this.zij += ((this.gevecht ? (this.def.opzij ?? 0) * this.grootte * (this.richting === 1 ? 1 : -1) : 0) - this.zij) * Math.min(1, dt * 5); w.set(this.plek.x + ox + this.zij, this.plek.y + this.hoog, this.plek.z + oz); this.s1.uniforms.hoog!.value = this.s2.uniforms.hoog!.value = this.hoog;
   }
   weg() { this.groep.removeFromParent(); this.m.dispose(); this.s1.dispose(); this.s2.dispose(); }
 }
