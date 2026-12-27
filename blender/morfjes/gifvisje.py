@@ -2,6 +2,7 @@
 Zweeft en zwemt met zijn staart. De stippen, tenen en paddenstoelen hieronder gebruiken Neonkikker en Sporenkoning ook."""
 from anatomie import *
 from werkplaats import ruis
+from vonkkuiken import tussen
 import random
 ID, NAAM = 'gifvisje', 'Gifvisje'
 FRAME = (88, 72); PXU = 11.6; VOET = 18; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 4.0, 5.4
@@ -38,7 +39,9 @@ def paddenstoel(m, bot, voet_, top, r, hoog, zaad=0, vlekken=4, steel=.26, kant_
 
 STAART = [(0, 1.0, 1.05), (0, 1.55, 1.15), (0, 2.15, 1.5), (0, 2.8, 1.95), (0, 3.3, 2.3)]
 L = Zwever(midden=(.6, .9), borst=(-.1, .95), kop=(-.1, 1.0), kruin=(-.5, 2.0), staart=STAART, zweef=.55, zwaar=0, aanval='stoot')
-BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'staart', 3, .3, 26, 2); DRAAIMEE = {'staart1': [0, 0, 0, -28, (0, 180), 28, 0, 0]}   # recht van achteren hangt de staart omlaag, zoals in het ontwerp
+BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'staart', 3, .3, 26, 2); tussen(BOT, 'staartas', 'staart1'); tussen(BOT, 'staartkantel', 'staartas')
+BOT['staartkantel'], BOT['staartas'] = ((0, 1.5, 1.1), (0, 1.5, 1.4), 'lijf'), ((0, 1.5, 1.1), (0, 1.5, 1.4), 'staartkantel')   # draaipunt iets naar achteren: omlaag begint de staart dan midden op de rug
+KT = (-18, 0, 0, 12, 100, 12, 0, 0); DRAAIMEE = {'staartkantel': tuple((90, a, .78 if a > 90 else 1) for a in KT), 'staartas': (-90, -90, -90, -118, -90, -62, -90, -90)}   # samen: staart omhoog (min) of omlaag (plus) per richting; recht van achteren hangt hij breed naar beneden
 
 def bouw(m):
     ST = [((0, -.35, 1.95), (.36, .42, .3)), ((0, .75, 1.75), (.2, .24, .3))]+[(zij(x, p), r) for x in (1, -1) for p, r in (((1.02, -.92, .76), .21), ((1.26, -.55, .6), .12), ((1.28, .2, 1.05), .26), ((.8, .55, 1.6), .27), ((.78, 1.05, 1.0), .2), ((.42, 1.25, 1.42), .14), ((1.32, -.3, 1.0), .1))]; st = stippen(ST)
@@ -69,7 +72,7 @@ def bouw(m):
 ANIM = dict(STANDAARD, loop=dict(n=8, fps=10, richtingen=8))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1)
-    if naam == 'rust': [h.bij(b, z=-4*(1+.35*i)*s_(f-.7*i)) for i, b in enumerate(schakels(BOT, 'staart'))]; deinen(h, BOT, 'staart', k, n, 4, 'x', 1, .8, 1); h.bij('lijf', z=3*s_(f+2)); h.snuit = 'open'
+    if naam == 'rust': [h.bij(b, z=-3*(1+.3*i)*s_(f-.7*i)) for i, b in enumerate(schakels(BOT, 'staart'))]; deinen(h, BOT, 'staart', k, n, 4, 'x', 1, .8, 1); h.bij('lijf', z=3*s_(f+2)); h.snuit = 'open'
     elif naam == 'loop': h.bij('lijf', z=-9*s_(f)); h.bij('kop', z=5*s_(f)); h.bij('lijf', x=-8)
     elif naam == 'aanval': a = K(t, (.3, 0), (.6, 1), (.85, 0)); h.maat('lijf', 1-.1*a, 1+.16*a, 1-.08*a)
     elif naam == 'geraakt': a = K(t, (0, .7), (.2, 1), (.6, 0)); h.maat('lijf', 1+.1*a, 1-.12*a, 1+.08*a)      # blaast zich even op

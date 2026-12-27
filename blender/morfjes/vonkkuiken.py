@@ -62,7 +62,7 @@ def omwikkel(m, midden, hoek=0, uit=.12):
     return af
 def beide(naam, T):
     """DRAAIMEE voor links en rechts uit de acht (hoek, kantel) van links. kantel positief = omlaag."""
-    T = [t if isinstance(t, tuple) else (t, 0) for t in T]; return {naam+'.L': tuple(T), naam+'.R': tuple((-T[-i % 8][0], -T[-i % 8][1]) for i in range(8))}
+    T = [t if isinstance(t, tuple) else (t, 0) for t in T]; return {naam+'.L': tuple(T), naam+'.R': tuple((-T[-i % 8][0], -T[-i % 8][1], *T[-i % 8][2:]) for i in range(8))}
 KRUL = (0, 148, 100, 42, 0, 138, 80, 32)                  # een krul die naar -x tekent, wijst zo altijd met de neus mee
 def snavel(m, bot, wortel, punt, r, mat='snavel', haak=.6, onder='bek'):
     """Snavel van wortel naar punt (y, z): bovenkant met haak, onderkant op een eigen bot."""

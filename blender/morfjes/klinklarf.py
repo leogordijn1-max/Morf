@@ -40,25 +40,28 @@ KLEUR = dict(huid='0b0416 12062e 180f48 211b5a 32297a', staal='270c3d 6a557d 948
 TOON = (.42, .72, .97); HUID = 'huid'; LIJN = DRAADKLEUR = '0b0416'; PLOOI = .26; ZACHT = (); DRAAD = (); DRADEN = []; NAAD = [('koper', ('huid', 'diep'))]; GEWICHT = dict(koper=1.35)
 globals().update(oogset('rond', '0b0416', 'ffffff', '7a2410', 'ee7a14', 'ffc23a'))
 globals().update(oogvorm(4, 5, open=['.BB.', 'BCCB', 'BCWB', 'BCCB', '.BB.'], half=['....', '....', 'BCCB', 'BCCB', '.BB.'], dicht=['....', '....', 'B..B', '.BB.', '....'], blij=['....', '.CC.', 'C..C', 'C..C', '....'], knijp=['C...', '.CC.', '..CC', '.CC.', 'C...']))
-L = Kruiper(midden=(-.1, 1.2), kop=(-.55, 1.25), kruin=(-1.4, 1.7), poten=[((.55, -1.15, .7), (.68, -1.2, .45), (.68, -1.25, .12)), ((.75, -.3, .7), (.9, -.3, .45), (.9, -.3, .12)), ((.7, .5, .7), (.84, .5, .45), (.84, .5, .12)), ((.55, 1.1, .65), (.66, 1.12, .42), (.66, 1.12, .12))], rug=[(-.5, 1.3), (.25, 1.3), (.95, 1.15), (1.65, .95)], pas=.34, til=.16, aanval='ram', intrek=.22, golf=.1, extra={'staart1': ((0, 1.55, 1.0), (0, 2.0, 1.0), 'rug3')})
+L = Kruiper(midden=(-.1, 1.2), kop=(-.55, 1.25), kruin=(-1.4, 1.7), poten=[((.55, -1.15, .7), (.68, -1.2, .45), (.68, -1.25, .12)), ((.75, -.3, .7), (.9, -.3, .45), (.9, -.3, .12)), ((.76, .5, .7), (.98, .5, .45), (1.0, .5, .12)), ((.6, 1.15, .65), (.74, 1.25, .42), (.76, 1.27, .12))], rug=[(-.5, 1.3), (.25, 1.3), (.95, 1.15), (1.65, .95)], pas=.34, til=.16, aanval='ram', intrek=.22, golf=.1, extra={'staart1': ((0, 1.6, .95), (0, 2.0, .7), 'rug3')})
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'staart', 4, .3, 18, 1)
 HOOG = [(-1.9, 1.5), (-1.5, 2.35), (-.9, 2.68), (-.3, 2.72), (.3, 2.62), (.9, 2.28), (1.35, 1.85), (1.75, 1.3)]; WIJD = [(-1.9, .6), (-1.5, 1.15), (-.9, 1.42), (-.3, 1.46), (.3, 1.4), (.9, 1.2), (1.35, .92), (1.75, .5)]
 def lees(T, y): return next((a+(b-a)*(y-p)/(q-p) for (p, a), (q, b) in zip(T, T[1:]) if y <= q), T[-1][1])
-def gordel(m, bot, y0, y1, hoek, dik=.1, mat='staal', n=36, r=10):
-    """Ringplaat over de rug, van y0 tot y1, met koper langs de voorrand en onderaan."""
-    H = math.radians(hoek); vs, f, M = [], [], []
+def boog(a, w, h):
+    """Doorsnede van een plaat: een boog met rechte flanken."""
+    s, c = s_(a), c_(a); return math.copysign(abs(s)**.72, s)*w, math.copysign(abs(c)**.86, c)*h
+def gordel(m, bot, y0, y1, hoek, dik=.1, mat='staal', n=40, r=12, voor=False):
+    """Ringplaat over de rug, van y0 tot y1, met koper langs de achterrand en onderaan (voor=True: ook langs de voorrand)."""
+    H = math.radians(hoek); vs, f, M, ex = [], [], [], []
     for laag in (0, 1):
         for i in range(r+1):
             for j in range(n+1):
-                v = i/r if i > 1 else i*.085/(y1-y0); a = -H+2*H*j/n; kort = .22*(abs(a)/H)**6; y = y0+(y1-y0)*(kort*.5+v*(1-kort)); z1 = lees(HOOG, y); w = lees(WIJD, y); d = 0 if laag else dik*(1.2-.5*v+.2*(i == 1)); cz = (z1+.3)/2; vs.append(V(((w+d)*s_(a), y, cz+((z1-.3)/2+d)*c_(a))))
+                e = .075/(y1-y0); v = 0 if i == 0 else 1 if i == r else e+(1-2*e)*(i-1)/(r-2); a = -H+2*H*j/n; kort = .22*(abs(a)/H)**6; y = y0+(y1-y0)*(kort*.5+v*(1-kort)); z1 = lees(HOOG, y); w = lees(WIJD, y); d = 0 if laag else dik*(1+.25*(i > r-2)); X, Z = boog(a, w+d, (z1-.3)/2+d); vs.append(V((X, y, (z1+.3)/2+Z))); ex.append(-.1 if i > r-2 or i == 0 and voor else 0)
     g = lambda l, i, j: l*(r+1)*(n+1)+i*(n+1)+j
     for i in range(r):
-        for j in range(n): f.append([g(1, i, j), g(1, i, j+1), g(1, i+1, j+1), g(1, i+1, j)]); M.append('koper' if i < 1 or j < 1 or j > n-2 else mat)
+        for j in range(n): f.append([g(1, i, j), g(1, i, j+1), g(1, i+1, j+1), g(1, i+1, j)]); M.append('koper' if i > r-2 or voor and i < 1 or j < 1 or j > n-2 else mat)
     for i in range(r):
         for j in (0, n): f.append([g(0, i, j), g(1, i, j), g(1, i+1, j), g(0, i+1, j)]); M.append('koper')
-    for j in range(n): f += [[g(0, 0, j), g(0, 0, j+1), g(1, 0, j+1), g(1, 0, j)], [g(0, r, j), g(1, r, j), g(1, r, j+1), g(0, r, j+1)]]; M += ['koper', mat]
-    m.erbij(vs, f, M, bot)
-    for a in (-62, 62): a = math.radians(a); y = y0+(y1-y0)*.55; w, z1 = lees(WIJD, y), lees(HOOG, y); nagel(m, bot, ((w+dik)*s_(a), y, (z1+.3)/2+((z1-.3)/2+dik)*c_(a)), .1)
+    for j in range(n): f += [[g(0, 0, j), g(0, 0, j+1), g(1, 0, j+1), g(1, 0, j)], [g(0, r, j), g(1, r, j), g(1, r, j+1), g(0, r, j+1)]]; M += ['koper' if voor else mat, 'koper']
+    m.erbij(vs, f, M, bot, ex)
+    for a in (-62, 62): a = math.radians(a); y = y0+(y1-y0)*.55; w, z1 = lees(WIJD, y), lees(HOOG, y); X, Z = boog(a, w+dik, (z1-.3)/2+dik); nagel(m, bot, (X, y, (z1+.3)/2+Z), .1)
 def bouw(m):
     R = L.R; m.lijf([((0, y, (lees(HOOG, y)+.3)/2), (lees(WIJD, y)*(.94-.12*(y > 1)), .5-.15*(y > 1), (lees(HOOG, y)-.3)/2*(.94-.12*(y > 1)))) for y in (-.45, .1, .6, 1.0, 1.25)], 'huid', lambda p: R[0] if p.y < .1 else R[1] if p.y < .8 else R[2], voxel=.08)
     # kop: gladde helm met een gewelfde rand boven elk oog
@@ -71,9 +74,10 @@ def bouw(m):
         for p in ((.95, -1.4, 2.02), (1.33, -.95, 1.35)): nagel(m, 'kop', zij(x, p), .1)
         m.bol('staald', 'kop', (x*.98, -1.32, .78), (.2, .2, .2), n=10); nagel(m, 'kop', (x*1.0, -1.5, .78), .07)
     nagel(m, 'kop', (0, -1.42, 2.35), .11); nagel(m, 'kop', (0, -.9, 2.7), .09)
-    gordel(m, R[0], -.32, .6, 118, .1); gordel(m, R[1], .5, 1.2, 118, .1); gordel(m, R[2], 1.0, 1.74, 122, .08); m.bol('staal', R[2], (0, 1.3, 1.12), (.9, .52, .88), n=28); nagel(m, R[2], (0, 1.68, 1.68), .09)
-    for y, b in ((.1, R[0]), (.85, R[1]), (1.3, R[2])): nagel(m, b, (0, y, lees(HOOG, y)+.1), .09)
-    m.buis('koper', 'staart1', [(0, 1.6, 1.0), (0, 1.8, 1.02), (0, 1.98, 1.02), (0, 2.05, 1.02)], [.2, .23, .18, .05], 12)
+    gordel(m, R[0], -.32, .56, 112, .08, voor=True); gordel(m, R[1], .4, 1.12, 112, .06); m.bol('staal', R[2], (0, 1.12, 1.22), (1.08, .72, .9), n=30, extra=.2)
+    for p in ((0, 1.56, 1.88), (.62, 1.62, 1.3), (-.62, 1.62, 1.3)): nagel(m, R[2], p, .09)
+    for y, b, d in ((.1, R[0], .08), (.8, R[1], .06)): nagel(m, b, (0, y, lees(HOOG, y)+d), .09)
+    m.buis('koper', 'staart1', [(0, 1.55, 1.02), (0, 1.8, .92), (0, 1.98, .68), (0, 2.06, .42), (0, 2.07, .34)], [.2, .27, .27, .17, .05], 12, extra=[0, .05, .1, 0, -.1])
     for x, z in kant:
         for i, g in enumerate(L.poten_, 1): m.buis('koper', [f'dij{i}{z}', f'scheen{i}{z}', f'voet{i}{z}'], [zij(x, p) for p in (g[0], g[1], (g[2].x, g[2].y-.02, .28), (g[2].x, g[2].y-.05, .1), (g[2].x, g[2].y-.05, .0))], [.2, .22, .26, .25, .14], 12, extra=[-.2, .05, .1, 0, -.1])
 ANIM = dict(STANDAARD)

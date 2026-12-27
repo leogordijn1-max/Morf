@@ -4,8 +4,8 @@ from vonkkuiken import plak, tussen, beide
 from mompel import oor, vleermuisvleugel, OORSTAND
 ID, NAAM = 'schimvorst', 'Schimvorst'
 FRAME = (168, 176); PXU = 18.5; VOET = 24; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 6.4, 6.6; LOS = 260
-KLEUR = dict(huid='090114 160427 210835 33134e 5a2f7c', kraag='210836 642380 9a48c1 bb7cd4 e2c4ee', manen='090114 1c0730 2d0d46 452062 6b3a90', vlies='210527 4e1b6a 7f0f76 931282 b1158d', zoom='4a0c50 b5168d ea37a7 ff4fbc ff9ade', roze='210527 510a5a 7f0f76 b1158d cf2398', goud='4a2430 a06a50 d09a78 f0c498 ffeccc', steen='510a5a cf2398 ea37a7 ff6ac8 ffd8f4', rook='3a1260 64209a 7c2cb8 9240d0 b56cf0', klauw='2d0d46 b37d7c e0b8a4 f4e8e4 ffffff', neus='090114 160427 210836 3b1557 642380') | oogkleuren('160427', 'ff6ac8')
-TOON = (.36, .6, .95); HUID = 'huid'; LIJN = DRAADKLEUR = '090114'; PLOOI = .3; ZACHT = ('kraag', 'manen'); DRAAD = (); DRADEN = []; NAAD = [('kraag', ('huid', 'manen')), ('goud', ('huid', 'vlies', 'kraag', 'manen')), ('klauw', ('huid',)), ('huid', ('vlies', 'zoom'))]; GEWICHT = dict(goud=1.35, steen=1.4, klauw=1.4, zoom=1.15)
+KLEUR = dict(huid='090114 1c0730 2d0d46 45206a 6b3a90', kraag='210836 642380 9a48c1 bb7cd4 e2c4ee', manen='160427 33134e 54297a 7440a0 9a62c4', vlies='210527 4e1b6a 7f0f76 931282 b1158d', zoom='4a0c50 b5168d ea37a7 ff4fbc ff9ade', roze='210527 510a5a 7f0f76 b1158d cf2398', goud='4a2430 a06a50 d09a78 f0c498 ffeccc', steen='510a5a cf2398 ea37a7 ff6ac8 ffd8f4', rook='3a1260 64209a 7c2cb8 9240d0 b56cf0', klauw='2d0d46 b37d7c e0b8a4 f4e8e4 ffffff', neus='090114 160427 210836 3b1557 642380') | oogkleuren('160427', 'ff6ac8')
+TOON = (.36, .6, .95); HUID = 'huid'; LIJN = DRAADKLEUR = '090114'; PLOOI = .3; ZACHT = ('kraag', 'manen'); DRAAD = (); DRADEN = []; NAAD = [('kraag', ('huid', 'manen')), ('goud', ('huid', 'vlies', 'kraag', 'manen')), ('klauw', ('huid',)), ('huid', ('vlies', 'zoom')), ('manen', ('vlies', 'zoom'))]; GEWICHT = dict(goud=1.35, steen=1.4, klauw=1.4, zoom=1.15)
 globals().update(oogset('streng', '160427', 'ffd8f4', 'ea37a7', 'ff6ac8', 'ffd8f4'))
 OOGPATROON = OOGPATROON | dict(open=['NNN...', 'DDDNN.', 'DWWDDN', '.DDDD.'], half=['......', 'NNNNN.', 'DWWDDN', '.DDD..'], dicht=['......', 'C....C', 'CC..CC', '.CCCC.'], blij=['.CCCC.', 'CC..CC', 'C....C', '......'])
 SCH = (.5, .25, 3.45)
@@ -20,14 +20,14 @@ for q, y, r, P in ROOK: rb |= keten(q+'s', [(P[0][0], y, P[0][1]), (P[len(P)//2]
 L = Zwever(midden=(.05, 1.9), borst=(-.1, 3.0), kop=(-.2, 3.55), kruin=(-.4, 4.5), vleugel=[SCH, (1.3, .25, 3.9), (2.1, .25, 3.6), (3.0, .25, 2.9)], zweef=.25, slagen=1, uitslag=7, zwaar=.6, vouw=0, slaaphoek=-16,
            extra=keten('oor.L', [(.3, 0, 4.2), (.75, 0, 4.7), (.5, 0, 5.4)], 'kop') | {'arm.L': ((.55, -.35, 2.95), (.72, -.8, 2.45), 'lijf'), 'hand.L': ((.72, -.8, 2.45), (.72, -1.2, 2.2), 'arm.L'), 'dij.L': ((.38, .15, 1.6), (.42, 0, .95), 'lijf'), 'hanger.L': ((1.45, .1, 3.75), (1.45, .1, 2.8), 'vleugel1.L'), 'manen1': ((0, .5, 3.6), (0, .8, 2.4), 'lijf')} | rb)
 BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'oorvoet', 'oor1'); tussen(BOT, 'schouder', 'vleugel1')
-DRAAIMEE = beide('oorvoet', OORSTAND) | beide('schouder', (0, -14, (100, -4), (16, 0), 0, (-12, 0), 80, 30)) | {'rookas': CAMERA}
+DRAAIMEE = beide('oorvoet', OORSTAND) | beide('schouder', (0, -14, (100, -4), (16, 0), 0, (-12, 0), 80, 30)) | {'rookas': tuple((a, 0, g) for a, g in zip(CAMERA, (1, 1, .84, 1, 1, 1, .84, 1)))}
 NAVEER = veren(BOT, 'oor', 2.8, .35, 10, 1) | veren(BOT, 'vleugel', 2.4, .5, 10, 2) | {'hanger.L': (2.2, .15, 40), 'hanger.R': (2.2, .15, 40), 'manen1': (2, .4, 14)}
 KROON = [(-.46, .07), (-.47, .3), (-.38, .08), (-.25, .06), (-.22, .28), (-.15, .06), (-.07, .08), (0, .6), (.07, .08), (.15, .06), (.22, .28), (.25, .06), (.38, .08), (.47, .3), (.46, .07), (.38, 0), (.15, -.02), (0, -.07), (-.15, -.02), (-.38, 0)]
 def bouw(m):
     m.lijf([((0, .18, 1.75), (.55, .52, .55)), ((0, .04, 2.4), (.6, .56, .65)), ((0, -.16, 3.0), (.92, .62, .48))], 'huid', ['lijf'], lambda p: -.1 if p.z < 1.6 else 0)
     for rij, (z, r, n, l, wijd) in enumerate(((3.0, .74, 10, .6, 1.2), (2.6, .56, 10, .66, 1.35), (2.2, .52, 11, .72, 1.7), (1.85, .48, 9, .62, 1.75))):   # vacht in lagen
         for i in range(n):
-            a = (i+.5*(rij % 2))/n*math.tau; u = V((s_(a), -c_(a)*.9, 0)); mid = c_(a) > .75 and rij < 3
+            a = (i+.5*(rij % 2))/n*math.tau; u = V((s_(a), -c_(a)*.9, 0)); mid = c_(a) > .55 or c_(a) < -.8 and rij < 3
             pluk(m, 'manen' if mid else 'huid', 'lijf', V((0, .5-.2*z, z+.12))+u*r, V((0, .5-.2*z, z-l+.12*abs(s_(a))))+u*r*wijd*(1+.12*abs(s_(a))), .22, .5, op=u, extra=(.3, -.25)[i % 2])
     for rij, (z0, z1, r0, r1, n) in enumerate(((3.5, 3.3, .42, 1.12, 13), (3.35, 2.8, .4, .86, 11))):   # lila kraag, breed over de schouders
         for i in range(n):
@@ -40,11 +40,11 @@ def bouw(m):
         for a, b, r in (((.36, -.4, 3.98), (.86, -.2, 4.1), .14), ((.38, -.35, 3.82), (.92, -.1, 3.84), .15), ((.36, -.2, 3.7), (.88, .1, 3.58), .16), ((.3, 0, 4.0), (.6, .55, 3.95), .18), ((.25, 0, 3.8), (.45, .65, 3.65), .19)): pluk(m, 'huid', 'kop', zij(x, a), zij(x, b), r, .65, extra=.08)
     for i in range(4): x = (i-1.5)*.2; pluk(m, 'manen', 'kop', (x, .0, 4.38), (x*1.4, .55, 3.95), .19, .5, op=(0, .7, .7), extra=(.05, -.15)[i % 2])
     # kroon: om het voorhoofd gebogen, zodat hij van opzij ook te zien is; achter een kleine punt
-    gk = lambda u, v, w: V((.43*s_(u*2.1), -.36-.42*c_(u*2.1)+w+.5*v, 4.3+v*.9+.05*abs(u)))
+    gk = lambda u, v, w: V((.46*s_(u*2.1), -.36-.45*c_(u*2.1)+w+.2*v, 4.27+v*1.1+.05*abs(u)))
     plak(m, 'goud', 'kop', KROON, .05, res=.07, extra=.05, af=gk); plak(m, 'steen', 'kop', [(0, .27), (.085, .09), (0, -.08), (-.085, .09)], .09, res=.08, extra=.1, af=gk)
     plak(m, 'goud', 'kop', [(-.26, 0), (-.24, .16), (-.08, .1), (0, .42), (.08, .1), (.24, .16), (.26, 0)], .05, res=.08, extra=0, af=lambda u, v, w: V((u*.85, .12-w-.1*v, 4.42+v*.85)))
     # borststuk met edelsteen
-    gb = lambda u, v, w: V((u, -.84+w-.12*v+.35*u*u, 2.95+v)); plak(m, 'goud', 'lijf', [(0, .42), (.15, .1), (.42, .06), (.42, -.08), (.16, -.08), (0, -.48), (-.16, -.08), (-.42, -.08), (-.42, .06), (-.15, .1)], .07, res=.09, extra=.05, af=gb); plak(m, 'steen', 'lijf', [(0, .27), (.13, .0), (0, -.27), (-.13, 0)], .13, res=.09, extra=.05, af=gb)
+    gb = lambda u, v, w: V((u*1.05, -.88+w-.12*v+.35*u*u, 2.93+v*1.4)); plak(m, 'goud', 'lijf', [(0, .42), (.15, .1), (.42, .06), (.42, -.08), (.16, -.08), (0, -.48), (-.16, -.08), (-.42, -.08), (-.42, .06), (-.15, .1)], .07, res=.09, extra=.05, af=gb); plak(m, 'steen', 'lijf', [(0, .27), (.13, .0), (0, -.27), (-.13, 0)], .13, res=.09, extra=.05, af=gb)
     for x, z in kant:
         for a, b in (((.62, -.1, 3.2), (1.3, .0, 2.82)), ((.66, -.3, 3.1), (1.18, -.35, 2.62)), ((.6, .2, 3.1), (1.12, .35, 2.65))): pluk(m, 'huid', 'lijf', zij(x, a), zij(x, b), .24, .55, extra=.2)      # volle schouders
         for a, b in (((.42, .1, 2.15), (1.02, .1, 1.5)), ((.4, .1, 1.8), (.98, .16, 1.12)), ((.4, -.2, 1.95), (.8, -.42, 1.25)), ((.35, .4, 1.95), (.7, .75, 1.25))): pluk(m, 'huid', 'lijf', zij(x, a), zij(x, b), .22, .55, extra=.25)      # heupvacht waaiert uit
@@ -57,8 +57,8 @@ def bouw(m):
         for a in range(5): u = a/5*math.tau; pluk(m, 'manen' if a == 0 else 'huid', 'dij'+z, zij(x, (.38+.2*s_(u), .08-.2*c_(u), 1.6)), zij(x, (.4+.26*s_(u), .05-.26*c_(u), 1.12)), .19, .6, op=(s_(u), -c_(u), 0), extra=(-.05, .08)[a % 2])
         m.bol('huid', 'dij'+z, zij(x, (.43, -.02, .95)), (.18, .26, .13), n=14, extra=.1); [pluk(m, 'klauw', 'dij'+z, zij(x, (.43+i*.12, -.22, .98)), zij(x, (.43+i*.14, -.42, .74)), .065, .9, op=(0, -1, 0), extra=-.08, zak=0) for i in (-1, 0, 1)]
         # mantelvleugel: gescheurde rand, gaten en een gouden boog langs de bovenkant
-        A = [(-.2, -.2), (.35, -.2), (.72, .42), (1.4, .52), (2.05, .25), (2.5, -.55)]
-        af, B = vleermuisvleugel(m, x, z, SCH, A, [(2.34, -1.15), (2.42, -2.0), (2.08, -1.62), (1.96, -1.5), (1.92, -2.1), (1.74, -2.75), (1.5, -2.15), (1.36, -1.8), (1.24, -2.35), (1.0, -3.05), (.82, -2.4), (.7, -1.95), (.6, -2.3), (.44, -2.7), (.26, -1.9)], [(.1, -1.3), (-.1, -.9)], bol=-.05, botkleur=None, zoomdik=.055,
+        A = [(-.2, -.2), (.35, -.2), (.72, .42), (1.4, .5), (2.0, .12), (2.36, -.6), (2.66, -1.65)]
+        af, B = vleermuisvleugel(m, x, z, SCH, A, [(2.36, -1.12), (2.2, -1.36), (2.3, -2.0), (2.16, -2.75), (1.9, -2.05), (1.7, -1.8), (1.6, -2.4), (1.34, -3.1), (1.12, -2.35), (.94, -2.0), (.82, -2.45), (.56, -2.9), (.42, -2.2), (.26, -1.8)], [(.1, -1.3), (-.1, -.9)], bol=-.05, botkleur=None, zoomdik=.055,
                                  gaten=[[(1.7, -.5), (1.82, -.66), (1.78, -.88), (1.62, -.84), (1.56, -.64)], [(1.12, -1.1), (1.24, -1.22), (1.18, -1.42), (1.06, -1.32)], [(2.06, -.22), (2.14, -.3), (2.08, -.44), (2.0, -.34)]])
         P = [(p.x, p.y) for p in glad([(*p, 0) for p in A[:-1]], 16)]; m.buis('goud', B, [af(*p, 0) for p in P], [.05, .06, .07, .085, .09, .09, .1, .1, .09, .085, .08, .075, .07, .06, .05, .02], 8, op=(0, 1, 0), extra=.05)
         m.buis('huid', B, [af(*p, 0) for p in A[-3:]], [.05, .07, .02], 8, op=(0, 1, 0), extra=.15)

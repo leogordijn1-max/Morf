@@ -6,13 +6,13 @@ FRAME = (184, 168); PXU = 18.3; VOET = 26; GROND = 1; HOEK = 17; HOOGTE, BREEDTE
 KLEUR = dict(huid='150433 2e0965 3f0f83 5319aa 7d3ae2', nacht='150433 1c0644 270858 2e0965 3f0f83', ring='150433 5319aa 6a2ac6 7d3ae2 9151f1', nevel='2e0965 7d3ae2 9151f1 a86df1 be90f7', lila='2b0f52 8a4fc6 a86df1 be90f7 e2bfed', vacht='2b0f52 7a4fb0 a078d0 c49ae8 e2bfed', kraag='441e52 9a76c0 c9a6e2 e8cff2 fff4f6', snoet='441e52 d8b4dc f4e2ee fff6f4 ffffff', goud='521821 c1694d f39b4e fbb962 fce9a9', licht='883e44 f39b4e fbb962 fcd17e fff4c8', lint='150433 5319aa 6a2ac6 8d50ea be90f7', krul='5319aa 9a6cf0 b794fa d3bcff efe6ff', neus='441e52 663484 8e5a90 b288b6 dcb9cc') | oogkleuren('2b0f38', 'fbb962')
 TOON = (.36, .62, .95); HUID = 'snoet'; LIJN = DRAADKLEUR = '150433'; PLOOI = .17; ZACHT = ('vacht',); DRAAD = (); DRADEN = []; NAAD = [('snoet', ('kraag',)), ('kraag', ('huid', 'nacht', 'ring')), ('lint', ('nacht', 'ring', 'goud'))]; GEWICHT = dict(licht=1.9, goud=1.25, neus=2); SNUIT = None
 globals().update(oogset('rond', '2b0f38', 'fff4c8', '883e44', 'f39b4e', 'fcd17e'))
-OOGMAAT = (5, 5); OOGPATROON = dict(open=['.....', 'NNNN.', '.NCCN', '.NDCN', '..NN.'], half=['.....', '.....', 'NNNNN', '.NDCN', '..NN.'], dicht=['.....', '.....', 'N...N', '.NNN.', '.....'], blij=['.....', '..NN.', '.N..N', 'N....', '.....'], knijp=['.....', 'NN...', '..NN.', 'NN...', '.....'])
-SCH = (.36, .62, 2.75); VS = (0, -4, (100, -24), (16, 0), 0, (-8, 0), (78, 5), (30, 3))
+OOGMAAT = (5, 5); OOGPATROON = dict(open=['.NNN.', 'NWCCN', 'NCNDN', 'NCDCN', '.NNN.'], half=['.....', '.....', 'NNNNN', 'NCDCN', '.NNN.'], dicht=['.....', '.....', 'N...N', '.NNN.', '.....'], blij=['.....', '..NN.', '.N..N', 'N....', '.....'], knijp=['.....', 'NN...', '..NN.', 'NN...', '.....'])
+SCH = (.36, .62, 2.75); VS = (0, -4, (98, -1, 1.12), (16, 0), 0, (-8, 0), (80, -5, 1.26), (28, -3, 1.08))   # opzij is de dichtste vleugel groter, zoals in het ontwerp
 def lijn3(P): return [(a, .48, b) for a, b in P]
 LA = [(.3, 2.15), (.42, 1.3), (.74, .98), (1.2, 1.2), (1.8, 1.42), (2.42, 1.36), (2.56, 1.08), (2.32, .86)]; LB = [(.42, 2.0), (.62, 1.35), (.95, .92), (1.35, .76), (1.78, .9), (2.06, .68), (1.86, .42)]
 L = Zwever(midden=(.1, 2.3), borst=(0, 2.7), kop=(-.05, 2.9), kruin=(-.15, 3.6), vleugel=[SCH, (1.3, .25, 3.35), (2.1, .25, 3.8), (2.86, .25, 3.95)], zweef=.35, slagen=2, uitslag=17, vouw=0, slaaphoek=16,
            extra={'onderv.L': (SCH, (1.6, .3, 1.75), 'vleugel1.L'), 'achterlijf': ((0, .12, 2.45), (0, .1, 1.55), 'lijf'), 'hanger': ((0, .08, 1.52), (0, .08, 1.0), 'achterlijf'), 'maan': ((0, -.12, 4.02), (0, -.12, 4.4), 'lijf')}
-           | keten('spriet.L', [(.14, -.15, 3.46), (.5, -.15, 3.74), (.78, -.15, 4.12), (.86, -.15, 4.62)], 'kop') | keten('linta.L', lijn3([LA[0], LA[2], LA[4], LA[7]]), 'lijf') | keten('lintb.L', lijn3([LB[0], LB[2], LB[4], LB[6]]), 'lijf'))
+           | keten('spriet.L', [(.14, -.15, 3.46), (.6, -.15, 3.68), (.93, -.15, 4.1), (.84, -.15, 4.68)], 'kop') | keten('linta.L', lijn3([LA[0], LA[2], LA[4], LA[7]]), 'lijf') | keten('lintb.L', lijn3([LB[0], LB[2], LB[4], LB[6]]), 'lijf'))
 BOT, VOETEN = L.BOT, L.VOETEN; [tussen(BOT, a, b) for a, b in (('schouder', 'vleugel1'), ('sprietvoet', 'spriet1'), ('voeta', 'linta1'), ('voetb', 'lintb1'))]
 DRAAIMEE = beide('schouder', VS) | beide('sprietvoet', (0, -10, 128, 10, 0, -10, 50, 20)) | beide('voeta', (0, -8, (118, -14), 16, 0, -8, (78, -16), 26)) | beide('voetb', (0, -8, (112, -16), 16, 0, -8, (68, -20), 26)) | {'maan': CAMERA}
 NAVEER = veren(BOT, 'spriet', 3.2, .35, 14, 2) | veren(BOT, 'onderv', 4, .5, 12, 1) | {'onderv.L': (3.6, .5, 12), 'onderv.R': (3.6, .5, 12), 'hanger': (2.4, .25, 30)} | veren(BOT, 'linta', 2.4, .4, 18, 1) | veren(BOT, 'lintb', 2.2, .4, 18, 1)
@@ -26,16 +26,16 @@ def bouw(m):
         for i in range(n): a = (i+.5)/n*math.tau; u = V((s_(a), -c_(a), 0)); v = max(0, c_(a)); w = .1*(i % 2); pluk(m, 'kraag', ['lijf', 'kop'], V((0, 0, z0))+u*r0, V((0, .02, z1-.16*v-w))+u*(r1-.26*v-w), d, .5, op=u+V((0, 0, .8)), extra=.12 if i % 2 else -.12, zak=-.06)   # losse veren die uitwaaieren
     m.bol('vacht', ['lijf', 'kop'], (0, .02, 2.84), (.34, .32, .26), n=20, extra=-.2); lok(m, 'goud', 'lijf', [(0, -.56, 2.74), (0, -.64, 2.62), (0, -.58, 2.42)], .1, .6, .35, .7, op=(0, -1, 0), extra=.05)
     m.lijf([((0, -.12, 3.24), (.5, .46, .4)), ((0, -.4, 3.12), (.23, .32, .18)), ((0, -.68, 3.05), (.1, .16, .09))], lambda p: 'snoet' if p.y < -.26 and p.z < 3.24+.6*abs(p.x)-1.3*max(0, abs(p.x)-.26) else 'vacht', 'kop', .06, voxel=.035)
-    ogen(m, .25, 3.24, .14, .14, draai=.6, uit=-.01, scheef=16); m.bol('neus', 'kop', m.voor(0, 3.06), (.065, .05, .05), n=8)
+    ogen(m, .26, 3.23, .15, .16, draai=.6, uit=-.01, scheef=6); m.bol('neus', 'kop', m.voor(0, 3.06), (.065, .05, .05), n=8)
     for i in range(5): x = (i-2)*.12; pluk(m, 'vacht', 'kop', (x, -.2, 3.46), (x*1.9, .14, 3.62-.05*abs(i-2)), .1, .7, extra=.1)
     for a in (-1, 0, 1): pluk(m, 'vacht', 'kop', (a*.2, .15, 3.3), (a*.34, .46, 2.98), .18, .6, op=(0, 1, 0), extra=0)
     af = lambda u, v, w: V((u, -.12+w, 4.02+v)); plak(m, 'licht', 'maan', sikkel(.3, 90, .36), .07, res=.08, af=af, extra=-.02)
     for x, z in kant:
         for a, b in (((.38, -.15, 3.14), (.68, .02, 3.18)), ((.36, -.1, 3.0), (.64, .05, 2.92))): pluk(m, 'vacht', 'kop', zij(x, a), zij(x, b), .12, .6, extra=.05)
         # veervormige voelsprieten met een gouden schacht
-        P = glad([(.14, -.15, 3.44), (.44, -.15, 3.66), (.7, -.15, 3.98), (.84, -.15, 4.32), (.86, -.15, 4.68)], 21); S = [f'spriet{i}{z}' for i in (1, 2, 3)]; m.buis('goud', S, [zij(x, p) for p in P], [.05-.0019*i for i in range(21)], 8, extra=.05)
-        for i in range(4, 20, 2):                          # fijne veertjes aan weerskanten, korter naar de punt
-            d = (P[i+1]-P[i-1]).normalized(); q = V((d.z, 0, -d.x)); l = .2*(1-.72*(i-4)/16); [m.buis('lila', S, [zij(x, P[i]), zij(x, P[i]+q*e*l+d*l*.7)], [.042, .02], 6, extra=.12) for e in (1, -1)]
+        P = glad([(.14, -.15, 3.44), (.46, -.15, 3.58), (.8, -.15, 3.86), (.98, -.15, 4.25), (.84, -.15, 4.7)], 21); S = [f'spriet{i}{z}' for i in (1, 2, 3)]; [m.buis('goud', S, [zij(x, p+V((0, y, 0))) for p in P], [.075-.0028*i for i in range(21)], 8, extra=.05) for y in (-.05, .05)]
+        for i in range(3, 20):                             # dichte veer: in het midden breed, smal naar de punt
+            d = (P[i+1]-P[i-1]).normalized(); q = V((d.z, 0, -d.x)); l = .04+.15*s_(((i-2)/18.5)**.8*math.pi); [m.buis('lila', S, [zij(x, P[i]), zij(x, P[i]+q*e*l*.6+d*l*.45), zij(x, P[i]+q*e*l+d*l*1.1)], [.045, .036, .012], 6, extra=.1-.25*(i % 2)) for e in (1, -1)]
         # vleugels: gouden zoom, paarse ring, nachthemel met maan, nevel en sterren
         def vleugel(kant_, schulp, bot, y, zoom, ring, extra_mat):
             R = boogjes(schulp, -.16); voor = [(p.x, p.y) for p in glad([(*p, 0) for p in kant_], 14)]; om = voor+R[1:]
@@ -68,4 +68,4 @@ def houding(h, naam, k, n):
     elif naam == 'aanval': g = K(t, (0, 0), (.26, 1), (.58, -1), (1, 0)); golf(12, 2); h.paar('linta1', y=-14*max(0, -g)); h.bij('achterlijf', x=-26*max(0, -g)); h.bij('lijf', x=-14*max(0, -g)); q = K(t, (0, 1), (.28, 1.3), (.56, 1.5), (.75, 1.25), (1, 1)); h.maat('maan', q, 1, q); h.schuif('maan', y=K(t, (.28, 0), (.56, .35), (1, 0)), z=K(t, (0, 0), (.28, .3), (.56, .5), (.75, .4), (1, 0))); h.bij('maan', y=360*K(t, (.2, 0), (.7, 1)))   # de maan zwelt op en slaat mee
     elif naam == 'geraakt': g = K(t, (0, .6), (.2, 1), (.6, .4), (1, 0)); golf(9*g, 2); h.paar('spriet1', y=18*g); h.schuif('maan', y=-.1*g, z=.22*g); h.bij('maan', y=40*s_(2*math.tau*t)*(1-t)); h.bij('achterlijf', x=20*g)
     elif naam == 'winst': golf(13, 2); h.bij('maan', y=360*u); h.schuif('maan', z=.12+.1*s_(2*f)); h.maat('maan', 1.2, 1, 1.2); h.paar('spriet1', y=7*s_(4*f)); h.bij('lijf', z=10*s_(f))
-    elif naam == 'slaap': b = (1-c_(f))/2; h.paar('linta1', y=-18-2*b); h.paar('lintb1', y=-38); h.paar('lintb2', y=-8); h.bij('maan', y=-28); h.schuif('maan', z=-.12+.06*b, x=.1); h.paar('spriet1', y=26); h.paar('spriet2', y=12); h.bij('achterlijf', x=-34); h.bij('onderv.L', y=-12); h.bij('onderv.R', y=12)
+    elif naam == 'slaap': b = (1-c_(f))/2; h.paar('linta1', y=-18-2*b); h.paar('lintb1', y=-38); h.paar('lintb2', y=-8); h.bij('maan', y=-28); h.schuif('maan', z=-.12+.06*b, x=.1); h.paar('spriet1', y=7); h.paar('spriet2', y=5); h.bij('achterlijf', x=-34); h.bij('onderv.L', y=-12); h.bij('onderv.R', y=12)
