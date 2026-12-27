@@ -19,10 +19,10 @@ DRAAIMEE = beide('oorvoet', OORSTAND) | beide('schouder', (0, -16, (100, -6), (1
 def bouw(m):
     m.lijf([((0, .12, 1.0), (.5, .46, .5)), ((0, 0, 1.45), (.46, .44, .42)), ((0, .1, .75), (.46, .42, .32))], 'huid', ['lijf'], lambda p: -.12 if p.z < .7 else 0)
     # kraag van lila plukken rondom, vooraan met een lange punt
-    for rij, (z0, z1, r0, r1, n) in enumerate(((1.72, 1.42, .42, .84, 11), (1.6, 1.12, .38, .6, 9))):
+    for rij, (z0, z1, r0, r1, n) in enumerate(((1.74, 1.44, .44, 1.0, 11), (1.62, 1.08, .4, .78, 10))):
         for i in range(n):
-            a = (i+.5*rij)/n*math.tau; u = V((s_(a), -c_(a), 0)); v = max(0, c_(a)); s = abs(s_(a)); pluk(m, 'kraag', ['lijf', 'kop'], V((0, -.08, z0+.1))+u*r0, V((0, -.08, z1-.3*v*v+.28*s*(1-rij)))+u*(r1-.14*v), .21, .55, op=u, extra=.04 if (i+rij) % 2 else -.26)
-    for x, l in ((-.2, .42), (.2, .42), (0, .72)): pluk(m, 'kraag', 'lijf', (x, -.5, 1.42), (x*.8, -.5, 1.42-l), .19, .5, op=(0, -1, 0), extra=.06 if x == 0 else -.2)
+            a = (i+.5*rij)/n*math.tau; u = V((s_(a), -c_(a), 0)); v = max(0, c_(a)); s = abs(s_(a)); pluk(m, 'kraag', ['lijf', 'kop'], V((0, -.08, z0+.1))+u*r0, V((0, -.08, z1-.3*v*v+.28*s*(1-rij)))+u*(r1-.14*v), .24, .55, op=u, extra=.04 if (i+rij) % 2 else -.26)
+    for x, l in ((-.2, .42), (.2, .42), (0, .8)): pluk(m, 'kraag', 'lijf', (x, -.56, 1.42), (x*.8, -.6, 1.42-l), .24, .5, op=(0, -1, 0), extra=.06 if x == 0 else -.2)
     lok(m, 'rand', ['lijf', 'staart1'], [(0, .4, 1.2), (0, .62, .9), (0, .58, .42)], .26, .6, .4, .5, op=(0, 1, 0), extra=0)
     # kop
     m.lijf([((0, -.2, 2.18), (.6, .56, .5)), ((0, -.62, 1.98), (.34, .36, .24)), ((0, -.4, 1.95), (.44, .4, .3))], lambda p: 'snoet' if p.y < -.68 and p.z < 2.1 else 'huid', 'kop', lambda p: .05, voxel=.045)
@@ -33,14 +33,14 @@ def bouw(m):
         for a, b, r in (((.45, -.25, 2.0), (.86, -.1, 2.0), .15), ((.45, -.15, 2.2), (.8, .1, 2.24), .14), ((.4, .1, 2.05), (.6, .5, 1.95), .17)): pluk(m, 'huid', 'kop', zij(x, a), zij(x, b), r, .7, extra=0)
         oor(m, x, z, (.3, .02, 2.42), .84, buiten='huid', rand='rand', breed=.1)
         poot(m, 'huid', ('dij'+z,), [zij(x, q) for q in ((.28, .12, .85), (.33, .02, .5), (.32, .08, .18))], [(.24, .28), .17, .15]); voet(m, 'huid', 'dij'+z, (x*.32, .0), (.17, .22, .11), 3, 'klauw', .36)
-        af, B = vleermuisvleugel(m, x, z, SCH, [(-.12, -.1), (.32, .12), (.62, .92), (1.4, .95), (2.12, .6), (2.6, -.02)], [(1.78, -.86), (.72, -1.12)], [(.0, -.72), (-.15, -.3)], bol=.2, dikte_=(.13, .16, .16, .16, .13, .03))
+        af, B = vleermuisvleugel(m, x, z, SCH, [(-.12, -.1), (.32, .12), (.62, .92), (1.4, .95), (2.12, .6), (2.6, -.02)], [(1.84, -.84), (.86, -1.16)], [(.0, -.72), (-.15, -.3)], bol=.3, dikte_=(.13, .16, .16, .16, .13, .03))
         lok(m, 'huid', B[0], [af(*p, 0) for p in ((.58, .85), (.55, 1.12), (.82, 1.22))], .12, .9, .3, .8, op=(0, 1, 0), extra=.1)
-ANIM = dict(STANDAARD, rust=dict(n=14, fps=9, richtingen=8))
+ANIM = dict(STANDAARD, loop=dict(n=12, fps=14, richtingen=8), rust=dict(n=14, fps=9, richtingen=8))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1)
     if naam in ('rust', 'loop', 'winst'): h.paar('dij', x=(18 if naam == 'loop' else 6)+6*s_(2*f+1)); h.bij('staart1', x=8*s_(2*f))
     if naam == 'rust': h.bij('oor1.L', y=7*K(t, (.55, 0), (.62, 1), (.7, 0))); h.bij('oor1.R', y=-7*K(t, (.3, 0), (.38, 1), (.46, 0)))
-    elif naam == 'loop': h.paar('oor1', x=-10, y=4*s_(2*f))
+    elif naam == 'loop': h.paar('oor1', x=-10, y=4*s_(2*f)); op_ = max(0, c_(2*f)); vleugels(h, BOT, 34*slaan(k/n, 2)-6*op_, .04+.34*op_, draai=.08-6*op_, slag=.45+.5*op_*0); h.paar('vleugel2', y=-15*slaan(k/n, 2, -.7)-16*op_, z=14*op_); h.paar('vleugel3', y=-12*slaan(k/n, 2, -1.3)-20*op_, z=12*op_)      # opslag: vleugel half gevouwen, neerslag: gestrekt
     elif naam == 'aanval': g = K(t, (0, 0), (.24, 1), (.6, -1), (1, 0)); h.paar('oor1', x=16*g); h.paar('dij', x=K(t, (0, 0), (.3, 20), (.6, -52), (1, 0)))   # klauwen vooruit
     elif naam == 'geraakt': h.paar('oor1', y=22*(1-t)); h.paar('dij', x=-20*(1-t))
     elif naam == 'winst': h.paar('oor1', y=6*s_(4*f)); h.bij('lijf', z=12*s_(f))

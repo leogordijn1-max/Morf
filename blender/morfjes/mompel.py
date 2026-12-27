@@ -65,7 +65,7 @@ TOON = (.36, .6, .95); HUID = 'huid'; LIJN = DRAADKLEUR = '0b0319'; PLOOI = .28;
 globals().update(oogset('rond', '3a0a30', 'ffffff', 'f02aa8', 'ff55c4', 'ffb4e6', '0b0319')); OOGMAAT = (6, 7)
 OOGPATROON = dict(open=['.NNNN.', 'NDWWDN', 'NDWWBN', 'NDDDBN', 'NBDBCN', 'NBCCBN', '.NNNN.'], half=['......', 'NNNNNN', 'NDWWBN', 'NBDBCN', 'NBCCBN', '.NNNN.', '......'], dicht=['......', '......', 'B....B', 'BB..BB', '.BBBB.', '......', '......'], blij=['......', '.BBBB.', 'BB..BB', 'B....B', '......', '......', '......'], knijp=['BB....', '.BBB..', '...BBB', '...BBB', '.BBB..', 'BB....', '......'])
 L = Zwever(midden=(0, .9), borst=(0, 1.6), kop=(-.05, 1.95), kruin=(-.1, 3.2), hop=True, extra=keten('oor.L', [(.42, .05, 2.85), (.75, .05, 3.6), (.55, .05, 4.5)], 'kop') | {'kraag': ((0, 0, 1.6), (0, 0, 2.2), 'lijf')})
-BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'oorvoet', 'oor1'); DRAAIMEE = beide('oorvoet', (0, -28, -38, 0, 0, 0, 74, 26)); NAVEER = veren(BOT, 'oor', 3.2, .35, 16, 1)
+BOT, VOETEN = L.BOT, L.VOETEN; tussen(BOT, 'oorvoet', 'oor1'); DRAAIMEE = beide('oorvoet', (0, -28, -38, 0, 0, 0, 74, 26)); NAVEER = veren(BOT, 'oor', 3.4, .45, 7, 1)
 STRAAL = [(0, .7), (.08, .9), (.3, 1.08), (.65, 1.24), (1.1, 1.27), (1.6, 1.22), (2.0, 1.2), (2.25, 1.24)]
 def straal(z):
     for (a, r), (b, q) in zip(STRAAL, STRAAL[1:]):
@@ -112,7 +112,7 @@ ANIM = dict(STANDAARD, loop=dict(n=10, fps=13, richtingen=8))
 def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1)
     if naam == 'rust': q = K(t, (.3, 0), (.36, 1), (.42, 0), (.46, .7), (.54, 0)); h.bij('oor1.L', y=9*q+2*s_(f)); q = K(t, (.68, 0), (.74, 1), (.82, 0)); h.bij('oor1.R', y=-9*q-2*s_(f)); h.schuif('kop', z=.04*s_(2*f))
-    elif naam == 'loop': g = s_(f+.6); h.paar('oor1', y=9*g, x=-6*g); h.paar('oor2', y=7*g)
+    elif naam == 'loop': g = s_(f+.6); h.paar('oor1', y=4+4*g, x=-8*g); h.paar('oor2', y=3+4*g); h.bij('kop', x=5*K(k/n, (0, 1), (.14, 1.4), (.34, -1), (.6, -.4), (.84, 1), (1, 1)))      # hurken voor de afzet, kijken waar hij landt; de oren raken elkaar niet meer
     elif naam == 'aanval': g = K(t, (0, 0), (.24, 1), (.5, -1.2), (.7, -.4), (1, 0)); h.paar('oor1', y=14*g, x=18*max(0, g)); h.schuif('kop', z=-.25*max(0, g))
     elif naam == 'geraakt': g = K(t, (0, .3), (.3, 1), (.65, .8), (1, 0)); h.schuif('kop', z=-.42*g, y=.2*g); h.paar('oor1', y=26*g); h.bij('lijf', z=6*s_(4*math.tau*t)*(1-t))
     elif naam == 'winst': h.paar('oor1', y=10*s_(4*f)); h.bij('lijf', z=10*s_(f)); h.schuif('kop', z=.08)
