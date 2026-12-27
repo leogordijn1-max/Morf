@@ -87,7 +87,9 @@ def houding(h, naam, k, n):
     for i, (q, *_) in enumerate(ROOK): h.bij(q+'s1', y=w*6*s_(f+i*1.3)); h.bij(q+'s2', y=w*9*s_(f+i*1.3-.9)); h.schuif(q+'s1', z=.07*w*s_(f+i*2), x=.05*w*c_(f+i*2))
     for z in ('.L', '.R'): h.bij('hanger'+z, y=5*w*s_(f))
     if naam == 'rust': h.paar('arm', x=-34+3*s_(f)); h.paar('hand', x=22+8*s_(2*f)); h.paar('dij', x=4*s_(f+1)); h.bij('manen1', x=3*s_(f))
-    elif naam == 'loop': h.paar('dij', x=16+4*s_(f)); h.bij('manen1', x=10+3*s_(2*f)); h.paar('arm', x=-22+4*s_(2*f)); h.paar('hand', x=14)
+    elif naam == 'loop':                                  # kop rustig en rechtop; rook sleept na in eigen tempo
+        h.zweef += .08; h.draai('kop', x=-20); [(h.bij(q+'s1', y=5*s_((1+i % 2)*f-i*1.1)), h.bij(q+'s2', y=9*s_((1+i % 2)*f-i*1.1-1.3)), h.schuif(q+'s1', y=.1+.06*s_(f-i), x=.09*c_(f+i*2), z=.1*s_(f+i*2))) for i, (q, *_) in enumerate(ROOK)]
+        h.paar('dij', x=16+4*s_(f)); h.bij('manen1', x=10+3*s_(2*f)); h.paar('arm', x=-22+4*s_(2*f)); h.paar('hand', x=14)
     elif naam == 'aanval':                                # spreidt de mantel en slaat met beide klauwen toe
         g = K(t, (0, 0), (.26, -1), (.55, 1.1), (.75, .6), (1, 0)); h.paar('arm', x=-70*max(0, -g)+22*max(0, g), z=0, y=-18*max(0, -g)); h.paar('hand', x=-40*max(0, -g)+30*max(0, g)); vleugels(h, BOT, 14*max(0, -g)); h.paar('dij', x=14*g)
     elif naam == 'geraakt': h.paar('arm', x=-34*(1-t), y=-16*(1-t)); h.paar('dij', x=-14*(1-t)); h.paar('oor1', y=12*(1-t))
