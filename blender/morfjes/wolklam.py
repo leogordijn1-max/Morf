@@ -60,7 +60,7 @@ def ramshoorn(m, bot, P, r0, r1, stap=6, mat='hoorn', donker='hoornd', n=16, mac
     N = len(P); R = [(r1+(r0-r1)*(1-(i/(N-1))**macht))*(1+.09*s_((i % stap)/stap*math.pi))*(1 if i < N-3 else (N-1-i)/3*.8+.1) for i in range(N)]
     M = [donker if i % stap == 0 and 0 < i < N-4 else mat for i in range(N-1) for _ in range(n)]+[mat]*2; m.buis(M, bot, P, R, n, extra=.04)
 
-L = Viervoeter(borst=(-.55, 1.45), heup=(.7, 1.4), nek=(-.65, 1.85), kop=(-.8, 2.15), kruin=(-.8, 3.9), voor=[(.5, -.75, 1.25), (.5, -.62, .75), (.5, -.8, .28), (.5, -1.02, .1)], achter=[(.55, .8, 1.2), (.58, .6, .78), (.56, .9, .3), (.56, .68, .1)], buik=.62, stap=.6, til=.24, kin=.72,
+L = Viervoeter(borst=(-.55, 1.45), heup=(.7, 1.4), nek=(-.65, 1.85), kop=(-.8, 2.15), kruin=(-.8, 3.9), voor=[(.5, -.75, 1.25), (.5, -.62, .75), (.5, -.8, .28), (.5, -1.02, .1)], achter=[(.55, .8, 1.2), (.58, .6, .78), (.56, .9, .3), (.56, .68, .1)], buik=.62, stap=.83, til=.3, kin=.72,
                extra=keten('oor.L', [(.8, -.66, 2.95), (1.15, -.45, 2.48), (1.5, 0, 2.3), (1.76, .42, 2.7)], 'kop') | {'staart': ((0, 1.1, 1.75), (0, 1.7, 1.95), 'heup'), 'kuif': ((0, -.9, 3.0), (0, -1.0, 3.9), 'kop'), 'wolk': ((0, -.1, 2.9), (0, .2, 3.6), 'kop')})
 BOT, VOETEN = L.BOT, L.VOETEN; NAVEER = veren(BOT, 'oor', 3.0, .32, 11, 1) | dict(staart=(3.4, .3, 11), kuif=(3.6, .3, 7), wolk=(3.0, .3, 6))
 
