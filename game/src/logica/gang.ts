@@ -2,6 +2,8 @@
 export interface Gang { n: number; fps: number; /** meters per lus op grootte 1 */ pas?: number; /** meters per lus zolang hij de grond raakt (sprong) */ grond?: number; /** deel van de lus dat hij los is */ lucht?: number[]; /** frames waarop hij stevig staat */ steun?: number[] }
 /** Meer lussen per seconde ziet het oog niet meer als stappen. Wie harder gaat, maakt grotere, verende passen. */
 export const HOOGSTE = 5;
+/** Korte pootjes mogen sneller trippelen: tot 6,5 lussen per seconde bij een pas onder de halve meter. */
+export const hoogste = (pas: number) => HOOGSTE + (pas > 0 ? Math.min(1.5, Math.max(0, (0.7 - pas) * 7.5)) : 0);
 /** Zo lang mag hij stilstaan en toch in dezelfde stap verder lopen. */
 const ONTHOUD = 0.35;
 export class Loper {
@@ -12,7 +14,7 @@ export class Loper {
   /** Zet de lus verder. wil = hij is echt onderweg. Geeft false zodra hij na het stoppen weer stevig staat. */
   stap(dt: number, afstand: number, grootte: number, g: Gang, wil: boolean): boolean {
     if (wil) this.start(g); if (!this.loopt) { this.pauze += dt; return false; } this.pauze = 0;
-    const p = g.pas ? g.pas * grootte : 0, q = p ? afstand / p : (dt * g.fps) / g.n, max = HOOGSTE * dt;
+    const p = g.pas ? g.pas * grootte : 0, q = p ? afstand / p : (dt * g.fps) / g.n, max = hoogste(p) * dt;
     this.over += ((p && dt > 0 ? Math.max(0, q / max - 1) : 0) - this.over) * Math.min(1, dt * 10);
     if (wil) { this.fase += p ? Math.min(q, max) : q; return true; }
     // gestopt: de pas afmaken tot er een poot staat

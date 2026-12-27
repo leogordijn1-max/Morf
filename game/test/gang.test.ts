@@ -1,13 +1,13 @@
 /** Lopen: de steunvoet blijft op zijn plek, ongeacht snelheid en beeldtempo, en de volger hapert niet. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { draai, HOOGSTE, Loper, naarRechts, Volgpad, type Gang } from '../src/logica/gang.ts';
+import { draai, hoogste, HOOGSTE, Loper, naarRechts, Volgpad, type Gang } from '../src/logica/gang.ts';
 import vellen from '../src/data/vellen.json' with { type: 'json' };
 
 const G: Gang = { n: 8, fps: 11, pas: 0.8, steun: [0, 4] }, S: Gang = { n: 10, fps: 13, pas: 0.7, grond: 0, lucht: [0.25, 0.85], steun: [0, 1, 8, 9] };
 for (const fps of [30, 60]) test(`stap volgt de afstand bij ${fps} beelden per seconde`, () => {
   for (const v of [1.2, 2, 3]) { const L = new Loper(), dt = 1 / fps; for (let i = 0; i < fps * 3; i++) L.stap(dt, v * dt, 1, G, true); assert.ok(Math.abs(L.fase - (v * 3) / 0.8) < 0.02, `${v} m/s: ${L.fase}`); }
-  const L = new Loper(); L.stap(1 / fps, 4 / fps, 0.3, G, true); assert.ok(L.fase <= HOOGSTE / fps + 1e-9, 'nooit sneller dan het oog volgt');
+  const L = new Loper(); L.stap(1 / fps, 4 / fps, 0.3, G, true); assert.ok(L.fase <= hoogste(G.pas! * 0.3) / fps + 1e-9, 'nooit sneller dan het oog volgt'); assert.equal(hoogste(0.9), HOOGSTE); assert.equal(hoogste(0.3), 6.5);
 });
 test('stoppen eindigt op een steunbeeld en een korte stop houdt de stap vast', () => {
   const L = new Loper(), dt = 1 / 60; for (let i = 0; i < 23; i++) L.stap(dt, 2 * dt, 1, G, true); let k = 0; while (L.stap(dt, 0, 1, G, false)) k++; assert.ok(k < 30); assert.ok(G.steun!.includes(L.frame(G))); const f = L.fase; for (let i = 0; i < 6; i++) L.stap(dt, 0, 1, G, false); L.stap(dt, 0, 1, G, true); assert.equal(L.fase, f);
