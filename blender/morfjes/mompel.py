@@ -25,14 +25,25 @@ def boogjes(ps, bol=.22, n=5):
     U = []
     for a, b in zip(ps, ps[1:]): dx, dy = b[0]-a[0], b[1]-a[1]; U += [(a[0]+dx*i/n-dy*bol*s_(i/n*math.pi), a[1]+dy*i/n+dx*bol*s_(i/n*math.pi)) for i in range(n)]
     return U+[ps[-1]]
-def vleermuisvleugel(m, x, z, voet, arm, punten, romp, bol=.22, vlies='vlies', zoom='zoom', botkleur='huid', gaten=(), dikte_=(.17, .15, .13, .05), ribben=True, zoomdik=.08, y=0, armextra=.05, n=3, pols=2):
-    """arm: schouder, pols, buitenbocht, punt; punten: vliespunten van buiten naar binnen; romp: waar het vlies aan het lijf zit. Alles (u, v) vanaf voet, linkerkant."""
+def binnenlijn(R, d, om):
+    """Lijn op afstand d binnen de rand R (looprichting: binnen is rechts), met ronde bochten."""
+    from vonkkuiken import _binnen
+    N = [V((b[1]-a[1], a[0]-b[0], 0)).normalized() for a, b in zip(R, R[1:])]; U = []
+    for i, p in enumerate(R):
+        a, b = N[max(0, i-1)], N[min(len(N)-1, i)]
+        for k in ((0,) if a.dot(b) > .97 else (0, .25, .5, .75, 1)):
+            n = a.lerp(b, k); n = n.normalized() if n.length > .05 else a; q = (p[0]+n.x*d, p[1]+n.y*d)
+            if _lijn(q, R) > d*.98 and _binnen(q, om) and _lijn(q, om+om[:1]) > .02 and (not U or math.dist(q, U[-1]) > .03): U.append(q)
+    return U
+def vleermuisvleugel(m, x, z, voet, arm, punten, romp, bol=.22, vlies='vlies', zoom='zoom', botkleur='huid', gaten=(), dikte_=(.17, .15, .13, .05), ribben=True, zoomdik=.08, y=0, armextra=.05, n=3, pols=2, strak=False):
+    """arm: schouder, pols, buitenbocht, punt; punten: vliespunten van buiten naar binnen; romp: waar het vlies aan het lijf zit. Alles (u, v) vanaf voet, linkerkant. strak: gladde zoom."""
     F = V(voet); af = lambda u, v, w: V((x*(F.x+u), F.y+y+w, F.z+v)); B = [f'vleugel{i}{z}' for i in range(1, n+1)]; A = [(p.x, p.y) for p in glad([(*p, 0) for p in arm], 16)]
-    rand = boogjes([arm[-1], *punten, *romp[:1]], -bol); om = A+rand[1:]+list(romp[1:]); pols = V((*arm[pols], 0)); rib = [(pols, V((*p, 0))) for p in punten]
+    rand = boogjes([arm[-1], *punten, *romp[:1]], -bol, 8 if strak else 5); om = A+rand[1:]+list(romp[1:]); pols = V((*arm[pols], 0)); rib = [(pols, V((*p, 0))) for p in punten]
     def kleur(u, v): return zoom if min(_lijn((u, v), rand), 9) < zoomdik else vlies
     def x_(u, v):
+        if strak and _lijn((u, v), rand) < zoomdik*1.05: return .1
         d = min(_lijn((u, v), [tuple(a)[:2], tuple(b)[:2]]) for a, b in rib); r = (V((u, v, 0))-pols).length; return -.75 if ribben and d < .055 else -.8+.95*min(1.9, r)/1.9+(.1 if (r*2.4) % 1 > .7 else 0)
-    plak(m, kleur, B, om, .035, gaten=gaten, res=.12, extra=x_, af=af)
+    plak(m, kleur, B, om, .035, gaten=gaten, res=.12, extra=x_, af=af, lijnen=[binnenlijn(rand, zoomdik, om)] if strak else ())
     if botkleur: P = glad([(*p, 0) for p in arm], 16); m.buis(botkleur, B, [af(p.x, p.y, 0) for p in P], [K(i/15, *[(j/(len(dikte_)-1), r) for j, r in enumerate(dikte_)]) for i in range(16)], 10, op=(0, 1, 0), extra=armextra)
     if ribben and botkleur: [m.buis(botkleur, B, [af(a.x+(b.x-a.x)*t, a.y+(b.y-a.y)*t, 0) for t in (0, .5, .97)], [.07, .055, .02], 6, op=(0, 1, 0), extra=-.05) for a, b in rib]
     return af, B

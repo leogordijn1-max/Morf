@@ -1,6 +1,6 @@
 """Nachtkeizerin (kosmosvlinder), naar blender/creatures/kosmosvlinder/nachtkeizerin_ontwerp.png: een grote nachtvlinder met de sterrenhemel op haar vleugels, een zwevende maan boven haar kop en linten met sterren als staart."""
 from sterrups import *
-from mompel import _lijn, boogjes
+from mompel import _lijn, boogjes, binnenlijn
 ID, NAAM = 'kosmosvlinder', 'Nachtkeizerin'
 FRAME = (184, 168); PXU = 18.3; VOET = 26; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 5.2, 6.4; LOS = 260
 KLEUR = dict(huid='150433 2e0965 3f0f83 5319aa 7d3ae2', nacht='150433 1c0644 270858 2e0965 3f0f83', ring='150433 5319aa 6a2ac6 7d3ae2 9151f1', nevel='2e0965 7d3ae2 9151f1 a86df1 be90f7', lila='2b0f52 8a4fc6 a86df1 be90f7 e2bfed', vacht='2b0f52 7a4fb0 a078d0 c49ae8 e2bfed', kraag='441e52 9a76c0 c9a6e2 e8cff2 fff4f6', snoet='441e52 d8b4dc f4e2ee fff6f4 ffffff', goud='521821 c1694d f39b4e fbb962 fce9a9', licht='883e44 f39b4e fbb962 fcd17e fff4c8', lint='150433 5319aa 6a2ac6 8d50ea be90f7', krul='5319aa 9a6cf0 b794fa d3bcff efe6ff', neus='441e52 663484 8e5a90 b288b6 dcb9cc') | oogkleuren('2b0f38', 'fbb962')
@@ -13,16 +13,6 @@ LA = [(.3, 2.15), (.42, 1.3), (.74, .98), (1.2, 1.2), (1.8, 1.42), (2.42, 1.36),
 L = Zwever(midden=(.1, 2.3), borst=(0, 2.7), kop=(-.05, 2.9), kruin=(-.15, 3.6), vleugel=[SCH, (1.3, .25, 3.35), (2.1, .25, 3.8), (2.86, .25, 3.95)], zweef=.35, slagen=2, uitslag=17, vouw=0, slaaphoek=16,
            extra={'onderv.L': (SCH, (1.6, .3, 1.75), 'vleugel1.L'), 'achterlijf': ((0, .12, 2.45), (0, .1, 1.55), 'lijf'), 'hanger': ((0, .08, 1.52), (0, .08, 1.0), 'achterlijf'), 'maan': ((0, -.12, 4.02), (0, -.12, 4.4), 'lijf')}
            | keten('spriet.L', [(.14, -.15, 3.46), (.6, -.15, 3.68), (.93, -.15, 4.1), (.84, -.15, 4.68)], 'kop') | keten('linta.L', lijn3([LA[0], LA[2], LA[4], LA[7]]), 'lijf') | keten('lintb.L', lijn3([LB[0], LB[2], LB[4], LB[6]]), 'lijf'))
-def binnenlijn(R, d, om):
-    """Lijn op afstand d binnen de rand R (looprichting: binnen is rechts), met ronde bochten."""
-    from vonkkuiken import _binnen
-    N = [V((b[1]-a[1], a[0]-b[0], 0)).normalized() for a, b in zip(R, R[1:])]; U = []
-    for i, p in enumerate(R):
-        a, b = N[max(0, i-1)], N[min(len(N)-1, i)]
-        for k in ((0,) if a.dot(b) > .97 else (0, .25, .5, .75, 1)):
-            n = a.lerp(b, k); n = n.normalized() if n.length > .05 else a; q = (p[0]+n.x*d, p[1]+n.y*d)
-            if _lijn(q, R) > d*.98 and _binnen(q, om) and _lijn(q, om+om[:1]) > .02 and (not U or math.dist(q, U[-1]) > .03): U.append(q)
-    return U
 BOT, VOETEN = L.BOT, L.VOETEN; [tussen(BOT, a, b) for a, b in (('schouder', 'vleugel1'), ('sprietvoet', 'spriet1'), ('voeta', 'linta1'), ('voetb', 'lintb1'))]
 DRAAIMEE = beide('schouder', VS) | beide('sprietvoet', (0, -10, (112, 4), 10, 0, -10, (66, 20), 20)) | beide('voeta', (0, -8, (92, -2, .001), 16, 0, -8, (90, -2, 1.16), 26)) | beide('voetb', (0, -8, (92, -14, .001), 16, 0, -8, (90, -13, 1.12), 26)) | beide('onderv', (0, 0, (0, -8), 0, 0, 0, (0, -14, .86), 0)) | {'maan': CAMERA, 'achterlijf': (0, 0, -48, 0, 0, 0, 48, 0)}
 NAVEER = veren(BOT, 'spriet', 3.2, .35, 14, 2) | veren(BOT, 'onderv', 4, .5, 12, 1) | {'onderv.L': (3.6, .5, 12), 'onderv.R': (3.6, .5, 12), 'hanger': (2.4, .25, 30)} | veren(BOT, 'linta', 2.4, .4, 18, 1) | veren(BOT, 'lintb', 2.2, .4, 18, 1)
