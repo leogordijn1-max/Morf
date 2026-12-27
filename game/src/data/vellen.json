@@ -72,8 +72,19 @@
     "fps": 11,
     "kolom": 16,
     "n": 8,
+    "pas": 0.796,
     "richtingen": 8,
-    "rij": 0
+    "rij": 0,
+    "steun": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    },
    "rust": {
     "fps": 7,
@@ -1527,8 +1538,18 @@
     "fps": 11,
     "kolom": 16,
     "n": 8,
+    "pas": 0.709,
     "richtingen": 8,
-    "rij": 0
+    "rij": 0,
+    "steun": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
    },
    "rust": {
     "fps": 7,
@@ -1556,7 +1577,7 @@
   "breedte": 2.8966,
   "hoogte": 2.7586,
   "kolommen": 24,
-  "lijf": 1.6379,
+  "lijf": 1.7241,
   "rijen": 12,
   "voet": 0.1437
  },
@@ -1633,8 +1654,13 @@
     "fps": 11,
     "kolom": 16,
     "n": 8,
+    "pas": 0.356,
     "richtingen": 8,
-    "rij": 0
+    "rij": 0,
+    "steun": [
+     0,
+     4
+    ]
    },
    "rust": {
     "fps": 7,
@@ -1662,7 +1688,7 @@
   "breedte": 1.5172,
   "hoogte": 1.6552,
   "kolommen": 24,
-  "lijf": 1.0517,
+  "lijf": 1.0,
   "rijen": 12,
   "voet": 0.1771
  },

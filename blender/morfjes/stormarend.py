@@ -17,13 +17,14 @@ def bouw(m):
     for z, n, y, r, l in ((3.02, 5, -.82, .26, .46), (2.72, 5, -.94, .28, .5), (2.4, 4, -.98, .28, .52), (2.08, 3, -.9, .27, .5), (1.8, 1, -.7, .3, .56)):   # borstveren
         for i in range(n): x = (i-(n-1)/2)*.29; pluk(m, 'creme', ['borst', 'nek'], (x, y+.4*x*x+.05, z+.1), (x*1.15, y-.04+.5*x*x, z-l), r*.78, .5, op=(0, -1, .1), extra=-.3 if i % 2 else .04)
     plak(m, 'goudb', 'borstas', [(q*1.1, w*1.05) for q, w in BLIKSEM], .05, extra=-.2, af=omwikkel(m, (0, -.15, 2.4), 0, .26))
-    for a in range(-3, 4): a = math.radians(a*27); u = V((s_(a), c_(a), 0)); pluk(m, 'creme', ['nek', 'borst'], V((0, -.2, 3.0))+u*.42, V((0, -.1, 2.35))+u*.88, .27, .45, op=u, extra=.05 if round(a*2.1) % 2 else -.32)
-    for z, y, n, r in ((2.45, .55, 3, .3), (2.1, .72, 4, .28), (1.75, .82, 3, .28)):
+    for z0, z1, n, g, r1 in ((2.7, 1.95, 5, 21, 1.1), (3.05, 2.35, 5, 26, .84)):   # crème kraag op de rug, loopt in het midden in een punt uit
+        for i in range(n): j = i-(n-1)/2; a = math.radians(j*g); u = V((s_(a), c_(a), 0)); pluk(m, 'creme', ['nek', 'borst'], V((0, -.2, z0))+u*.44, V((0, -.1, z1+.13*abs(j)))+u*r1, .23, .5, op=u, extra=.05 if i % 2 else -.2)
+    for z, y, n, r in ((2.02, .62, 3, .29), (1.86, .75, 4, .28), (1.65, .84, 3, .28)):
         for i in range(n): x = (i-(n-1)/2)*.38; pluk(m, 'blauw', ['lijf', 'borst'], (x, y-.25*abs(x), z+.12), (x*1.1, y+.18-.25*abs(x), z-.5), r, .4, op=(0, 1, .3), extra=(.16, -.3)[i % 2])
     for i in range(9): a = i/9*math.tau; u = V((s_(a), c_(a)*.9, 0)); pluk(m, 'blauw', 'lijf', V((0, .15, 1.6))+u*.55, V((0, .15, 1.02))+u*.5, .24, .5, op=u, extra=-.1 if i % 2 else 0)
     m.lijf([((0, -.6, 3.5), (.54, .53, .47)), ((0, -.92, 3.38), (.38, .32, .29)), ((0, -.45, 3.2), (.52, .5, .44))], lambda p: 'creme' if p.z < 3.3 and p.y < -.55 else 'blauw', 'kop', voxel=.05)
     ogen(m, .3, 3.5, .19, .15, draai=.7, uit=-.02, scheef=-14)
-    snavel(m, 'kop', (-1.06, 3.42), (-1.52, 3.28), .22, haak=1.2)
+    snavel(m, 'kop', (-1.06, 3.42), (-1.52, 3.32), .22, haak=.85)
     for x, z in kant:
         G, H = ['kop', 'gewei1'+z, 'gewei2'+z], ['kop', 'krul1'+z, 'krul2'+z]; Q = lambda *p: [zij(x, q) for q in p]
         lok(m, 'goud', G, Q((.07, -1.08, 3.78), (.2, -.75, 4.0), (.5, -.35, 4.06), (.7, .1, 4.12), (.72, .55, 4.35), (.52, .85, 4.75)), .115, .9, .4, .55, n=18, extra=.08)
@@ -37,9 +38,9 @@ def bouw(m):
         for i in range(8): a = i/8*math.tau; u = V((s_(a), -c_(a), 0)); c = zij(x, (.6, .24, 0)); pluk(m, 'blauw', 'dij'+z, c+u*.27+V((0, 0, 1.05)), c+u*.33+V((0, 0, .6)), .18, .6, op=u, extra=-.1 if i % 2 else .05); pluk(m, 'creme', 'scheen'+z, c+u*.16+V((0, -.03, .72)), c+u*.21+V((0, -.05, .34)), .13, .6, op=u, extra=0)
         # vleugel: gouden slagpennen, twee lagen blauwe dekveren
         af = lambda u, v, w, x=x: V((x*(.6+u), .05+w, 2.75+v)); B = [f'vleugel{i}{z}' for i in (1, 2, 3)]
-        P = [((1.1, .75), (2.75, 2.0), .3), ((1.15, .55), (3.1, 1.35), .3), ((1.05, .35), (3.05, .68), .3), ((.85, .2), (2.7, .02), .3), ((.65, .05), (2.15, -.58), .3), ((.4, 0), (1.45, -.95), .28), ((.2, -.05), (.75, -1.05), .26)]
-        for i, (a, b, r) in enumerate(P): veer(m, B, a, b, r, .03+.004*i, af, grens=.5, tand=.3, extra=.02)
-        for i, (a, b, r) in enumerate(P): a = V(a); b = V(b); veer(m, B, a*.75, a.lerp(b, .56), r*.95, .065+.004*i, af, grens=2, extra=-.02+.05*(i % 2))
+        P = [((1.1, .75), (2.5, 2.3), .29), ((1.15, .55), (3.0, 1.68), .29), ((1.05, .35), (3.15, .88), .29), ((.85, .2), (2.85, .1), .3), ((.65, .05), (2.25, -.55), .3), ((.4, 0), (1.5, -.95), .28), ((.2, -.05), (.75, -1.05), .26)]; KROM = (-.46, -.44, -.36, -.24, -.12, 0, 0)   # slagpennen krommen omhoog, zoals een wiek
+        for i, (a, b, r) in enumerate(P): veer(m, B, a, b, r, .03+.004*i, af, grens=.55, tand=.3, extra=.02, bol=KROM[i])
+        for i, (a, b, r) in enumerate(P): a = V(a); b = V(b); veer(m, B, a*.75, a.lerp(b, .56), r*.95, .065+.004*i, af, grens=2, extra=-.02+.05*(i % 2), bol=KROM[i]*.6)
         for i, (a, b, r) in enumerate(P): a = V(a); b = V(b); veer(m, B, a*.35, a.lerp(b, .2)+V((0, .04)), r*.9, .1+.004*i, af, grens=2, extra=.05*(i % 2)+.06)
         plak(m, 'blauw', B, [(-.25, .05), (-.15, -.3), (.2, -.3), (.6, .1), (1.15, .7), (1.05, .85), (.45, .5)], .14, extra=lambda u, v: .16 if v > u*.6+.1 else -.05, af=af)
     af = lambda u, v, w: V((u, .55+w, 1.5+v)); S = ['staart1', 'staart2']
@@ -50,7 +51,7 @@ def houding(h, naam, k, n):
     L.beweeg(h, naam, k, n); f = k/n*math.tau; t = k/max(1, n-1)
     if h.snuit == 'groot': h.bij('bek', x=24)
     if naam == 'rust': a = (1-c_(2*f))/2; vleugels(h, BOT, 3*a); h.bij('staart1', y=3*s_(f)); h.paar('gewei1', x=3*s_(2*f)); h.paar('krul1', x=4*s_(2*f+1)); L.benen(h, (0, .22, 0), (0, -.22, 0))
-    elif naam == 'loop': vleugels(h, BOT, -12+7*s_(2*f)); h.bij('staart1', y=5*s_(2*f+1)); h.paar('gewei1', x=4*s_(2*f)); h.paar('krul1', x=5*s_(2*f+1))
+    elif naam == 'loop': vleugels(h, BOT, -40+4*s_(2*f)); [h.maat('vleugel1'+z, .84, 1, .84) for x, z in kant]; h.bij('staart1', y=5*s_(2*f+1)); h.paar('gewei1', x=4*s_(2*f)); h.paar('krul1', x=5*s_(2*f+1))
     elif naam == 'aanval': h.bij('staart1', y=K(t, (0, 0), (.25, 12), (.6, -16), (1, 0))); h.paar('gewei1', x=K(t, (0, 0), (.3, -14), (.6, 12), (1, 0)))
     elif naam == 'geraakt': h.bij('staart1', y=14*s_(2*math.tau*t)*(1-t)); h.paar('gewei1', x=12*(1-t))
     elif naam == 'winst': h.bij('kop', x=-10+4*s_(4*f)); h.bij('staart1', y=6*s_(2*f)); h.paar('krul1', x=8*s_(4*f))
