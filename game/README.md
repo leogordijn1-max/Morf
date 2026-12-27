@@ -1,0 +1,55 @@
+# Morfjes: het Fluisterbos (fase 1)
+
+Een 3D-bos met pixel-art creatures. De oude game blijft gewoon speelbaar in de hoofdmap (`../index.html`) en heeft een eigen opslag.
+
+## Starten
+
+Eenmalig, met [Node.js](https://nodejs.org) 24 of nieuwer:
+
+```powershell
+cd game
+npm install
+```
+
+Op de computer: `npm run dev`, open daarna het adres dat verschijnt.
+
+## Op je telefoon
+
+1. Zet telefoon en computer op dezelfde wifi.
+2. Start `npm run telefoon`.
+3. Open op je telefoon het adres achter **Network**, bijvoorbeeld `http://192.168.1.20:5173`.
+4. Vraagt Windows om toegang voor Node.js? Kies **Privénetwerken**.
+
+Werkt het adres niet, dan zit de telefoon vaak op een gastnetwerk of staat er een VPN aan.
+
+## Besturen
+
+| | Telefoon | Computer |
+|---|---|---|
+| Lopen | Duim neerzetten en slepen | WASD of pijltjes |
+| Praten, openen | Gele knop | Gele knop, spatie of E |
+| Ring | Tikken | Klikken of spatie |
+| Meetgegevens | Team, Meetgegevens | F3 of `?debug` in de link |
+
+Hapert het, zet dan **Lichte stand** aan bij Team. Die houdt 30 beelden per seconde aan en laat mist en bladeren weg.
+
+## Opbouw
+
+| Map | Wat |
+|---|---|
+| `src/logica/` | Spelregels zonder beeld: gevecht, gedrag, team, opdracht, botsing. Hier horen de tests bij |
+| `src/beeld/` | Three.js: wereld, figuren, sfeer, camera, effecten, gevechtstoneel |
+| `src/ui/` | Knoppen, teksten en schermen |
+| `src/data/` | Creatures en sprite-vellen. Hier vervang je plaatjes |
+| `src/spel.ts` | Knoopt alles aan elkaar |
+| `src/invoer.ts`, `geluid.ts`, `opslag.ts`, `debug.ts` | Besturing, geluid, bewaren, meten |
+| `public/wereld/` | Gemaakt door Blender, niet met de hand aanpassen |
+
+## Testen
+
+- `npm test`: regels, balans en botsing.
+- `node tools/bosbot.mjs uitmap drupsel 390 844` (vanuit de hoofdmap, met `npm run dev` aan): speelt het hele avontuur uit in Chrome.
+
+## Het bos opnieuw maken
+
+`blender -b --factory-startup -P blender/fluisterbos/wereld.py -- alles` vanuit de hoofdmap. `snel` slaat het zonlicht over, `held` maakt de held; die zit niet in `alles`.

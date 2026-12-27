@@ -1,0 +1,172 @@
+/** Speldata, overgenomen uit de bestaande game (index.html in de hoofdmap). Hier staan geen regels, alleen gegevens. */
+export type Element = 'vuur' | 'water' | 'blad' | 'aarde' | 'storm' | 'ijs' | 'metaal' | 'gif' | 'wind' | 'schim' | 'kosmos';
+export type SoortId = 'kooltje' | 'smeulvos' | 'vulkaros' | 'drupsel' | 'plonsotter' | 'getijdraak' | 'sprietje' | 'knopbeer' | 'eikentoren' | 'kiezelkrab' | 'kristalkrab' | 'canyonkolos' | 'vonkkuiken' | 'bliksemvleugel' | 'stormarend' | 'klinklarf' | 'staalkever' | 'titanridder' | 'gifvisje' | 'neonkikker' | 'sporenkoning' | 'vriesbeer' | 'kristalbeer' | 'gletsjerreus' | 'sterrups' | 'maancocon' | 'kosmosvlinder' | 'mompel' | 'nachtmompel' | 'schimvorst' | 'wolklam' | 'windram' | 'bergkoning';
+export type ZetId = 'tik' | 'hard' | 'combo' | 'laad' | 'ult' | 'rust';
+export type Daad = 'par' | 'brk' | 'oer' | 'win' | 'perf';
+export interface Soort { naam: string; el: Element; fase: 0 | 1 | 2; hp: number; atk: number; txt: string }
+
+export const ELEMENT: Record<Element, { naam: string; kleur: string; sterkTegen: Element[] }> = {
+  vuur: {naam: "Vuur", kleur: "#d0451f", sterkTegen: ["blad", "ijs", "metaal"]},
+  water: {naam: "Water", kleur: "#2377b9", sterkTegen: ["vuur", "aarde"]},
+  blad: {naam: "Blad", kleur: "#3a7f35", sterkTegen: ["water", "aarde"]},
+  aarde: {naam: "Aarde", kleur: "#a2572f", sterkTegen: ["storm", "vuur"]},
+  storm: {naam: "Storm", kleur: "#a07b00", sterkTegen: ["water", "wind"]},
+  ijs: {naam: "IJs", kleur: "#2a86a8", sterkTegen: ["wind", "blad", "aarde"]},
+  metaal: {naam: "Metaal", kleur: "#66707f", sterkTegen: ["ijs", "kosmos"]},
+  gif: {naam: "Gif", kleur: "#a8287c", sterkTegen: ["blad", "water"]},
+  wind: {naam: "Wind", kleur: "#25846a", sterkTegen: ["gif", "aarde"]},
+  schim: {naam: "Schim", kleur: "#7a3fa0", sterkTegen: ["kosmos", "metaal"]},
+  kosmos: {naam: "Kosmos", kleur: "#5a4fc4", sterkTegen: ["schim", "gif"]},
+};
+export const SOORT: Record<SoortId, Soort> = {
+  kooltje: {naam: "Sintelwelp", el: "vuur", fase: 0, hp: 34, atk: 8.8, txt: "Waar hij slaapt, blijft de grond een week warm."},
+  smeulvos: {naam: "Smeulvos", el: "vuur", fase: 1, hp: 49, atk: 12.3, txt: "Jaagt in de schemering. Je ziet alleen de gloed van zijn staarten."},
+  vulkaros: {naam: "Vulkaros", el: "vuur", fase: 2, hp: 68, atk: 16.5, txt: "Onder zijn vacht stroomt lava. Hij waakt over de krater."},
+  drupsel: {naam: "Parelpup", el: "water", fase: 0, hp: 38, atk: 7.9, txt: "De parel op zijn kop kleurt mee met het weer."},
+  plonsotter: {naam: "Koraalrob", el: "water", fase: 1, hp: 55, atk: 11.1, txt: "Zijn vinnen snijden zonder geluid door het water."},
+  getijdraak: {naam: "Oceaanvorst", el: "water", fase: 2, hp: 76, atk: 14.9, txt: "Eb en vloed volgen zijn ademhaling."},
+  sprietje: {naam: "Eikelpad", el: "blad", fase: 0, hp: 42, atk: 7.2, txt: "Het plantje op zijn schild is precies even oud als hij."},
+  knopbeer: {naam: "Mospantser", el: "blad", fase: 1, hp: 61, atk: 10.1, txt: "Waar hij loopt, groeit een spoor van mos."},
+  eikentoren: {naam: "Oerwoudreus", el: "blad", fase: 2, hp: 84, atk: 13.5, txt: "Vogels nestelen al eeuwen in zijn takken."},
+  kiezelkrab: {naam: "Kiezelkrab", el: "aarde", fase: 0, hp: 44, atk: 7.2, txt: "Ruilt zijn schelp in voor elke mooiere steen."},
+  kristalkrab: {naam: "Kristalkrab", el: "aarde", fase: 1, hp: 64, atk: 10.1, txt: "In zijn schild groeit een grot vol amber."},
+  canyonkolos: {naam: "Canyonkolos", el: "aarde", fase: 2, hp: 88, atk: 13.5, txt: "Reizigers zetten hun tent op zijn rug, zonder het te weten."},
+  vonkkuiken: {naam: "Vonkkuiken", el: "storm", fase: 0, hp: 32, atk: 9.2, txt: "Zijn veertjes staan altijd overeind."},
+  bliksemvleugel: {naam: "Bliksemvleugel", el: "storm", fase: 1, hp: 46, atk: 12.9, txt: "Is weg voordat je de klap hoort."},
+  stormarend: {naam: "Stormarend", el: "storm", fase: 2, hp: 64, atk: 17.3, txt: "Zijn borst draagt de eerste bliksem die ooit insloeg."},
+  klinklarf: {naam: "Klinklarf", el: "metaal", fase: 0, hp: 42, atk: 7.6, txt: "Eet roest en slaapt in oude machines."},
+  staalkever: {naam: "Staalkever", el: "metaal", fase: 1, hp: 61, atk: 10.6, txt: "Zijn kaken knippen dwars door ijzer."},
+  titanridder: {naam: "Titanridder", el: "metaal", fase: 2, hp: 84, atk: 14.3, txt: "Niemand weet of er nog iets levends in het harnas zit."},
+  gifvisje: {naam: "Gifvisje", el: "gif", fase: 0, hp: 38, atk: 7.8, txt: "Laat een spoor van lichtgevende belletjes achter."},
+  neonkikker: {naam: "Neonkikker", el: "gif", fase: 1, hp: 55, atk: 10.9, txt: "Hoe feller hij kleurt, hoe harder je moet rennen."},
+  sporenkoning: {naam: "Sporenkoning", el: "gif", fase: 2, hp: 76, atk: 14.7, txt: "Op zijn rug groeit een heel giftig bos."},
+  vriesbeer: {naam: "Vrieswelp", el: "ijs", fase: 0, hp: 42, atk: 8.2, txt: "Zijn adem bevriest zijn eigen eten."},
+  kristalbeer: {naam: "Kristalbeer", el: "ijs", fase: 1, hp: 61, atk: 11.5, txt: "De kristallen op zijn rug kraken als hij kwaad wordt."},
+  gletsjerreus: {naam: "Gletsjerreus", el: "ijs", fase: 2, hp: 84, atk: 15.4, txt: "Zijn brul zet lawines in gang."},
+  sterrups: {naam: "Sterrups", el: "kosmos", fase: 0, hp: 34, atk: 8.6, txt: "Vreet zich vol met sterrenlicht."},
+  maancocon: {naam: "Maancocon", el: "kosmos", fase: 1, hp: 49, atk: 12, txt: "Binnenin draait een heel klein sterrenstelsel."},
+  kosmosvlinder: {naam: "Nachtkeizerin", el: "kosmos", fase: 2, hp: 68, atk: 16.2, txt: "Op haar vleugels zie je de hemel van morgen."},
+  mompel: {naam: "Schemerpop", el: "schim", fase: 0, hp: 33, atk: 9, txt: "Slaapt in zijn eigen vleugels."},
+  nachtmompel: {naam: "Nachtvleer", el: "schim", fase: 1, hp: 48, atk: 12.6, txt: "Herhaalt gesprekken die hier jaren geleden zijn gevoerd."},
+  schimvorst: {naam: "Schimvorst", el: "schim", fase: 2, hp: 66, atk: 16.9, txt: "De grot wordt stil als hij zijn vleugels opent."},
+  wolklam: {naam: "Wolklam", el: "wind", fase: 0, hp: 36, atk: 8.2, txt: "Waait weg als je hem niet vasthoudt."},
+  windram: {naam: "Windram", el: "wind", fase: 1, hp: 52, atk: 11.5, txt: "Rent over de wolken alsof het een weiland is."},
+  bergkoning: {naam: "Bergkoning", el: "wind", fase: 2, hp: 72, atk: 15.4, txt: "Elke wind begint in zijn vacht."},
+};
+export const SOORTEN = Object.keys(SOORT) as SoortId[];
+/** Spritevel per soort: breedte op het scherm in %, framebreedte, framehoogte. Zes kolommen, boven staan en onder lopen. */
+export const VEL: Record<SoortId, [number, number, number]> = {
+  kooltje: [60, 65, 77],
+  smeulvos: [98, 146, 123],
+  vulkaros: [118, 258, 215],
+  drupsel: [60, 64, 48],
+  plonsotter: [98, 139, 92],
+  getijdraak: [120, 284, 216],
+  sprietje: [60, 58, 61],
+  knopbeer: [94, 116, 113],
+  eikentoren: [120, 263, 212],
+  kiezelkrab: [60, 62, 49],
+  kristalkrab: [98, 110, 88],
+  canyonkolos: [120, 294, 210],
+  vonkkuiken: [60, 55, 60],
+  bliksemvleugel: [98, 131, 93],
+  stormarend: [120, 291, 213],
+  klinklarf: [60, 61, 42],
+  staalkever: [98, 134, 87],
+  titanridder: [109, 242, 217],
+  gifvisje: [60, 72, 37],
+  neonkikker: [98, 109, 79],
+  sporenkoning: [118, 258, 214],
+  vriesbeer: [60, 60, 53],
+  kristalbeer: [98, 138, 100],
+  gletsjerreus: [117, 251, 210],
+  sterrups: [60, 58, 72],
+  maancocon: [75, 104, 127],
+  kosmosvlinder: [120, 313, 208],
+  mompel: [60, 59, 67],
+  nachtmompel: [98, 152, 122],
+  schimvorst: [117, 261, 218],
+  wolklam: [60, 70, 65],
+  windram: [98, 142, 106],
+  bergkoning: [116, 252, 212],
+};
+/** Elementkracht: snelheid per ring in ms, effectvorm, naam van de oerkracht, uitleg. */
+export type Effect = 'stream' | 'wave' | 'swirl' | 'fall' | 'bolt' | 'slash';
+export const KRACHT: Record<Element, { r: number[]; m: Effect; u: string; t: string }> = {
+  vuur: {r: [760, 460, 460], m: "stream", u: "Kraterstorm", t: "brandt 3 beurten"},
+  water: {r: [900, 620], m: "wave", u: "Vloedgolf", t: "geneest jou"},
+  blad: {r: [780, 780], m: "swirl", u: "Oerwoud", t: "zuigt leven"},
+  aarde: {r: [1150], m: "fall", u: "Aardbreuk", t: "dempt volgende klap"},
+  storm: {r: [520, 520], m: "bolt", u: "Hemelval", t: "breekt 1 extra pantser"},
+  ijs: {r: [860, 540], m: "fall", u: "Eeuwige Winter", t: "bevriest als alles perfect is"},
+  metaal: {r: [640, 430, 430], m: "slash", u: "Duizend Klingen", t: "dubbel op een gebroken vijand"},
+  gif: {r: [900, 540], m: "swirl", u: "Sporenregen", t: "gif stapelt op"},
+  wind: {r: [470, 470, 470, 470], m: "slash", u: "Orkaan", t: "geeft 1 energie"},
+  schim: {r: [1000, 430], m: "swirl", u: "Zwarte Nacht", t: "verzwakt 2 beurten"},
+  kosmos: {r: [740, 560, 430], m: "fall", u: "Supernova", t: "laadt oerkracht"},
+};
+/** Vijandelijke zetten: h slagen, p kracht per slag, d snelheid, e elementaanval. */
+export const ZET: Record<ZetId, { n: string; h: number; p?: number; d?: number; e?: 1 }> = {
+  tik: {n: "Slag", h: 1, p: 0.62, d: 820},
+  hard: {n: "Zware klap", h: 1, p: 1.35, d: 1080, e: 1},
+  combo: {n: "Combo", h: 3, p: 0.36, d: 520},
+  laad: {n: "Laadt op", h: 0},
+  ult: {n: "RAMP", h: 3, p: 0.95, d: 600, e: 1},
+  rust: {n: "Hapert", h: 0},
+};
+export const PATROON: Record<Element, ZetId[]> = {
+  vuur: ["tik", "combo", "hard"],
+  water: ["tik", "tik", "hard"],
+  blad: ["tik", "rust", "hard"],
+  aarde: ["rust", "hard"],
+  storm: ["combo", "tik", "combo"],
+  ijs: ["tik", "hard", "rust"],
+  metaal: ["tik", "tik", "combo"],
+  gif: ["tik", "combo", "rust"],
+  wind: ["combo", "rust", "combo"],
+  schim: ["tik", "rust", "hard", "tik"],
+  kosmos: ["tik", "laad", "ult", "rust"],
+};
+/** Sluipkarakter: r rust, t twijfel, k kijken (s), f aandeel schijnbewegingen, v sluiptijd, q grijpring (ms). */
+export const KARAKTER: Record<Element, { r: [number, number]; t: number; k: number; f: number; v: number; q: number; d: string }> = {
+  vuur: {r: [1.1, 2.2], t: 0.5, k: 1, f: 0.15, v: 5, q: 760, d: "Ruikt je steeds sneller als je dichtbij komt"},
+  water: {r: [1.3, 2.6], t: 0.6, k: 1.1, f: 0.1, v: 5, q: 820, d: "Rustig en nieuwsgierig"},
+  blad: {r: [1.5, 2.8], t: 0.65, k: 1.2, f: 0.05, v: 5.2, q: 880, d: "Slaperig, goed om mee te oefenen"},
+  aarde: {r: [2, 3.4], t: 0.42, k: 2.2, f: 0.1, v: 6.5, q: 900, d: "Traag, maar kijkt heel lang"},
+  storm: {r: [0.9, 1.7], t: 0.42, k: 0.7, f: 0.25, v: 4.6, q: 560, d: "Schiet opeens naar een andere plek"},
+  metaal: {r: [1.4, 2.1], t: 0.4, k: 1.6, f: 0.3, v: 5.6, q: 700, d: "Doet vaak alsof hij kijkt"},
+  gif: {r: [1.1, 2.1], t: 0.45, k: 1, f: 0.25, v: 5, q: 680, d: "Onvoorspelbaar"},
+  ijs: {r: [1.4, 2.4], t: 0.62, k: 1.2, f: 0.15, v: 4.8, q: 740, d: "Spiegelglad: je glijdt nog even door"},
+  wind: {r: [1.2, 2.1], t: 0.5, k: 0.9, f: 0.15, v: 4.6, q: 640, d: "Waait langzaam van je weg"},
+  schim: {r: [1.2, 2.1], t: 0.45, k: 1, f: 0.2, v: 5, q: 640, d: "Vervaagt als hij niet kijkt"},
+  kosmos: {r: [0.8, 1.5], t: 0.42, k: 0.65, f: 0.2, v: 5.4, q: 600, d: "Kijkt kort, maar heel vaak"},
+};
+export const KLEUREN: Record<Element | 'stoot', [string, string, string]> = {
+  vuur: ["#ffe27a", "#ff8a2a", "#e8361c"],
+  water: ["#e6fbff", "#4fc3ff", "#1f6fe0"],
+  blad: ["#e2ff8a", "#7fd13a", "#2f8a2c"],
+  aarde: ["#ffd9a0", "#c07a3e", "#7a4424"],
+  storm: ["#ffffff", "#ffe94a", "#f0a800"],
+  ijs: ["#ffffff", "#a6ecff", "#4aa8f0"],
+  metaal: ["#ffffff", "#c4ccd8", "#ff9a3a"],
+  gif: ["#e8ff5a", "#b6e81a", "#e01a8a"],
+  wind: ["#ffffff", "#b6f5dc", "#3fbf98"],
+  schim: ["#f0a0ff", "#a040e0", "#3a1470"],
+  kosmos: ["#fff3b0", "#b08aff", "#5a3ae0"],
+  stoot: ["#ffffff", "#ffeeb0", "#ffc84a"],
+};
+export const EVO_LEVEL: [Record<Element, number>, Record<Element, number>] = [{vuur: 6, water: 6, blad: 6, aarde: 9, storm: 8, metaal: 9, gif: 7, ijs: 19, kosmos: 17, schim: 16, wind: 10}, {vuur: 14, water: 14, blad: 14, aarde: 19, storm: 18, metaal: 20, gif: 17, ijs: 23, kosmos: 26, schim: 20, wind: 20}];
+export const EVO_DAAD: Record<Element, [Daad, number]> = {
+  vuur: ["oer", 3],
+  water: ["par", 12],
+  blad: ["win", 8],
+  aarde: ["brk", 6],
+  storm: ["perf", 30],
+  metaal: ["brk", 6],
+  gif: ["win", 8],
+  ijs: ["oer", 3],
+  kosmos: ["par", 12],
+  schim: ["par", 12],
+  wind: ["perf", 30],
+};
+export const DAAD_TEKST: Record<Daad, string> = {oer: "keer oerkracht gebruikt", par: "aanvallen gepareerd", win: "gevechten gewonnen", brk: "keer pantser gebroken", perf: "perfecte klappen"};

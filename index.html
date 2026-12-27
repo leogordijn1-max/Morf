@@ -177,6 +177,8 @@ const nt=(n,b=110)=>b*2**(n/12);
 const music=m=>{if(m==mmode)return;mmode=m;clearInterval(mt);mstep=0;if(!m)return;const T={sluip:240,wereld:270,gevecht:128,baas:112,fase2:94}[m];
  mt=setInterval(()=>{const i=mstep++,bar=(i>>4)%4;if(m=='sluip'){if(i%8==0)tone(nt([0,1,0,-2][bar],110),2.4,'sine',.05);if(i%8==5)tone(nt([12,13,15,10][bar],220),.5,'triangle',.018);return}if(m=='wereld'){const r=[0,3,-2,-4,2,-5][S?stopAt(S.at).a:0],ch=[[0,7,12,15],[-4,3,8,12],[3,10,15,19],[-2,5,10,14]][bar];tone(nt(ch[i%4]+r,220),.7,'triangle',.028);if(i%16==0)tone(nt(ch[0]+r,55),2.6,'sine',.06);return}
  const r=[0,0,-4,-2][bar],k=m=='gevecht'?.035:.045;if(i%4==0)tone(130,.14,'sine',.16,38);if(i%8==4)tone(220,.09,'square',.03,70);tone(nt(r+(i%8==6?12:0),55),.12,'sawtooth',k);if(m!='gevecht'||i%2==0)tone(nt(r+[0,3,7,12,15,12,7,3][i%8],220),.11,'square',.017);if(m!='gevecht'&&i%16==0)tone(nt(r+[12,15,8,10][bar],220),1.3,'sawtooth',.03)},T)};
+/* geluid alvast klaarzetten na het laden: aanmaken tijdens de eerste tik gaf een hapering van 0,1 tot 0,5 s */
+const mkCtx=()=>{try{ctx??=new(window.AudioContext||webkitAudioContext)()}catch{}};(window.requestIdleCallback||(f=>setTimeout(f,300)))(mkCtx,{timeout:900});
 addEventListener('pointerdown',()=>{try{ctx??=new(window.AudioContext||webkitAudioContext)();ctx.resume()}catch{}if(!mmode&&S?.mon.length&&!B)music('wereld')},{passive:true});
 /* ---------- schermen ---------- */
 const hide=()=>{const o=$('#ov');o.style.display='none';o.innerHTML=''};

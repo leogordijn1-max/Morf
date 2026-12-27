@@ -1,0 +1,54 @@
+/** Regels voor je eigen Morfjes: kracht, dubbele, evolutie. Geen weergave. */
+import { DAAD_TEKST, ELEMENT, EVO_DAAD, EVO_LEVEL, SOORT, SOORTEN, type Daad, type Element, type SoortId } from '../data/morfjes.ts';
+
+export interface Morf { id: number; sp: SoortId; lv: number; glans: boolean; ster: number; aantal: number; daden: Record<Daad, number> }
+export interface Verzameling { mon: Morf[]; team: number[]; gezien: Partial<Record<SoortId, 1>>; gevangen: Partial<Record<SoortId, 1>>; volgendId: number }
+
+export const nieuweVerzameling = (): Verzameling => ({ mon: [], team: [], gezien: {}, gevangen: {}, volgendId: 1 });
+export const maakMorf = (v: Verzameling, sp: SoortId, lv: number, glans = false): Morf => ({ id: v.volgendId++, sp, lv, glans, ster: 0, aantal: 1, daden: { par: 0, brk: 0, oer: 0, win: 0, perf: 0 } });
+const factor = (m: Pick<Morf, 'glans' | 'ster'>) => (m.glans ? 1.1 : 1) * (1 + m.ster * 0.07);
+export const maxLeven = (m: Pick<Morf, 'sp' | 'lv' | 'glans' | 'ster'>) => Math.round((SOORT[m.sp].hp + m.lv * 6) * factor(m));
+export const aanval = (m: Pick<Morf, 'sp' | 'lv' | 'glans' | 'ster'>) => (SOORT[m.sp].atk + m.lv * 1.5) * factor(m);
+export const naam = (m: Pick<Morf, 'sp' | 'glans'>) => SOORT[m.sp].naam + (m.glans ? ' ✦' : '');
+export const effectief = (a: Element, d: Element) => (ELEMENT[a].sterkTegen.includes(d) ? 1.6 : ELEMENT[d].sterkTegen.includes(a) ? 0.65 : 1);
+export const teamVan = (v: Verzameling) => v.team.map((id) => v.mon.find((m) => m.id === id)).filter((m): m is Morf => !!m);
+
+/** Voegt een Morfje toe; een dubbele komt op de stapel. Geeft het Morfje terug dat je nu hebt. */
+export function voegToe(v: Verzameling, m: Morf): Morf {
+  v.gezien[m.sp] = v.gevangen[m.sp] = 1;
+  const oud = v.mon.find((x) => x !== m && x.sp === m.sp && x.glans === m.glans);
+  if (oud) { oud.aantal += m.aantal; oud.lv = Math.max(oud.lv, m.lv); return oud; }
+  v.mon.push(m);
+  if (v.team.length < 3) v.team.push(m.id);
+  return m;
+}
+export interface EvoEis { naar: SoortId; eisen: { tekst: string; nu: number; nodig: number }[] }
+export function evoEis(m: Morf): EvoEis | null {
+  const d = SOORT[m.sp];
+  if (d.fase === 2) return null;
+  const lv = EVO_LEVEL[d.fase][d.el], eisen = [{ tekst: 'Level ' + lv, nu: m.lv, nodig: lv }];
+  if (d.fase) { const [k, n] = EVO_DAAD[d.el]; eisen.push({ tekst: `${n} ${DAAD_TEKST[k]}`, nu: m.daden[k], nodig: n }); }
+  return { naar: SOORTEN[SOORTEN.indexOf(m.sp) + 1]!, eisen };
+}
+export const kanEvolueren = (m: Morf) => evoEis(m)?.eisen.every((e) => e.nu >= e.nodig) ?? false;
+/** Heb je er meer, dan evolueert er een en blijft de rest. */
+export function evolueer(v: Verzameling, m: Morf): Morf {
+  const eis = evoEis(m);
+  if (!eis || !kanEvolueren(m)) return m;
+  const plek = v.team.indexOf(m.id), nieuw: Morf = { ...m, id: v.volgendId++, sp: eis.naar, aantal: 1, daden: { ...m.daden } };
+  if (m.aantal > 1) { m.aantal--; nieuw.ster = 0; } else v.mon = v.mon.filter((x) => x !== m);
+  const team = v.team.slice(), o = voegToe(v, nieuw);
+  v.team = team;
+  if (plek >= 0) v.team[plek] = o.id;
+  v.team = [...new Set(v.team)];
+  return o;
+}
+/** Het hele team groeit mee tot een maximum, zodat grinden niet nodig is. */
+export function groei(v: Verzameling, tot: number): string[] {
+  const op: string[] = [];
+  for (const m of v.mon) {
+    const inTeam = v.team.includes(m.id), max = tot + (inTeam ? 0 : -2);
+    if (m.lv < max) { m.lv += max - m.lv > 3 ? 2 : 1; if (inTeam) op.push(`${SOORT[m.sp].naam} is nu level ${m.lv}`); }
+  }
+  return op;
+}

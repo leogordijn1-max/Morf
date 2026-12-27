@@ -1,0 +1,13 @@
+// Kleine besturing voor headless Chrome (CDP) zonder extra pakketten. Gebruikt door bosbot.mjs.
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+export const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function chroom(poort) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'bosbot-')), p = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${poort}`, `--user-data-dir=${map}`, '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
+  let t; for (let i = 0; i < 60 && !t; i++) { await slaap(200); try { t = (await (await fetch(`http://127.0.0.1:${poort}/json`)).json()).find((x) => x.type === 'page'); } catch { /* nog niet klaar */ } }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id = 0; const wacht = {}, fouten = [];
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) wacht[m.id]?.(m); else if (m.method === 'Runtime.exceptionThrown') fouten.push(m.params.exceptionDetails.exception?.description?.slice(0, 400)); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) fouten.push(m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 700)); };
+  const C = (method, params = {}) => new Promise((r) => { wacht[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  const js = async (x) => { const r = await C('Runtime.evaluate', { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw Error(JSON.stringify(r.result.exceptionDetails).slice(0, 600)); return r.result.result.value; };
+  await C('Runtime.enable'); await C('Page.enable');
+  return { C, js, fouten, maat: (w, h, s = 2) => C('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: s, mobile: true }), ga: (u) => C('Page.navigate', { url: u }), foto: async (f) => fs.writeFileSync(f, Buffer.from((await C('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')), toets: (code, aan) => C('Input.dispatchKeyEvent', { type: aan ? 'keyDown' : 'keyUp', code, key: code }), tik: async (x, y) => { await C('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await C('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); }, dicht: async () => { ws.close(); p.kill(); await slaap(400); try { fs.rmSync(map, { recursive: true, force: true }); } catch { /* Chrome ruimt nog op */ } } };
+}
