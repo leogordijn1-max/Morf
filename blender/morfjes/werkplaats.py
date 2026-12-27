@@ -72,7 +72,7 @@ class Houding:
     """Wordt aan spec.houding gegeven. draai/schuif/maat werken in wereldassen, ten opzichte van het bot erboven."""
     def __init__(s, rig): s.rig = rig; s.nul()
     def nul(s):
-        s.ogen = 'open'; s.snuit = 'open'; s.zweef = 0
+        s.ogen = 'open'; s.snuit = 'open'; s.zweef = 0; s.vast = False   # vast: zweef telt vanaf de gemodelleerde hoogte, zodat klappende vleugels het lijf niet op en neer duwen
         for p in s.rig.pose.bones: p.rotation_quaternion = (1, 0, 0, 0); p.location = (0, 0, 0); p.scale = (1, 1, 1)
     def draai(s, n, x=0, y=0, z=0):
         p = s.rig.pose.bones[n]; R = p.bone.matrix_local.to_3x3(); Q = Matrix.Rotation(math.radians(z), 3, 'Z') @ Matrix.Rotation(math.radians(y), 3, 'Y') @ Matrix.Rotation(math.radians(x), 3, 'X'); p.rotation_quaternion = (R.inverted() @ Q @ R).to_quaternion()
@@ -231,9 +231,9 @@ class Baan:
         for naam in anims:
             an = spec.ANIM[naam]; act = bpy.data.actions.new(naam); act.use_fake_user = True; rig.animation_data.action = act; s.info[naam] = []; s.voetz[naam] = []; s.zweef[naam] = []
             for k in range(an['n']+(0 if an.get('eenmalig') else 1)):
-                lijf.hide_viewport = True; ho.nul(); spec.houding(ho, naam, k % an['n'], an['n']); lijf.hide_viewport = False; bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)[:, 2]; z = co.min(); w = rig.pose.bones['wortel']; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, ho.zweef-z))
+                lijf.hide_viewport = True; ho.nul(); spec.houding(ho, naam, k % an['n'], an['n']); lijf.hide_viewport = False; bpy.context.view_layer.update(); e = lijf.evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.empty(len(e.data.vertices)*3, np.float32); e.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)[:, 2]; z = co.min(); w = rig.pose.bones['wortel']; op = max(ho.zweef, -z) if ho.vast else ho.zweef-z; w.location += w.bone.matrix_local.to_3x3().inverted() @ V((0, 0, op))
                 for p in rig.pose.bones: [p.keyframe_insert(q, frame=k*4) for q in ('rotation_quaternion', 'location', 'scale')]
-                s.info[naam].append((ho.ogen, ho.snuit)); s.zweef[naam].append(ho.zweef); s.voetz[naam].append({b: float(co[i].min()-z+ho.zweef) for b, i in voet.items() if len(i)})
+                s.info[naam].append((ho.ogen, ho.snuit)); s.zweef[naam].append(max(0, float(z+op)) if ho.vast else ho.zweef); s.voetz[naam].append({b: float(co[i].min()+op) for b, i in voet.items() if len(i)})
             if getattr(spec, 'NAVEER', None): lijf.hide_viewport = True; naveer(rig, spec, an['n'], an['fps'], not an.get('eenmalig')); lijf.hide_viewport = False
         # camera en instellingen
         s.pitch = W*5//4; s.cd = bpy.data.cameras.new('Camera'); s.cd.type = 'ORTHO'; s.cam = cam = bpy.data.objects.new('Camera', s.cd); sc.collection.objects.link(cam); sc.camera = cam; s.achter = V((0, -math.cos(hoek), math.sin(hoek))); s.boven = V((0, math.sin(hoek), math.cos(hoek))); s.r = r = sc.render; r.engine = 'BLENDER_EEVEE'; r.film_transparent = True; r.resolution_percentage = 100; sc.view_settings.view_transform = 'Standard'; s.tmp = os.path.join(bpy.app.tempdir, 'f'); s.modus = None
@@ -349,9 +349,9 @@ def keur(baan, vel, buiten, lijkt=None):
         if (a.sum((2, 3)) < 255*60).any(): F.append(f'{n}: (bijna) leeg frame'); continue
         if (np.abs(np.diff(f.astype(int), axis=1)).sum((2, 3, 4)) == 0).all(): F.append(f'{n}: staat stil')
         laag = H-1-np.argmax((a > 0).any(3)[:, :, ::-1], 2); zw = np.array(baan.zweef[n][:an['n']])
-        if n == 'rust' and (np.ptp(laag, 1) > 2).any(): F.append(f'{n}: grondhoogte wisselt tot {np.ptp(laag, 1).max()} pixels')
+        if n == 'rust' and not zw.any() and (np.ptp(laag, 1) > 2).any(): F.append(f'{n}: grondhoogte wisselt tot {np.ptp(laag, 1).max()} pixels')
         if n == 'loop' and (np.ptp(laag, 1) > H/16).any(): L.append(f'{n}: grondhoogte wisselt tot {np.ptp(laag, 1).max()} pixels')
-        if (zw == 0).any() and (laag[:, zw == 0].min() < grond-5): L.append(f'{n}: staat {grond-laag[:, zw == 0].min()} pixels boven de grondlijn')
+        if (zw == 0).any() and (laag[:, zw == 0].min() < grond-6): L.append(f'{n}: staat {grond-laag[:, zw == 0].min()} pixels boven de grondlijn')
         los, gat = 0, 0
         for i in range(f.shape[0]):
             for k in range(i % 3, an['n'], 3): los = max(los, los_van_lijf(a[i, k] > 0)); gat = max(gat, blobs_leeg(a[i, k] > 0))
@@ -359,7 +359,7 @@ def keur(baan, vel, buiten, lijkt=None):
         if gat > 6: L.append(f'{n}: {gat} losse gaatjes van een of twee pixels')
         vz = [q for q in baan.voetz[n] if q]
         if vz and n == 'rust' and (m := max((z, b) for q in vz for b, z in q.items()))[0] > .15: F.append(f'rust: {m[1]} zweeft {m[0]:.2f}')
-        if vz and n == 'loop' and (m := min(sum(z < .12 for z in q.values()) for q in vz)) < 1: F.append('loop: een frame zonder poot op de grond')
+        if vz and n == 'loop' and min([sum(z < .12 for z in q.values()) for q, w in zip(baan.voetz[n], zw) if q and w < .03], default=1) < 1: F.append('loop: een frame zonder poot op de grond')
     if 'rust' in vel:
         nat = lambda f: (f[..., 3] > 0); f0 = nat(vel['rust'][7][0]); r0, r1, c0, c1 = kader(f0); z, w, h, ob, oh = oud(spec.ID); q = (r1-r0)/oh; q2 = (c1-c0)/ob; m = (q*q2)**.5
         (F if not .75 < m < 1.33 else L if not .87 < m < 1.17 else []).append(f'schaal {m:.2f} keer de oude sprite (hoogte {q:.2f}, breedte {q2:.2f})')

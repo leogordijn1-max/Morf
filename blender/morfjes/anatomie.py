@@ -115,7 +115,7 @@ def ogen(m, x, z, breed, hoog, draai=.45, uit=-.03, scheef=0, bot='kop'):
 class Viervoeter:
     """Vos, wolf, hert, schildpad: alles op vier poten. Geef de gewrichten van de linkerkant.
     borst, heup, nek, kop, kruin: (y, z). voor en achter: vier punten (x, y, z): schouder/heup, elleboog/knie, pols/hak, teen.
-    buik: hoogte van de onderkant van het lijf. gang: 'draf' (licht, schuine paren) of 'stap' (zwaar, vier tellen).
+    buik: hoogte van de onderkant van het lijf. gang: 'draf' (licht, schuine paren), 'stap' (zwaar, vier tellen) of 'hop' (kikker: springt).
     zwaar 0..1: minder stuiteren en springen, meer gewicht. aanval: 'sprong', 'ram' of 'stamp'. winst: 'sprong', 'steiger' of 'brul'. slaap: 'plat' of 'opgerold'.
     kin: hoogte van de kopbasis in de slaap."""
     def __init__(s, borst, heup, nek, kop, kruin, voor, achter, buik, gang='draf', zwaar=0, stap=None, til=None, aanval='sprong', winst='sprong', slaap='plat', kin=.5, extra=None):
@@ -135,6 +135,9 @@ class Viervoeter:
         d, L, z, Z = h.draai, s.L, s.zwaar, 1-.6*s.zwaar; f = k/n*math.tau; t = k/max(1, n-1)
         if naam == 'rust':                                # ademen, om zich heen kijken, knipperen
             a = (1-c_(2*f))/2; u = k/n; h.schuif('lijf', z=-.022*L*(1-a)); h.maat('borst', 1+.025*a, 1, 1+.02*a); q = K(u, (.18, 0), (.32, 1), (.46, 1), (.56, 0), (.66, -.8), (.8, -.8), (.94, 0)); d('nek', z=9*q, x=-1.5*a); d('kop', z=15*q, y=5*q, x=1.5*a); s.poten(h); b = round(n*.13), round(n*.6); h.ogen = 'dicht' if k in b else 'half' if k == b[1]-1 else 'open'
+        elif naam == 'loop' and s.gang == 'hop':          # inveren, afzetten met de achterpoten, landen op de voorpoten
+            u = k/n; q = K(u, (0, -.8), (.14, -1), (.3, .55), (.48, 1), (.68, .35), (.8, -.35), (1, -.8)); r = max(0, q); h.zweef = .75*L*Z*r; h.schuif('lijf', z=.24*L*min(0, q)); d('lijf', x=K(u, (0, 0), (.14, 5), (.32, -16), (.5, -3), (.7, 12), (.85, 5), (1, 0))); d('nek', x=K(u, (0, 0), (.32, 8), (.7, -8), (1, 0)))
+            v = (0, L*K(u, (0, 0), (.14, .1), (.34, .25), (.55, -.2), (.74, -.3), (1, 0)), .3*L*r); a = (0, L*K(u, (0, 0), (.14, 0), (.34, .75), (.52, .6), (.76, -.05), (1, 0)), .16*L*r); s.poten(h, (v, v), (a, a), (15*r,)*2, (K(u, (.14, 0), (.34, 55), (.6, 25), (.78, 0)),)*2)
         elif naam == 'loop':
             u = k/n; duty = .56 if s.gang == 'draf' else .7
             def stap(q): q %= 1; return V((0, s.stap*(q/duty-.5), 0)) if q < duty else V((0, s.stap*(.5-(r := (q-duty)/(1-duty))*r*(3-2*r)), s.til*s_(r*math.pi)))
@@ -186,6 +189,131 @@ class Rob:
             w = (k/n*2) % 1; q = K(w, (0, -.6), (.2, .5), (.45, 1), (.7, .4), (.88, -.3), (1, -.6)); r = max(0, q); h.zweef = .75*u*Z*r; e = 1+.09*q; h.maat('wortel', 1/e**.5, 1/e**.5, e); d('romp', x=-15*r); d('borst', x=-7*r); d('kop', x=8*r, y=(6 if k < n/2 else -6)*r); d('heup', x=15*r); d('staart', x=17*r); d('staarteind', x=14*s_(2*f)); kl = s_(4*f); p('vin', y=-38*r-10*kl*r+4, z=-12*r); p('vintip', y=-14*r+18*kl*r); h.ogen = 'blij'; h.snuit = 'groot'
         elif naam == 'slaap':                             # laat zich zakken, kop op de vinnen, staart eromheen
             a = (1-c_(f))/2; dy, dz = s.borst[0]-s.kop[0], s.kop[1]-s.borst[1]; L = math.hypot(dy, dz); g = math.degrees(math.atan2(dz, dy)-math.asin(max(-.95, min(.95, (s.slaapkop-s.borst[1])/L)))); d('borst', x=g-a, z=-24); d('kop', x=-g+6, y=6, z=-20); d('heup', z=34); d('staart', z=38); d('staarteind', z=30); p('vin', x=-g*.8, z=-20); h.maat('romp', 1+.03*a, 1, 1+.04*a); h.maat('heup', 1+.03*a, 1, 1+.04*a); h.ogen = 'dicht'; h.snuit = 'dicht'
+
+def stap(q, lengte, til, duty=.6):
+    """Voetbaan van een stap, q = 0..1: eerst staan en naar achteren schuiven, dan optillen en naar voren."""
+    q %= 1; return V((0, lengte*(q/duty-.5), 0)) if q < duty else V((0, lengte*(.5-(r := (q-duty)/(1-duty))*r*(3-2*r)), til*s_(r*math.pi)))
+def vleugels(h, BOT, hoek, vouw=0, naam='vleugel', draai=0, slag=.45):
+    """Beide vleugels (keten 'vleugel.L' vanaf het lijf naar de punt). hoek: graden omhoog; vouw 0..1: naar achteren tegen het lijf; draai: voorrand omlaag. De punten volgen met 'slag'."""
+    for i, b in enumerate(schakels(BOT, naam+'.L')): h.paar(b[:-2], y=-hoek*(1 if i == 0 else slag), z=(72 if i == 0 else 14)*vouw, x=draai if i == 0 else 0)
+def slaan(t, n=1, fase=0): return s_(t*math.tau*n+fase)+.28*s_(2*(t*math.tau*n+fase))      # vleugelslag: sneller omlaag dan omhoog
+CAMERA = (0, -32, -80, -138, 180, 138, 80, 32)            # voor DRAAIMEE: een plat onderdeel dat in het voorvlak (xz) getekend is, blijft zo in elke richting naar de camera kijken (rook, wind, halo, maan)
+
+class Tweevoeter:
+    """Vogel, ridder, reus. Punten (y, z): bekken, borst, nek, kop, kruin. been: heup, knie, enkel, teen (x, y, z) links.
+    arm: schouder, elleboog, pols, hand (x, y, z) of None. vleugel: 3 of 4 punten vanaf de rug naar de punt, of None. Vogelknie buigt vanzelf goed: zet de middelste punt waar hij in het ontwerp zit.
+    zwaar 0..1. aanval: 'duik' (vogel: springt en stoot toe), 'sla' (om en om met de armen), 'stamp' (beide armen omlaag). winst: 'fladder', 'juich' of 'brul'. slaapvleugel: (hoek, vouw) in de slaap; negatief is omlaag."""
+    def __init__(s, bekken, borst, nek, kop, kruin, been, arm=None, vleugel=None, zwaar=0, pas=None, til=None, aanval='duik', winst='fladder', slaapvleugel=(-55, .3), extra=None):
+        s.zwaar, s.aanval, s.winst, s.arm, s.vleugel, s.sv = zwaar, aanval, winst, arm, vleugel, slaapvleugel; s.been = [V(p) for p in been]; s.L = s.been[0].z; s.bekken = bekken; s.pas = pas or s.L*.6; s.til = til or s.L*.22; t = lambda p: tuple(p); b = s.been
+        s.BOT = {'wortel': ((0, 0, 0), (0, 0, .5), None), 'lijf': ((0, *bekken), (0, *borst), 'wortel'), 'borst': ((0, *borst), (0, *nek), 'lijf'), 'nek': ((0, *nek), (0, *kop), 'borst'), 'kop': ((0, *kop), (0, *kruin), 'nek'), 'dij.L': (t(b[0]), t(b[1]), 'lijf'), 'scheen.L': (t(b[1]), t(b[2]), 'dij.L'), 'voet.L': (t(b[2]), t(b[3]), 'scheen.L')}
+        if arm: a = [t(p) for p in arm]; s.BOT |= {'boven.L': (a[0], a[1], 'borst'), 'onder.L': (a[1], a[2], 'boven.L'), 'hand.L': (a[2], a[3], 'onder.L')}
+        if vleugel: s.BOT |= keten('vleugel.L', [t(p) for p in vleugel], 'borst')
+        s.BOT |= extra or {}; spiegel(s.BOT); s.VOETEN = ['voet.L', 'voet.R']; u = (b[2]-b[0]).normalized(); q = b[1]-b[0]; q = q-u*q.dot(u); s.pool = q.normalized() if q.length > .04 else V((0, -1, 0))
+    def benen(s, h, l=(0, 0, 0), r=(0, 0, 0), pl=0, pr=0):
+        for (x, z), a, p in zip(kant, (l, r), (pl, pr)): h.been('dij'+z, 'scheen'+z, 'voet'+z, zij(x, s.been[2]+V(a)), zij(x, s.pool), p)
+    def armen(s, h, x=0, y=0, z=0, elleboog=0, beide=True):
+        """x: naar voren (negatief) of achteren; y: van het lijf af omhoog; elleboog: buigen naar voren."""
+        if s.arm: h.paar('boven', x=x, y=-y, z=z); h.paar('onder', x=-elleboog)
+    def beweeg(s, h, naam, k, n):
+        d, L, Z = h.draai, s.L, 1-.6*s.zwaar; f = k/n*math.tau; t = k/max(1, n-1); u = k/n; W = bool(s.vleugel); vl = lambda g, v=0, dr=0: W and vleugels(h, s.BOT, g, v, draai=dr)
+        if naam == 'rust':
+            a = (1-c_(2*f))/2; h.schuif('lijf', z=-.03*L*(1-a)); h.maat('borst', 1+.02*a, 1+.02*a, 1+.015*a); q = K(u, (.18, 0), (.3, 1), (.46, 1), (.54, 0), (.66, -.8), (.8, -.8), (.92, 0)); d('nek', z=9*q); d('kop', z=16*q, y=6*q, x=2*a); s.armen(h, x=-2*a, y=3*a, elleboog=3*a); vl(3*a+2*s_(f)); s.benen(h); b = round(n*.13), round(n*.6); h.ogen = 'dicht' if k in b else 'half' if k == b[1]-1 else 'open'
+        elif naam == 'loop':
+            h.schuif('lijf', x=.05*L*s.zwaar*s_(f), z=L*(.045*c_(2*f+.4)-.05)); d('lijf', x=3+4*(1-s.zwaar), z=-6*s_(f), y=3*s_(f)); d('borst', z=11*s_(f), y=-2*s_(f)); d('nek', x=-3, z=-4*s_(f)); d('kop', x=4*Z*s_(2*f), z=-1*s_(f)); vl(6+9*Z*s_(2*f), .15)
+            A, B = stap(u, s.pas, s.til), stap(u+.5, s.pas, s.til); s.benen(h, A, B, 28*(A.z/s.til), 28*(B.z/s.til))
+            if s.arm: g = 24*(1-.35*s.zwaar); [(d('boven'+z, x=x*g*c_(f), y=-x*4), d('onder'+z, x=-14-8*x*c_(f))) for x, z in kant]
+        elif naam == 'aanval' and s.aanval == 'duik':
+            y = L*K(t, (0, 0), (.22, .35), (.5, -.9), (.64, -1.5), (.8, -1), (1, 0)); h.schuif('wortel', y=y); h.zweef = L*Z*K(t, (.22, 0), (.42, 1.0), (.58, .5), (.68, 0)); d('lijf', x=K(t, (0, 0), (.22, -12), (.42, -6), (.62, 34), (.8, 14), (1, 0))); h.schuif('lijf', z=L*K(t, (0, 0), (.22, -.28), (.38, 0), (.68, -.25), (1, 0))); d('nek', x=K(t, (0, 0), (.22, -14), (.46, -4), (.62, 16), (.85, 0))); d('kop', x=K(t, (0, 0), (.22, 10), (.62, -14), (.85, 0))); vl(K(t, (0, 0), (.22, 34), (.36, 52), (.52, -30), (.64, 20), (.8, 28), (1, 0)))
+            a = K(t, (.24, 0), (.42, 1), (.64, .3), (.74, 0)); s.benen(h, (0, .25*L*a, .3*L*a), (0, .4*L*a, .2*L*a), 35*a, 35*a); h.ogen = 'half' if t < .25 else 'open'; h.snuit = 'dicht' if t < .3 else 'groot' if t < .85 else 'open'
+        elif naam == 'aanval' and s.aanval == 'sla':      # links uithalen, rechts erachteraan
+            h.schuif('wortel', y=L*K(t, (0, 0), (.2, .12), (.45, -.4), (.72, -.6), (.85, -.45), (1, 0))); d('lijf', x=K(t, (0, 0), (.2, -5), (.4, 9), (.7, 12), (1, 0)), z=K(t, (0, 0), (.2, 14), (.42, -14), (.55, -14), (.7, 14), (1, 0))); d('borst', z=K(t, (0, 0), (.2, 22), (.42, -26), (.55, -24), (.7, 24), (1, 0))); d('kop', z=K(t, (0, 0), (.2, -26), (.42, 28), (.7, -26), (1, 0)))
+            for x, z, a, b, c in ((1, '.L', .2, .42, .62), (-1, '.R', .5, .7, .9)): d('boven'+z, x=K(t, (0, 0), (a, 42), (b, -92), (c, -40), (1, 0)), y=-x*K(t, (0, 0), (a, 30), (b, 8), (1, 0))); d('onder'+z, x=K(t, (0, 0), (a, -70), (b, -10), (c, -30), (1, 0)))
+            p1, p2 = K(t, (.2, 0), (.42, 1), (.85, 1), (1, 0)), K(t, (.45, 0), (.7, 1), (.85, .8), (1, 0)); s.benen(h, (0, -.35*L*p1+.1*L*p2, 0), (0, .2*L*p1-.2*L*p2, 0)); vl(K(t, (0, 0), (.2, 14), (.45, 34), (.72, 30), (1, 0))); h.ogen = 'half' if t < .2 else 'open'; h.snuit = 'groot' if .25 < t < .9 else 'dicht'
+        elif naam == 'aanval':                            # beide armen hoog en met een klap neer
+            g = K(t, (0, 0), (.2, -.2), (.44, 1), (.54, 1), (.66, -.6), (.82, -.4), (1, 0)); r, m = max(0, g), max(0, -g); h.schuif('wortel', y=L*K(t, (.3, 0), (.66, -.5), (.82, -.45), (1, 0))); d('lijf', x=-10*r+22*m/.6); d('borst', x=-10*r+16*m/.6); d('kop', x=-6*r-20*m/.6); h.schuif('lijf', z=L*(.03*r-.22*m/.6)); s.armen(h, x=-165*r-52*m/.6, y=14*r+8*m, elleboog=26*r+12*m); s.benen(h, (0, -.18*L*m/.6, 0), (0, .12*L*m/.6, 0)); vl(40*r-10*m); h.ogen = 'half' if t < .2 else 'open'; h.snuit = 'groot' if .3 < t < .9 else 'dicht'
+        elif naam == 'geraakt':
+            h.schuif('wortel', y=L*Z*K(t, (0, .2), (.18, .5), (.5, .35), (1, 0))); d('lijf', x=K(t, (0, -10), (.18, -20), (.48, 10), (.75, 3), (1, 0)), y=K(t, (0, 4), (.18, 9), (.45, -6), (.7, 3), (1, 0))); h.schuif('lijf', z=L*K(t, (0, 0), (.18, -.05), (.48, -.2), (1, 0))); d('nek', x=K(t, (0, -8), (.18, -14), (.48, 12), (1, 0))); d('kop', x=K(t, (0, -8), (.18, -14), (.48, 12), (1, 0)), y=K(t, (0, 8), (.18, 14), (.45, -11), (.68, 6), (1, 0))); a = K(t, (0, .6), (.2, 1), (.5, .5), (1, 0)); s.armen(h, x=-42*a, y=34*a, elleboog=50*a); vl(46*a, -.1*a); s.benen(h, (0, -.12*L*a, 0), (0, .16*L*a, 0)); h.ogen = 'knijp' if t < .6 else 'half' if t < .8 else 'open'; h.snuit = 'groot' if t < .4 else 'dicht' if t < .85 else 'open'
+        elif naam == 'winst' and s.winst == 'brul':
+            q = K(u, (0, 0), (.16, -.5), (.36, 1), (.7, 1), (.9, 0)); r, m = max(0, q), max(0, -q); d('lijf', x=-8*r+12*m); d('borst', x=-12*r+12*m); d('nek', x=-12*r); d('kop', x=-16*r+10*m, y=4*s_(4*f)*r); h.schuif('lijf', z=L*(.02*r-.14*m)); s.armen(h, x=14*r-20*m, y=48*r, elleboog=62*r); vl(38*r-6*m+4*s_(4*f)*r); s.benen(h); h.ogen = 'blij'; h.snuit = 'groot' if r > .1 else 'dicht'
+        elif naam == 'winst':                             # twee sprongen, met wapperende vleugels of de armen omhoog
+            w = (u*2) % 1; q = K(w, (0, -.6), (.2, .4), (.45, 1), (.7, .45), (.88, -.35), (1, -.6)); r = max(0, q); h.zweef = .6*L*Z*r; h.schuif('lijf', z=.26*L*min(0, q)); d('lijf', x=-8*r+6*max(0, -q), z=(10 if u < .5 else -10)*r); d('kop', x=-12*r, y=(7 if u < .5 else -7)*r); s.armen(h, x=-150*(.55+.45*q), y=18, elleboog=30*(1-r)); vl(20+34*slaan(u, 4)); s.benen(h, (0, .06*L*r, .1*L*r), (0, .12*L*r, .16*L*r), 32*r, 32*r); h.ogen = 'blij'; h.snuit = 'groot'
+        elif naam == 'slaap':                             # zakt door de knieen, kop op de borst
+            a = (1-c_(f))/2; h.schuif('lijf', z=-.62*L, y=.1*L); d('lijf', x=14); d('borst', x=12-1.5*a); h.maat('borst', 1+.03*a, 1+.03*a, 1+.02*a); d('nek', x=16); d('kop', x=22-2*a, y=8, z=10); s.armen(h, x=-34, y=4, elleboog=52); vl(s.sv[0]-2*a, s.sv[1]); s.benen(h, (.04*L, -.2*L, 0), (.04*L, -.2*L, 0)); h.ogen = 'dicht'; h.snuit = 'dicht'
+
+class Kruiper:
+    """Krab, kever, larve, rups: laag lijf met twee of meer paar poten. midden: (y, z) van het lijf; kop, kruin: (y, z) begin en eind van de kop.
+    poten: lijst van voor naar achter, elk (heup, knie, voet) links. schaar: schouder, elleboog, pols, punt links, of None (de rechter mag je met extra zelf anders maken).
+    rug: punten (y, z) van voor naar achter voor segmenten rug1, rug2, ... (rups, larve) waar een golf doorheen loopt. zwaar 0..1. aanval: 'schaar', 'ram' of 'hap'. intrek: hoe ver de kop in slaap en bij schrik naar binnen gaat. slaapschaar: graden dat de scharen in slaap omhoog blijven, zodat ze op de grond liggen."""
+    def __init__(s, midden, kop, kruin, poten, schaar=None, rug=None, zwaar=0, pas=.5, til=.22, aanval='ram', intrek=.25, golf=.1, slaapschaar=24, extra=None):
+        s.zwaar, s.pas, s.til, s.aanval, s.intrek, s.golf, s.schaar, s.slaapschaar = zwaar, pas, til, aanval, intrek, golf, schaar, slaapschaar; s.poten_ = [[V(q) for q in p] for p in poten]; t = lambda p: tuple(p); s.H = max(kruin[1], midden[1]); y, z = midden; s.buik = z
+        s.BOT = {'wortel': ((0, 0, 0), (0, 0, .5), None), 'lijf': ((0, y, z), (0, y, z+.6), 'wortel'), 'kop': ((0, *kop), (0, *kruin), 'lijf')}; s.VOETEN = []; s.pool = []
+        if rug: s.BOT |= keten('rug', [(0, *p) for p in rug], 'lijf')
+        s.R = schakels(s.BOT, 'rug')
+        for i, (a, b, c) in enumerate(s.poten_, 1):
+            o = min(s.R, key=lambda q: abs((s.BOT[q][0][1]+s.BOT[q][1][1])/2-a.y)) if s.R else 'lijf'; e = c+(c-a)*.12+V((0, -.05, 0)); e.z = max(.02, c.z*.5); s.BOT |= {f'dij{i}.L': (t(a), t(b), o), f'scheen{i}.L': (t(b), t(c), f'dij{i}.L'), f'voet{i}.L': (t(c), t(e), f'scheen{i}.L')}; s.VOETEN += [f'voet{i}.L', f'voet{i}.R']; u = (c-a).normalized(); q = b-a; q = q-u*q.dot(u); s.pool.append(q.normalized() if q.length > .03 else V((1, 0, .4)))
+        if schaar: a = [t(p) for p in schaar]; s.BOT |= {'boven.L': (a[0], a[1], 'lijf'), 'onder.L': (a[1], a[2], 'boven.L'), 'schaar.L': (a[2], a[3], 'onder.L')}
+        s.BOT |= extra or {}; spiegel(s.BOT)
+    def poten(s, h, f=None):
+        """f(i, x) geeft de verschuiving van voet i (0 = voorste) aan kant x (1 links, -1 rechts): x naar buiten, y naar achteren, z omhoog."""
+        for i, (a, b, c) in enumerate(s.poten_):
+            for x, z in kant: v = V(f(i, x)) if f else V(); h.been(f'dij{i+1}{z}', f'scheen{i+1}{z}', f'voet{i+1}{z}', zij(x, c+v), zij(x, s.pool[i]))
+    def scharen(s, h, x=0, y=0, z=0, onder=0, dicht=0):
+        """x: omhoog (negatief) of omlaag; z: naar binnen (positief) of buiten; onder: elleboog omhoog; dicht: draait de schaar zelf."""
+        if s.schaar: h.paar('boven', x=x, y=y, z=-z); h.paar('onder', x=-onder); h.paar('schaar', x=dicht)
+    def rups(s, h, k, n, hoog=1, slagen=1):               # golf door de ruggengraat, van achter naar voren
+        f = k/n*math.tau*slagen; N = max(1, len(s.R))
+        for i, b in enumerate(s.R): h.draai(b, x=hoog*s.golf*90*s_(f+i*math.tau/max(3, N)))
+    def beweeg(s, h, naam, k, n):
+        d, Z = h.draai, 1-.6*s.zwaar; H = s.H; f = k/n*math.tau; t = k/max(1, n-1); u = k/n; zak = s.buik*.45
+        if naam == 'rust':
+            a = (1-c_(2*f))/2; h.schuif('lijf', z=-.025*H*(1-a)); q = K(u, (.18, 0), (.3, 1), (.46, 1), (.54, 0), (.66, -.8), (.8, -.8), (.92, 0)); d('kop', z=13*q, y=4*q, x=1.5*a); s.scharen(h, x=-4*a, z=3*a, onder=5*a, dicht=6*a); s.rups(h, k, n, .25); s.poten(h); b = round(n*.13), round(n*.6); h.ogen = 'dicht' if k in b else 'half' if k == b[1]-1 else 'open'
+        elif naam == 'loop':                              # om en om: steeds de helft van de poten op de grond
+            h.schuif('lijf', x=.02*H*s_(f), z=H*(.018*c_(2*f)-.012)); d('lijf', y=2.5*s_(f), z=2*c_(f), x=1.2*s_(2*f)); d('kop', x=2*s_(2*f+1), z=-2*c_(f)); s.scharen(h, x=-6+5*s_(2*f), z=4*s_(f), onder=6); s.rups(h, k, n, 1); s.poten(h, lambda i, x: stap(u+.5*((i+(x < 0)) % 2), s.pas, s.til, .55))
+        elif naam == 'aanval':
+            ram = s.aanval != 'schaar'; y = H*K(t, (0, 0), (.24, .16), (.5, -.35), (.62, -.5 if ram else -.38), (.8, -.32), (1, 0)); h.schuif('wortel', y=y); d('lijf', x=K(t, (0, 0), (.24, -9), (.46, 5), (.62, 11 if ram else 7), (.82, 0), (1, 0))); h.schuif('lijf', z=H*K(t, (0, 0), (.24, -.05), (.44, .08), (.62, -.05), (1, 0))); d('kop', x=K(t, (0, 0), (.24, 14 if ram else -4), (.5, 8), (.62, -16 if ram else -6), (1, 0))); v = -y
+            if s.schaar: s.scharen(h, x=K(t, (0, 0), (.26, -62), (.42, -70), (.58, 14), (.78, 6), (1, 0)), z=K(t, (0, 0), (.26, -22), (.42, -26), (.58, 26), (.8, 12), (1, 0)), onder=K(t, (0, 0), (.26, 46), (.56, -12), (1, 0)), dicht=K(t, (0, 0), (.3, -18), (.58, 16), (1, 0)))
+            s.rups(h, k, n, K(t, (0, 0), (.24, 1.4), (.6, -1), (1, 0))); s.poten(h, lambda i, x: (0, (v if t < .3 else K(t, (.3, -.12*H), (.55, 0)))*.7, s.til*K(t, (.3, 0), (.42, .8), (.55, 0)))); h.ogen = 'half' if t < .25 else 'open'; h.snuit = 'dicht' if t < .3 else 'groot' if t < .85 else 'open'
+        elif naam == 'geraakt':
+            a = K(t, (0, .6), (.18, 1), (.5, .55), (1, 0)); h.schuif('wortel', y=.22*H*Z*a); d('lijf', x=K(t, (0, -6), (.18, -13), (.45, 5), (1, 0)), y=K(t, (0, 4), (.18, 9), (.42, -7), (.66, 4), (1, 0))); h.schuif('lijf', z=-zak*.6*K(t, (0, 0), (.18, .1), (.42, 1), (.7, .6), (1, 0))); h.schuif('kop', y=s.intrek*K(t, (0, .3), (.3, 1), (.6, .8), (1, 0))); d('kop', x=K(t, (0, -6), (.2, -8), (.45, 10), (1, 0)), y=K(t, (0, 6), (.2, 10), (.45, -8), (.7, 4), (1, 0))); s.scharen(h, x=-46*a, z=30*a, onder=40*a); s.rups(h, k, n, -1.2*a); s.poten(h, lambda i, x: (.06*H*a, -.05*H*a, 0)); h.ogen = 'knijp' if t < .6 else 'half' if t < .8 else 'open'; h.snuit = 'groot' if t < .4 else 'dicht' if t < .85 else 'open'
+        elif naam == 'winst':
+            w = (u*2) % 1; q = K(w, (0, -.6), (.22, .45), (.45, 1), (.7, .45), (.88, -.3), (1, -.6)); r = max(0, q); h.zweef = .16*H*Z*r; h.schuif('lijf', z=zak*.55*min(0, q)+.05*H*r); d('lijf', x=-9*r, y=(5 if u < .5 else -5)*r); d('kop', x=-9*r, y=(6 if u < .5 else -6)*r); s.scharen(h, x=-72-14*s_(4*f), z=-16+12*s_(4*f), onder=34, dicht=14*s_(8*f)); s.rups(h, k, n, .8, 2); s.poten(h, lambda i, x: (.03*H*r, 0, .06*H*r)); h.ogen = 'blij'; h.snuit = 'groot'
+        elif naam == 'slaap':
+            a = (1-c_(f))/2; h.schuif('lijf', z=-zak*1.35); h.maat('lijf', 1+.02*a, 1+.02*a, 1+.025*a); h.schuif('kop', y=s.intrek, z=-.05*H); d('kop', x=10-1.5*a); s.scharen(h, x=-s.slaapschaar, z=20, onder=6); s.rups(h, k, n, .15); s.poten(h, lambda i, x: (-.04*H, 0, 0)); h.ogen = 'dicht'; h.snuit = 'dicht'
+
+class Zwever:
+    """Alles wat vliegt of zweeft (vlinder, vleermuis, vis, cocon), of met hop=True een pop zonder poten die hipt. midden, borst, kop, kruin: (y, z), gemodelleerd met het laagste punt op z = 0.
+    vleugel: 3 of 4 punten links vanaf het lijf, of None. staart: punten (x, y, z) van het lijf af, wordt keten 'staart', of None. zweef: hoogte boven de grond. slagen: vleugelslagen per rustlus.
+    aanval: 'duik' of 'stoot'. In slaap zakt hij naar de grond en vouwt zijn vleugels (vouw 0..1, slaaphoek negatief is omlaag)."""
+    def __init__(s, midden, borst, kop, kruin, vleugel=None, staart=None, zweef=.5, slagen=2, uitslag=28, zwaar=0, hop=False, aanval='duik', vouw=.7, slaaphoek=-14, extra=None):
+        s.zweef, s.slagen, s.uitslag, s.zwaar, s.hop, s.aanval, s.vouw, s.vleugel, s.slaaphoek = 0 if hop else zweef, slagen, uitslag, zwaar, hop, aanval, vouw, vleugel, slaaphoek; s.H = max(kruin[1], .5)
+        s.BOT = {'wortel': ((0, 0, 0), (0, 0, .5), None), 'lijf': ((0, *midden), (0, *borst), 'wortel'), 'kop': ((0, *kop), (0, *kruin), 'lijf')}
+        if vleugel: s.BOT |= keten('vleugel.L', [tuple(p) for p in vleugel], 'lijf')
+        if staart: s.BOT |= keten('staart', [tuple(p) for p in staart], 'lijf')
+        s.BOT |= extra or {}; spiegel(s.BOT); s.VOETEN = []
+    def beweeg(s, h, naam, k, n):
+        d, H, Z = h.draai, s.H, 1-.5*s.zwaar; f = k/n*math.tau; t = k/max(1, n-1); u = k/n; B = s.BOT; W = bool(s.vleugel); vl = lambda g, v=0, dr=0: W and vleugels(h, B, g, v, draai=dr); g = s.uitslag; h.vast = not s.hop; zw = s.zweef; m = s.slagen
+        def pers(e): h.maat('wortel', 1/e**.5, 1/e**.5, e)
+        if naam == 'rust':
+            q = K(u, (.18, 0), (.3, 1), (.46, 1), (.54, 0), (.66, -.8), (.8, -.8), (.92, 0)); d('kop', z=13*q, y=5*q); b = round(n*.13), round(n*.6); h.ogen = 'dicht' if k in b else 'half' if k == b[1]-1 else 'open'
+            if s.hop: pers(1+.018*s_(2*f)); d('lijf', y=1.5*s_(f))
+            else: h.zweef = zw+.05*H*Z*s_(f); d('lijf', x=2*s_(f+1), y=1.5*s_(f)); vl(g*slaan(u, m)); deinen(h, B, 'staart', k, n, 8, 'z')
+        elif naam == 'loop':
+            if s.hop: q = K(u, (0, -.7), (.14, -1), (.32, .5), (.5, 1), (.7, .4), (.84, -.4), (1, -.7)); r = max(0, q); h.zweef = .22*H*Z*r; pers(1+.1*Z*q); d('lijf', x=6*K(u, (0, 0), (.32, 1), (.7, -.4), (1, 0)), y=3*s_(f)); d('kop', x=-5*q)
+            else: h.zweef = zw+.035*H*Z*s_(2*f); d('lijf', x=13+3*s_(2*f), y=2*s_(f)); d('kop', x=-9-2*s_(2*f)); vl(g*1.2*slaan(u, 2 if n >= 8 else 1), .08); deinen(h, B, 'staart', k, n, 17, 'z', 1, .8)
+        elif naam == 'aanval':
+            y = H*K(t, (0, 0), (.24, .22), (.5, -.35), (.64, -.52), (.82, -.3), (1, 0)); h.schuif('wortel', y=y); d('lijf', x=K(t, (0, 0), (.24, -18), (.5, 20), (.64, 28), (.82, 8), (1, 0))); d('kop', x=K(t, (0, 0), (.24, 8), (.6, -16), (1, 0))); h.zweef = max(0, zw+H*Z*(K(t, (0, 0), (.24, .1), (.4, .18), (.64, .02), (1, 0)) if not s.hop else K(t, (.2, 0), (.42, .3), (.64, 0)))); vl(K(t, (0, 0), (.24, 1.5), (.36, 1.7), (.54, -1.2), (.7, .8), (1, 0))*g, K(t, (.3, 0), (.6, .2), (1, 0))); deinen(h, B, 'staart', k, n, 22*K(t, (0, 0), (.4, 1), (1, 0)), 'z', 2)
+            if s.hop: pers(K(t, (0, 1), (.2, .84), (.4, 1.12), (.64, .88), (.8, 1.04), (1, 1)))
+            h.ogen = 'half' if t < .25 else 'open'; h.snuit = 'dicht' if t < .3 else 'groot' if t < .85 else 'open'
+        elif naam == 'geraakt':
+            a = K(t, (0, .6), (.2, 1), (.5, .5), (1, 0)); h.schuif('wortel', y=.24*H*Z*a); h.zweef = max(0, zw-.4*zw*K(t, (0, 0), (.45, 1), (1, 0))); d('lijf', x=-20*a, y=K(t, (0, 8), (.2, 15), (.45, -11), (.7, 5), (1, 0))); d('kop', x=K(t, (0, -6), (.2, -10), (.5, 10), (1, 0)), y=K(t, (0, 5), (.2, 10), (.45, -8), (1, 0))); vl(g*(1.3*a+.5*s_(4*math.tau*t)*(1-t)), .1*a); deinen(h, B, 'staart', k, n, 18*a, 'z', 2)
+            if s.hop: pers(1-.09*a)
+            h.ogen = 'knijp' if t < .6 else 'half' if t < .8 else 'open'; h.snuit = 'groot' if t < .4 else 'dicht' if t < .85 else 'open'
+        elif naam == 'winst':
+            w = (u*2) % 1; q = K(w, (0, -.6), (.22, .45), (.45, 1), (.7, .45), (.88, -.3), (1, -.6)); r = max(0, q); h.zweef = max(0, zw+.2*H*Z*(r if s.hop else .5+.5*q)); d('lijf', x=-9*r, y=(8 if u < .5 else -8)*r); d('kop', x=-8*r, y=(6 if u < .5 else -6)*r); vl(g*1.3*slaan(u, 4 if n >= 12 else 2)+8); deinen(h, B, 'staart', k, n, 18, 'z', 2)
+            if s.hop: pers(1+.1*Z*q)
+            h.ogen = 'blij'; h.snuit = 'groot'
+        elif naam == 'slaap':
+            a = (1-c_(f))/2; h.vast = False; h.zweef = 0; d('lijf', x=6, y=3); d('kop', x=16-2*a, y=7); h.maat('lijf', 1+.025*a, 1+.025*a, 1+.02*a); vl(s.slaaphoek-3*a, s.vouw); deinen(h, B, 'staart', k, n, 2.5, 'z'); h.ogen = 'dicht'; h.snuit = 'dicht'
 
 def deinen(h, BOT, naam, k, n, graden=6, as_='y', slagen=1, fase=.7, begin=0):
     """Golf door een keten, elke schakel iets later: staart, manen, wier, takken. Telt op bij wat er al staat."""
