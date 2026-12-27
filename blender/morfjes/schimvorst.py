@@ -4,7 +4,7 @@ from vonkkuiken import plak, tussen, beide
 from mompel import oor, vleermuisvleugel, OORSTAND
 ID, NAAM = 'schimvorst', 'Schimvorst'
 FRAME = (168, 176); PXU = 18.5; VOET = 24; GROND = 1; HOEK = 17; HOOGTE, BREEDTE = 6.4, 6.6; LOS = 260
-KLEUR = dict(huid='090114 1c0730 2d0d46 45206a 6b3a90', kraag='210836 642380 9a48c1 bb7cd4 e2c4ee', manen='160427 33134e 54297a 7440a0 9a62c4', vlies='210527 4e1b6a 7f0f76 931282 b1158d', zoom='4a0c50 b5168d ea37a7 ff4fbc ff9ade', roze='210527 510a5a 7f0f76 b1158d cf2398', goud='4a2430 a06a50 d09a78 f0c498 ffeccc', steen='510a5a cf2398 ea37a7 ff6ac8 ffd8f4', rook='3a1260 64209a 7c2cb8 9240d0 b56cf0', klauw='2d0d46 b37d7c e0b8a4 f4e8e4 ffffff', neus='090114 160427 210836 3b1557 642380') | oogkleuren('160427', 'ff6ac8')
+KLEUR = dict(huid='090114 1c0730 2d0d46 45206a 6b3a90', kraag='210836 642380 9a48c1 bb7cd4 e2c4ee', manen='160427 33134e 54297a 7440a0 9a62c4', vlies='210527 4e1b6a 7f0f76 931282 b1158d', rib='090114 210835 2a0a40 33134e 3c1758', zoom='4a0c50 b5168d ea37a7 ff4fbc ff9ade', roze='210527 510a5a 7f0f76 b1158d cf2398', goud='4a2430 a06a50 d09a78 f0c498 ffeccc', steen='510a5a cf2398 ea37a7 ff6ac8 ffd8f4', rook='3a1260 64209a 7c2cb8 9240d0 b56cf0', klauw='2d0d46 b37d7c e0b8a4 f4e8e4 ffffff', neus='090114 160427 210836 3b1557 642380') | oogkleuren('160427', 'ff6ac8')
 TOON = (.36, .6, .95); HUID = 'huid'; LIJN = DRAADKLEUR = '090114'; PLOOI = .3; ZACHT = ('kraag', 'manen'); DRAAD = (); DRADEN = []; NAAD = [('kraag', ('huid', 'manen')), ('goud', ('huid', 'vlies', 'kraag', 'manen')), ('klauw', ('huid',)), ('huid', ('vlies', 'zoom')), ('manen', ('vlies', 'zoom'))]; GEWICHT = dict(goud=1.35, steen=1.4, klauw=1.4, zoom=1.15)
 globals().update(oogset('streng', '160427', 'ffd8f4', 'ea37a7', 'ff6ac8', 'ffd8f4'))
 OOGPATROON = OOGPATROON | dict(open=['NNN...', 'DDDNN.', 'DWWDDN', '.DDDD.'], half=['......', 'NNNNN.', 'DWWDDN', '.DDD..'], dicht=['......', 'C....C', 'CC..CC', '.CCCC.'], blij=['.CCCC.', 'CC..CC', 'C....C', '......'])
@@ -63,13 +63,13 @@ def bouw(m):
         m.bol('huid', 'dij'+z, zij(x, (.43, -.02, .95)), (.18, .26, .13), n=14, extra=.1); [pluk(m, 'klauw', 'dij'+z, zij(x, (.43+i*.12, -.22, .98)), zij(x, (.43+i*.14, -.42, .74)), .065, .9, op=(0, -1, 0), extra=-.08, zak=0) for i in (-1, 0, 1)]
         # mantelvleugel: gescheurde rand, gaten en een gouden boog langs de bovenkant
         A = [(-.75, .02), (-.2, -.16), (.35, -.12), (.72, .42), (1.4, .5), (2.0, .12), (2.36, -.6), (2.66, -1.65)]
-        af, B = vleermuisvleugel(m, x, z, SCH, A, [(2.36, -1.12), (2.2, -1.36), (2.3, -2.0), (2.16, -2.75), (1.9, -2.05), (1.7, -1.8), (1.6, -2.4), (1.34, -3.1), (1.12, -2.35), (.94, -2.0), (.82, -2.45), (.56, -2.9), (.42, -2.15), (.24, -1.75), (.1, -2.05), (-.06, -1.5), (-.2, -1.2), (-.42, -1.4), (-.5, -.85)], [(-.78, -.5)], bol=-.05, botkleur=None, zoomdik=.07, pols=3, strak=True,
-                                 gaten=[[(1.7, -.5), (1.82, -.66), (1.78, -.88), (1.62, -.84), (1.56, -.64)], [(1.12, -1.1), (1.24, -1.22), (1.18, -1.42), (1.06, -1.32)], [(2.06, -.22), (2.14, -.3), (2.08, -.44), (2.0, -.34)]])
+        af, B = vleermuisvleugel(m, x, z, SCH, A, [(2.36, -1.12), (2.2, -1.36), (2.3, -2.0), (2.16, -2.75), (1.9, -2.05), (1.7, -1.8), (1.6, -2.4), (1.34, -3.1), (1.12, -2.35), (.94, -2.0), (.82, -2.45), (.56, -2.9), (.42, -2.15), (.24, -1.75), (.1, -2.05), (-.06, -1.5), (-.2, -1.2), (-.42, -1.4), (-.5, -.85)], [(-.78, -.5)], bol=-.05, botkleur=None, zoomdik=.07, pols=3, strak=True, rib='rib',
+                                 gaten=[[(1.7, -.5), (1.82, -.66), (1.78, -.88), (1.62, -.84), (1.56, -.64)], [(1.38, -1.1), (1.5, -1.22), (1.44, -1.42), (1.32, -1.32)], [(2.06, -.22), (2.14, -.3), (2.08, -.44), (2.0, -.34)]])
         P = [(p.x, p.y) for p in glad([(*p, 0) for p in A[:-1]], 16)]; m.buis('goud', B, [af(*p, 0) for p in P], [.05, .06, .07, .085, .09, .09, .1, .1, .09, .085, .08, .075, .07, .06, .05, .02], 8, op=(0, 1, 0), extra=.05)
         m.buis('huid', B, [af(*p, 0) for p in A[-3:]], [.05, .07, .02], 8, op=(0, 1, 0), extra=.15)
         lok(m, 'goud', B[0], [af(*p, 0) for p in ((.68, .25), (.55, .55), (.72, .62))], .1, .9, .3, .8, op=(0, 1, 0), extra=.1)
         for p in ((1.05, .34), (1.45, .28)): lok(m, 'goud', B[1], [af(*q, 0) for q in (p, (p[0]+.1, p[1]-.2), (p[0]-.02, p[1]-.42))], .07, .9, .3, .8, op=(0, 1, 0), extra=.05)
-        X = .95; m.buis('goud', 'hanger'+z, [af(X, .3, 0), af(X, .0, 0), af(X, -.25, 0)], [.045]*3, 6, op=(0, 1, 0), extra=.05); plak(m, 'steen', 'hanger'+z, [(X, -.2), (X+.13, -.45), (X, -.78), (X-.13, -.45)], .1, res=.1, extra=.05, af=af)
+        X = .95; m.buis('goud', 'hanger'+z, [af(X, .3, 0), af(X, .0, 0), af(X, -.25, 0)], [(.045, .1)]*3, 6, op=(0, 1, 0), extra=.05); plak(m, 'steen', 'hanger'+z, [(X, -.2), (X+.13, -.45), (X, -.78), (X-.13, -.45)], .1, res=.1, extra=.05, af=af)
     for q, y, r, P in ROOK: lok(m, 'rook', [q+'s1', q+'s2'], [(a, y, b) for a, b in P], r, .55, .38, .12, op=(0, 1, 0), n=30, extra=[-.12+.16*s_(i/29*math.pi) for i in range(30)], punt=.028)
 ANIM = dict(STANDAARD, rust=dict(n=16, fps=8, richtingen=8), winst=dict(n=12, fps=10))
 def houding(h, naam, k, n):
