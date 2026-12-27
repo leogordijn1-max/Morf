@@ -54,7 +54,7 @@ export class Figuur {
   private readonly m: ShaderMaterial; private readonly s1: ShaderMaterial; private readonly s2: ShaderMaterial;
   private t = Math.random() * 3; private anim: AnimNaam = 'rust'; private eenmaal = 0; richting = 0; spiegel = false;
   /** hoogte boven de grond (sprong, zweven) */ hoog = 0; snelheid = 1; stil = false; dekking = 1;
-  private readonly loper = new Loper(); private vorig = { x: 0, z: 0, eerst: true }; private weg2 = { x: 0, z: 0 }; private voorop = { x: 0, z: 0 }; private slag = { p: 1, stand: 'uit' as 'uit' | 'op' | 'sla' | 'na', duur: 0.3, raak: 0.13, wacht: 0 };
+  private readonly loper = new Loper(); private vorig = { x: 0, z: 0, eerst: true }; private weg2 = { x: 0, z: 0 }; private voorop = { x: 0, z: 0 }; private slag = { p: 1, stand: 'uit' as 'uit' | 'op' | 'sla' | 'na', duur: 0.3, raak: 0.13, wacht: 0 }; private straks = 0;
   private vervorm = { x: 1, y: 1 }; private uitv = { t: 9, duur: 0.32, dx: 0, dz: 0 }; private tril = 0; private basis = 0;
   constructor(def: FiguurDef, glans = false) {
     this.def = def; const deel = { kaart: { value: null as Texture | null }, uit: { value: { x: 0, y: 0, z: 1, w: 1 } }, plek: { value: new Vector3() }, maat: { value: new Vector2(def.breedte, def.hoogte) }, rek: { value: new Vector2(1, 1) }, voet: { value: def.voet }, zicht: { value: 1 } }, g = gedeeld();
@@ -76,11 +76,11 @@ export class Figuur {
   speel(a: AnimNaam) { if (this.anim !== a && !this.eenmaal) { this.anim = a; if (!this.levend) this.t = 0; } }
   /** Eigen aanvalsframes als die er zijn; anders alleen een uitval. */
   aanval(dx: number, dz: number, raak = 0.13) {
-    const d = this.def.anim.aanval, s = this.slag; this.uitv = { t: 0, duur: this.duur('aanval') ?? 0.34, dx, dz }; if (!d) return;
+    this.straks = 0; const d = this.def.anim.aanval, s = this.slag; this.uitv = { t: 0, duur: this.duur('aanval') ?? 0.34, dx, dz }; if (!d) return;
     if (s.stand !== 'op') s.p = KLAAR; s.stand = 'sla'; s.raak = raak; s.duur = (raak * (s.p - KLAAR)) / (RAAK - KLAAR); this.eenmalig('aanval'); this.eenmaal = 9;
   }
   /** Haalt vast uit terwijl de ring loopt, zodat de klap precies op tijd valt. */
-  opladen(ms: number) { if (!this.def.anim.aanval || this.eenmaal) return; this.eenmalig('aanval'); this.eenmaal = 9; this.slag = { p: 0, stand: 'op', duur: Math.min(0.45, ms / 1600), raak: 0.13, wacht: ms / 1000 + 0.5 }; }
+  opladen(ms: number) { if (!this.def.anim.aanval) return; if (this.eenmaal) { this.straks = ms; return; } this.straks = 0; this.eenmalig('aanval'); this.eenmaal = 9; this.slag = { p: 0, stand: 'op', duur: Math.min(0.45, ms / 1600), raak: 0.13, wacht: ms / 1000 + 0.5 }; }
   private slaStap(dt: number) {
     const s = this.slag, na = this.duur('aanval') ?? 0.6; if (this.anim !== 'aanval') { s.stand = 'uit'; return; }
     if (s.stand === 'op') { s.p = Math.min(KLAAR, s.p + (dt / s.duur) * KLAAR); if ((s.wacht -= dt) < 0) { s.stand = 'uit'; this.eenmaal = 0; this.anim = 'rust'; } }
@@ -106,7 +106,7 @@ export class Figuur {
   zet(x: number, y: number, z: number) { this.plek.set(x, y, z); }
   werkBij(dt: number) {
     // eenmalige beelden en slapen lopen op echte tijd, lopen op afstand, vleugels op de klok
-    if (!this.stil) this.t += dt * (this.eenmaal || this.anim !== 'loop' ? 1 : this.snelheid); if (this.eenmaal && (this.eenmaal -= dt) <= 0) { this.eenmaal = 0; this.anim = 'rust'; this.t = 0; } this.slaStap(dt);
+    if (!this.stil) this.t += dt * (this.eenmaal || this.anim !== 'loop' ? 1 : this.snelheid); if (this.eenmaal && (this.eenmaal -= dt) <= 0) { this.eenmaal = 0; this.anim = 'rust'; this.t = 0; } if (this.straks > 0) { this.straks -= dt * 1000; if (!this.eenmaal && this.straks > 60) this.opladen(this.straks); } this.slaStap(dt);
     const d = this.def, V = this.vorig, G = d.anim.loop; let mx = this.plek.x - V.x, mz = this.plek.z - V.z, weg = Math.hypot(mx, mz); if (V.eerst || weg > Math.max(0.5, dt * 16)) weg = 0; V.x = this.plek.x; V.z = this.plek.z; V.eerst = false;
     let nu = this.anim, kol = 0, op = 0; const L = this.loper;
     if (this.levend && !this.eenmaal && (nu === 'loop' || nu === 'rust')) { if (weg > 1e-5) { this.weg2.x = mx / weg; this.weg2.z = mz / weg; } const was = L.loopt; if (L.stap(dt, weg, this.grootte, G, nu === 'loop')) { nu = 'loop'; kol = L.frame(G); op = L.veer(G) * 0.12 * this.grootte; } else { nu = 'rust'; if (was) this.t = 0; } } else L.loopt = false;
