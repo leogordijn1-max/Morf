@@ -1,9 +1,9 @@
 """Bouwt het Fluisterbos en schrijft alles wat de game nodig heeft naar game/public/wereld/.
 
-blender -b --factory-startup -P blender/fluisterbos/wereld.py -- <alles|held|snel> [map voor controlebeelden]
+blender -b --factory-startup -P blender/fluisterbos/wereld.py -- <alles|snel> [map voor controlebeelden]
   alles : modellen, grond, licht (Cycles), plaatsing, .blend en controlebeelden
   snel  : zonder licht bakken
-  held  : alleen de spritesheet van de hoofdpersoon (gerigd model uit blender/proef/gebied.py)
+De hoofdpersoon staat apart in blender/held/held.py.
 Coordinaten: Blender x = rechts, y = weg van de camera. In de game wordt dat (x, hoogte, -y).
 """
 import bpy, sys, os, math, json, time, numpy as np
@@ -15,37 +15,6 @@ UIT = os.path.join(ROOT, 'game', 'public', 'wereld'); os.makedirs(UIT, exist_ok=
 def bewaar(naam, a):                                     # a: rij 0 = onder
     h, w = a.shape[:2]; im = bpy.data.images.new(naam, w, h, alpha=True); p = np.ones((h, w, 4), np.float32); p[..., :a.shape[2]] = a; im.pixels.foreach_set(p.ravel()); im.filepath_raw = os.path.join(UIT, naam); im.file_format = 'PNG'; im.save(); return im
 
-# ================= held =================
-def rond(lijf):
-    """rondt de voxeldelen af, zodat het testpersonage zachter oogt; elk bot-deel blijft los"""
-    me = lijf.data; n = len(me.vertices); co = np.empty(n*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); gr = np.array([v.groups[0].group for v in me.vertices]); kl = np.empty(len(me.loops)*4, np.float32); me.color_attributes['Kleur'].data.foreach_get('color', kl); li = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li)
-    sl, inv = np.unique(np.concatenate([np.round(co*1000).astype(np.int64), gr[:, None]], 1), axis=0, return_inverse=True); inv = inv.ravel(); p = sl[:, :3]/1000.; F = inv[li].reshape(-1, 4); E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); hoofd = np.array([g.name == 'hoofd' for g in lijf.vertex_groups])[sl[:, 3]]
-    for stap in range(16):
-        som = np.zeros_like(p); t = np.zeros(len(p)); np.add.at(som, E[:, 0], p[E[:, 1]]); np.add.at(t, E[:, 0], 1); np.add.at(som, E[:, 1], p[E[:, 0]]); np.add.at(t, E[:, 1], 1); q = som/t[:, None]; w = np.where(hoofd, .55, .4 if stap < 4 else 0)[:, None]; p = p+(q-p)*w
-    m2 = bpy.data.meshes.new('rond'); m2.from_pydata(p.tolist(), [], F.tolist()); a = m2.color_attributes.new('Kleur', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', kl); m2.color_attributes.active_color = a; m2.materials.append(me.materials[0]); [setattr(f, 'use_smooth', True) for f in m2.polygons]
-    namen = [g.name for g in lijf.vertex_groups]; lijf.data = m2; lijf.vertex_groups.clear()
-    for i, nm in enumerate(namen): lijf.vertex_groups.new(name=nm).add(np.nonzero(sl[:, 3] == i)[0].tolist(), 1, 'REPLACE')
-    return m2
-
-def held_sheet():
-    src = open(os.path.join(ROOT, 'blender', 'proef', 'gebied.py'), encoding='utf-8').read(); oud = sys.argv; tmp = KIJK or bpy.app.tempdir; sys.argv = ['x', '--', 'geen', tmp]
-    g = {'__file__': os.path.join(ROOT, 'blender', 'proef', 'gebied.py'), '__name__': 'proef'}; h = "box('hoofd', (-6, 6), (-3, 5), (21, 28), haar)"; assert h in src; src = src.replace(h, "box('hoofd', (-6, 6), (0, 5), (21, 24), haar); box('hoofd', (-6, 6), (-3, 5), (24, 28), haar)")  # gezicht ook van opzij zichtbaar
-    exec(compile(src, 'gebied.py', 'exec'), g); sys.argv = oud
-    rig, lijf = g['held'](); sc = bpy.context.scene; F = 96; KOL = [('rust', k*12) for k in range(4)]+[('lopen', k*3) for k in range(8)]; hoek = math.radians(38); cam_op = Vector((0, math.sin(hoek), math.cos(hoek))); B = 2.15
-    lijf.data = rond(lijf); lijf.modifiers.active = lijf.modifiers['Skelet']
-    for r in range(8):                                    # rij r: kijkrichting r*45 graden, 0 = naar de camera, daarna naar rechts
-        for k, (act, f) in enumerate(KOL):
-            rig.rotation_euler.z = r*math.pi/4; g['pose'](rig, act, f); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); e = lijf.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, depsgraph=dg); o = bpy.data.objects.new('p', me); o.matrix_world = e.matrix_world.copy(); o.location += Vector(((k-5.5)*B, 0, 0))+cam_op*((3.5-r)*B); sc.collection.objects.link(o)
-    lijf.hide_render = True; c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = 12*B; co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); co.rotation_euler = (math.pi/2-hoek, 0, 0); co.location = Vector((0, -math.cos(hoek), math.sin(hoek)))*30+cam_op*.72; sc.camera = co
-    s = bpy.data.lights.new('s', 'SUN'); s.energy = 3.4; s.color = (1, .93, .8); s.use_shadow = False; so = bpy.data.objects.new('s', s); so.rotation_euler = (.75, -.6, 0); sc.collection.objects.link(so)
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .56, .72, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .85
-    sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 16; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x, sc.render.resolution_y = 12*F, 8*F; sc.render.resolution_percentage = 100; sc.render.filepath = os.path.join(tmp, '_held.png'); bpy.ops.render.render(write_still=True)
-    im = bpy.data.images.load(sc.render.filepath); a = np.empty(12*F*8*F*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(8*F, 12*F, 4); m = a[..., 3] > .5; a[..., :3] = np.round(a[..., :3]*17)/17
-    rand = np.zeros_like(m)                               # donkere omtrek, zoals bij de creatures
-    for ax, d in ((0, 1), (0, -1), (1, 1), (1, -1)): rand |= np.roll(m, d, ax)
-    rand &= ~m; a[~m] = 0; a[rand] = (.13, .1, .17, 1); a[m, 3] = 1; bewaar('held.png', a); os.remove(sc.render.filepath); C = a.reshape(8, F, 12, F, 4)[..., 3]; anders = [int((np.abs(C[r, :, 4]-C[r, :, 4+k]) > .5).sum()) for r in range(8) for k in (2, 6)]; assert min(anders) > 25, ('held beweegt niet', anders); print('held klaar, bewegende pixels', min(anders), max(anders))
-
-if MODUS == 'held': bpy.ops.wm.read_factory_settings(use_empty=True); held_sheet(); sys.exit()
 
 # ================= indeling =================
 bpy.ops.wm.read_factory_settings(use_empty=True)

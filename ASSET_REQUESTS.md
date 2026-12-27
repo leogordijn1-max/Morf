@@ -23,24 +23,14 @@ Geef altijd het bestaande vel uit `px/` als voorbeeld mee, zodat het dezelfde cr
 **Volgorde van richtingen** (rijen van boven naar beneden, gezien vanaf de camera):
 voor, rechtsvoor, rechts, rechtsachter, achter, linksachter, links, linksvoor.
 
-## 1. De held (belangrijkst)
+## 1. De held (klaar)
 
-Nu staat er een testfiguur uit Blender: `game/public/wereld/held.png`.
+Het definitieve ontwerp staat in `blender/held/held_ontwerp.webp`. Het gerigde model en alle 96 frames zijn gemaakt; hier is niets meer voor nodig.
 
-### 1a. Ontwerpblad
-- `held_ontwerp.png`, 2048 x 2048, witte achtergrond mag hier wel.
-- Dezelfde figuur van voren, van opzij, van achteren en schuin van voren, rechtop, armen iets los van het lijf.
-- Kind of tiener van ongeveer 12 jaar, avontuurlijk, herkenbaar silhouet op 60 pixels hoog. Hoofd ongeveer een derde van de lengte.
-- Warm accent (sjaal, muts of rugzak) dat opvalt tegen groen gras. Vermijd groen als hoofdkleur.
-- Geen logo's en niets wat op een bestaande gamefiguur lijkt.
-
-Met alleen dit blad kan ik het 3D-model in Blender aanpassen en alle richtingen zelf renderen. **Dit is de beste route.**
-
-### 1b. Of direct een vel
-- `held.png`, **1152 x 768**, frames van **96 x 96**, 12 kolommen en 8 rijen.
-- Kolom 1 t/m 4: stilstaan en ademen. Kolom 5 t/m 12: een loopcyclus van 8 frames.
-- Eén rij per richting, in de volgorde hierboven.
-- Voetzolen op 16 pixels vanaf de onderkant. Figuur ongeveer 64 pixels hoog.
+- `game/public/wereld/held.png`, **1152 x 768**, frames van **96 x 96**, 12 kolommen en 8 rijen.
+- Kolom 1 t/m 4: stilstaan en ademen. Kolom 5 t/m 12: een loopcyclus van 8 frames. Eén rij per richting, in de volgorde hierboven.
+- Voetzolen rond 16 pixels vanaf de onderkant. Lijf ongeveer 64 pixels hoog, met de haarkrul erbij 70.
+- Kijkhoek 17 graden in plaats van 35: van hoger valt zijn gezicht weg onder het haar.
 
 ## 2. Aanval en geraakt worden
 
@@ -80,7 +70,7 @@ Creatures lopen nu altijd van opzij. Met een voor- en achterkant voelt het bos e
 
 ## 5. Bewoners voor later in het bos
 
-Alleen ontwerpbladen, zoals 1a (2048 x 2048, vier kanten):
+Alleen ontwerpbladen in dezelfde opzet als `blender/held/held_ontwerp.webp` (2048 x 2048: voor, opzij, achter, schuin voor):
 
 1. `npc_oma_mos.png`: oude kruidenzoekster met een grote mand. Rustig en een beetje geheimzinnig.
 2. `npc_rivaal.png`: kind van dezelfde leeftijd als de held, zelfverzekerd, koele kleuren.
