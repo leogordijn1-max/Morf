@@ -1,0 +1,447 @@
+[
+ {
+  "starter": "kooltje",
+  "scherm": "360x800",
+  "profiel": "laag",
+  "orde": "berken,kring,ruine",
+  "wild": 1,
+  "wildGewonnen": 1,
+  "breuk": [
+   true,
+   true,
+   true
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 9.7,
+     "beurten": 2,
+     "breuken": 1,
+     "parades": 1,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "smeulvos6",
+      "sprietje5",
+      "sterrups5"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 20,
+     "beurten": 4,
+     "breuken": 1,
+     "parades": 4,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "smeulvos6",
+      "sprietje5",
+      "sterrups5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 19,
+   "G": 3,
+   "M": 0
+  },
+  "vrijLopen": 1.7,
+  "eersteVangst": 12.4,
+  "groeilicht": 70,
+  "evolutie": 72.7,
+  "baasBegint": 145.9,
+  "baasVerslagen": 170.9,
+  "einde": 179,
+  "wereld": {
+   "n": 7800,
+   "fps": 58,
+   "boven33ms": 35,
+   "langste": 467
+  },
+  "gevecht": {
+   "n": 2050,
+   "fps": 55,
+   "boven33ms": 26,
+   "langste": 384
+  },
+  "log": [],
+  "fouten": []
+ },
+ {
+  "starter": "drupsel",
+  "scherm": "360x800",
+  "profiel": "laag",
+  "orde": "kring,ruine,berken",
+  "wild": 1,
+  "wildGewonnen": 1,
+  "breuk": [
+   true,
+   true,
+   true
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 15.5,
+     "beurten": 4,
+     "breuken": 1,
+     "parades": 2,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "drupsel5",
+      "sprietje5"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 31.6,
+     "beurten": 7,
+     "breuken": 1,
+     "parades": 7,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "plonsotter6",
+      "sprietje5",
+      "klinklarf5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 29,
+   "G": 4,
+   "M": 0
+  },
+  "vrijLopen": 1.6,
+  "eersteVangst": 12.2,
+  "groeilicht": 78,
+  "evolutie": 80.9,
+  "baasBegint": 139.9,
+  "baasVerslagen": 176.5,
+  "einde": 184.9,
+  "wereld": {
+   "n": 7242,
+   "fps": 56,
+   "boven33ms": 49,
+   "langste": 583
+  },
+  "gevecht": {
+   "n": 3190,
+   "fps": 57,
+   "boven33ms": 23,
+   "langste": 466
+  },
+  "log": [],
+  "fouten": []
+ },
+ {
+  "starter": "sprietje",
+  "scherm": "360x800",
+  "profiel": "laag",
+  "orde": "ruine,berken,kring",
+  "wild": 1,
+  "wildGewonnen": 1,
+  "breuk": [
+   true,
+   true,
+   true
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 16.2,
+     "beurten": 4,
+     "breuken": 1,
+     "parades": 2,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "sprietje4",
+      "klinklarf5"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 29.1,
+     "beurten": 6,
+     "breuken": 2,
+     "parades": 7,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "knopbeer6",
+      "klinklarf5",
+      "gifvisje5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 33,
+   "G": 3,
+   "M": 0
+  },
+  "vrijLopen": 1.7,
+  "eersteVangst": 24.1,
+  "groeilicht": 80.2,
+  "evolutie": 82.9,
+  "baasBegint": 147.2,
+  "baasVerslagen": 181.2,
+  "einde": 189.5,
+  "wereld": {
+   "n": 7750,
+   "fps": 57,
+   "boven33ms": 41,
+   "langste": 467
+  },
+  "gevecht": {
+   "n": 3012,
+   "fps": 57,
+   "boven33ms": 30,
+   "langste": 400
+  },
+  "log": [],
+  "fouten": []
+ },
+ {
+  "starter": "kooltje",
+  "scherm": "390x844",
+  "profiel": "midden",
+  "orde": "kring,berken,ruine",
+  "wild": 0,
+  "wildGewonnen": 0,
+  "breuk": [
+   true,
+   true
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 12.9,
+     "beurten": 3,
+     "breuken": 1,
+     "parades": 0,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "smeulvos6",
+      "sprietje5",
+      "sterrups5"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 24.9,
+     "beurten": 5,
+     "breuken": 1,
+     "parades": 4,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "smeulvos6",
+      "sprietje5",
+      "sterrups5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 11,
+   "G": 8,
+   "M": 5
+  },
+  "vrijLopen": 1.7,
+  "eersteVangst": 25.4,
+  "groeilicht": 66.1,
+  "evolutie": 69,
+  "baasBegint": 136,
+  "baasVerslagen": 165.9,
+  "einde": 174.9,
+  "wereld": {
+   "n": 8053,
+   "fps": 57,
+   "boven33ms": 15,
+   "langste": 850
+  },
+  "gevecht": {
+   "n": 2032,
+   "fps": 58,
+   "boven33ms": 13,
+   "langste": 50
+  },
+  "log": [],
+  "fouten": []
+ },
+ {
+  "starter": "drupsel",
+  "scherm": "390x844",
+  "profiel": "midden",
+  "orde": "berken,ruine,kring",
+  "wild": 1,
+  "wildGewonnen": 1,
+  "breuk": [
+   true,
+   true,
+   true
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 26.7,
+     "beurten": 7,
+     "breuken": 1,
+     "parades": 1,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "drupsel5",
+      "sprietje5",
+      "klinklarf5"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 54.9,
+     "beurten": 14,
+     "breuken": 2,
+     "parades": 5,
+     "rampRaak": 2,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "plonsotter6",
+      "sprietje5",
+      "klinklarf5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 25,
+   "G": 25,
+   "M": 13
+  },
+  "vrijLopen": 1.7,
+  "eersteVangst": 12.8,
+  "groeilicht": 86.6,
+  "evolutie": 89.5,
+  "baasBegint": 152.8,
+  "baasVerslagen": 212.7,
+  "einde": 221.3,
+  "wereld": {
+   "n": 7071,
+   "fps": 57,
+   "boven33ms": 25,
+   "langste": 800
+  },
+  "gevecht": {
+   "n": 5594,
+   "fps": 58,
+   "boven33ms": 34,
+   "langste": 135
+  },
+  "log": [],
+  "fouten": []
+ },
+ {
+  "starter": "sprietje",
+  "scherm": "390x844",
+  "profiel": "midden",
+  "orde": "ruine,kring,berken",
+  "wild": 1,
+  "wildGewonnen": 1,
+  "breuk": [
+   true,
+   true,
+   false
+  ],
+  "verhaal": {
+   "wachter": [
+    {
+     "uit": "gewonnen",
+     "sec": 28.3,
+     "beurten": 7,
+     "breuken": 1,
+     "parades": 3,
+     "rampRaak": 0,
+     "hulp": false,
+     "moeilijkheid": 1,
+     "team": [
+      "sprietje3"
+     ]
+    }
+   ],
+   "vorst": [
+    {
+     "uit": "gewonnen",
+     "sec": 49.8,
+     "beurten": 11,
+     "breuken": 0,
+     "parades": 6,
+     "rampRaak": 4,
+     "hulp": false,
+     "moeilijkheid": 0.9,
+     "team": [
+      "knopbeer6",
+      "klinklarf5",
+      "sterrups5"
+     ]
+    }
+   ]
+  },
+  "oordeel": {
+   "P": 21,
+   "G": 19,
+   "M": 13
+  },
+  "vrijLopen": 1.7,
+  "eersteVangst": 80.4,
+  "groeilicht": 92.3,
+  "evolutie": 95.1,
+  "baasBegint": 161.7,
+  "baasVerslagen": 216.4,
+  "einde": 222.5,
+  "wereld": {
+   "n": 7639,
+   "fps": 57,
+   "boven33ms": 16,
+   "langste": 933
+  },
+  "gevecht": {
+   "n": 5052,
+   "fps": 57,
+   "boven33ms": 37,
+   "langste": 167
+  },
+  "log": [],
+  "fouten": []
+ }
+]
