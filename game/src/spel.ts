@@ -1,5 +1,5 @@
 /** Knoopt alles aan elkaar: verkennen, volger, wilde Morfjes, vangen, vechten en het verhaal van het Fluisterbos. */
-import { Color, Vector3, type Scene } from 'three';
+import { type Color, Vector3, type Scene } from 'three';
 import { KARAKTER, KLEUREN, SOORT, type SoortId } from './data/morfjes.ts';
 import { HELD, MORFJE } from './data/figuren.ts';
 import { SLUIPSNELHEID, SLUIPZONE, UITLEG, Wild, type Aard } from './logica/gedrag.ts';
@@ -14,7 +14,9 @@ import type { Invoer } from './invoer.ts';
 import type { Camera } from './beeld/camera.ts';
 import type { Effecten } from './beeld/effecten.ts';
 import { Figuur } from './beeld/figuur.ts';
-import { MIST_DAG, MIST_NACHT, U } from './beeld/gedeeld.ts';
+import { U } from './beeld/gedeeld.ts';
+import { KEUZES } from './beeld/kwaliteit.ts';
+import { Leven } from './beeld/leven.ts';
 import { Lichtje } from './beeld/sfeer.ts';
 import { GevechtToneel, gevechtsmaat, wacht } from './beeld/toneel.ts';
 import type { Wereld } from './beeld/wereld.ts';
@@ -28,10 +30,10 @@ export class Spel {
   stand: Spelstand; readonly held = new Figuur(HELD); readonly volger: Figuur; wilden: WildPaar[] = [];
   /** vrij = rondlopen, bezig = verhaal of gevecht */ modus: 'titel' | 'vrij' | 'bezig' = 'titel';
   x: number; z: number; vx = 0; vz = 0; private stil = 0; private stapT = 0; private readonly vz2 = new Volgpad(); private nachtDoel = 0; private zeker = 5; private waterD = 9; private waterT = 0; private onder: Wild | null = null;
-  private readonly w: Wereld; private readonly veld: Veld; private readonly c: Camera; private readonly s: Scherm; private readonly g: Geluid; private readonly i: Invoer; private readonly e: Effecten; private readonly scene: Scene;
+  private readonly w: Wereld; private readonly veld: Veld; private readonly c: Camera; private readonly s: Scherm; private readonly g: Geluid; private readonly i: Invoer; private readonly e: Effecten; private readonly scene: Scene; private readonly leven: Leven; /** laat zien welk profiel nu echt draait */ beeldNaam = () => 'auto';
   private readonly lichten: Record<Licht, Lichtje>; private readonly kapjes: { x: number; z: number; aan: number }[]; private kapT = 0; private readonly deksel; private readonly kei; private readonly wortels; private readonly wachter: Figuur; private readonly vorst: Figuur; private keiT = 0; private poortT = 0; private instelling: (s: Spelstand, meten: boolean) => void; meten = false;
   constructor(o: { scene: Scene; wereld: Wereld; camera: Camera; scherm: Scherm; geluid: Geluid; invoer: Invoer; effecten: Effecten; stand: Spelstand; instelling: (s: Spelstand, meten: boolean) => void }) {
-    this.scene = o.scene; this.w = o.wereld; this.veld = o.wereld.veld; this.c = o.camera; this.s = o.scherm; this.g = o.geluid; this.i = o.invoer; this.e = o.effecten; this.stand = o.stand; this.instelling = o.instelling; this.x = this.stand.x; this.z = this.stand.z;
+    this.scene = o.scene; this.w = o.wereld; this.veld = o.wereld.veld; this.c = o.camera; this.s = o.scherm; this.g = o.geluid; this.i = o.invoer; this.e = o.effecten; this.stand = o.stand; this.instelling = o.instelling; this.leven = new Leven(this.e, this.w.water, this.veld); { const I = this.w.info.inst, rij = (n: string, k: string, s: number, r: number) => (I[n] ?? []).map((p) => [p[0], p[1] + 0.4, p[2] + 0.3, k, s * Math.min(1, p[3] + 0.3), r] as [number, number, number, string, number, number]); this.leven.zetVast([[0, this.veld.terrein(0, -53) + 1, -52.6, '#7dffd0', 0.9, 3.2], ...rij('kristal1', '#a07bff', 0.8, 2.6), ...rij('kristal2', '#a98cff', 0.6, 2.1), ...(I.lantaarn ?? []).map((p) => [p[0], p[1] + 0.9, p[2] + 0.45, '#ffc46a', 0.95, 2.9] as [number, number, number, string, number, number]), ...rij('glimK', '#4fe0c0', 0.5, 1.8), ...rij('glimP', '#b48cff', 0.55, 2)]); } this.x = this.stand.x; this.z = this.stand.z;
     if (!this.veld.vrij(this.x, this.z)) { this.x = 0; this.z = -4.4; }
     const erbij = (f: Figuur) => { this.scene.add(f.groep); return f; }; erbij(this.held); this.volger = erbij(new Figuur(MORFJE.sprietje)); this.volger.dekking = 0;
     const P = this.w.info.plekken; this.lichten = { kring: new Lichtje(), ruine: new Lichtje(), berken: new Lichtje() }; for (const l of Object.values(this.lichten)) this.scene.add(l.mesh);
@@ -54,7 +56,7 @@ export class Spel {
   }
   private poortOpen(meteen: boolean) { this.veld.blok = this.veld.blok.filter((b) => b.id !== 'poort'); if (meteen) this.wortels.toon(false); else this.poortT = 0.001; }
   async begin(sp: SoortId | null) {
-    if (sp) { this.stand = { ...nieuw(), geluidUit: this.stand.geluidUit, licht: this.stand.licht }; voegToe(this.stand.verz, maakMorf(this.stand.verz, sp, 3)); }
+    if (sp) { this.stand = { ...nieuw(), geluidUit: this.stand.geluidUit, licht: this.stand.licht, kwaliteit: this.stand.kwaliteit ?? 'auto' }; voegToe(this.stand.verz, maakMorf(this.stand.verz, sp, 3)); }
     this.nieuweVolger(); this.modus = 'bezig'; this.g.muziek(this.op.fase === 'ontwaakt' ? 'dreiging' : 'wereld'); await wacht(500);
     if (sp) { this.e.uiteen(this.voor(this.volger), GROEN, 22); this.volger.plof(0.6, 1.5); await wacht(500); await this.s.praat('', ['Vannacht viel er een ster in het bos. Sindsdien is het hier stil. Té stil.', 'Sleep met je duim om te lopen. Loop langs het pad naar de grote boom in het noorden.'], undefined); }
     this.vrij(); this.bewaar();
@@ -78,9 +80,15 @@ export class Spel {
     if (this.modus !== 'titel') this.wildStap(dt, vrij, snel);
     this.verhaal(dt, vrij); if (vrij) { this.acties(); this.pijl(); if ((this.zeker -= dt) < 0) { this.zeker = 5; this.bewaar(); } } else this.s.wijs(null);
     for (const f of [H, this.volger, this.wachter, this.vorst]) { f.groep.visible = f.dekking > 0.01; if (f.groep.visible) f.werkBij(dt); }
-    U.speler.value.copy(H.plek); U.nacht.value += (this.nachtDoel - U.nacht.value) * (1 - Math.exp(-dt * 1.1)); U.mist.value.copy(MIST_DAG).lerp(MIST_NACHT, U.nacht.value); (this.scene.background as Color).copy(U.mist.value); U.wind.value = 1 + U.nacht.value * 0.5;
+    U.speler.value.copy(H.plek); U.nacht.value += (this.nachtDoel - U.nacht.value) * (1 - Math.exp(-dt * 1.1)); (this.scene.background as Color).copy(U.mist.value); U.wind.value = 1 + U.nacht.value * 0.5; this.raakWereld(dt);
     this.c.doel.set(this.x, y, this.z); this.c.zoomDoel = this.onder ? 0.84 : 1;
     if ((this.waterT -= dt) < 0) { this.waterT = 0.4; let d = 11; for (const R of [1.5, 3, 5, 7.5, 10]) for (let h = 0; h < 6.2; h += 0.785) if (d > R && v.water(this.x + Math.cos(h) * R, this.z + Math.sin(h) * R)) d = R; this.waterD = d; } this.g.omgeving(dt, this.waterD, this.modus === 'vrij' && U.nacht.value < 0.4);
+  }
+  /** Wie er rondloopt laat sporen na in gras, water en licht. */
+  private raakWereld(dt: number) {
+    const L = this.leven, m = teamVan(this.stand.verz)[0]; L.begin(); if (this.held.dekking > 0.3) L.figuur(this.held, null, dt); if (m && this.modus !== 'titel') L.figuur(this.volger, SOORT[m.sp].el, dt);
+    for (const { w, f } of this.wilden) if (f.groep.visible) L.figuur(f, SOORT[w.sp].el, dt, { zwemt: w.aard === 'zwemmer' && U.gevecht.value < 0.3 }); if (this.wachter.groep.visible && this.bij(-11, -19.9, 16)) L.figuur(this.wachter, null, dt); if (this.vorst.groep.visible) L.figuur(this.vorst, null, dt);
+    for (const l of Object.values(this.lichten)) if (l.sterkte > 0.05 && this.bij(l.plek.x, l.plek.z, 18)) L.licht(l.plek.x, l.plek.y - 0.5, l.plek.z, '#6ff0c4', l.sterkte * 0.9, 3); L.gloeiers(dt, this.x, this.z); L.beek(dt, this.x, this.z);
   }
   private loopVolger(dt: number, snel: number) {
     const f = this.volger, p = this.vz2; if (this.modus === 'titel' || U.gevecht.value > 0.02) return;
@@ -117,7 +125,7 @@ export class Spel {
     this.bezig(); const F = o.vijand, eigen = this.volger, m = teamVan(this.stand.verz)[0]!, [ax, az] = o.bij ?? this.arena(this.x, this.z), ay = this.veld.hoogte(ax, az), start = { x: F.plek.x, y: F.plek.y, z: F.plek.z, g: F.grootte }, mij = { x: this.vz2.x, z: this.vz2.z }, gE = eigen.grootte;
     this.s.gevechtOpen(); this.g.muziek(o.baas ? 'baas' : 'gevecht'); const t = new GevechtToneel(this.s, this.g, this.c, this.e, eigen, F, (aan) => { if (aan && o.baas) this.nachtDoel = 1; }), b = new Gevecht(teamVan(this.stand.verz), { vijand: { sp: o.sp, lv: o.lv, ...(o.naam ? { naam: o.naam } : {}) }, baas: !!o.baas, trap: o.trap, moeilijkheid: this.stand.moeilijkheid }, t);
     this.s.toonKnoppen(b); this.c.tijdGevecht = o.baas ? 1.5 : 1.15; this.c.naarGevecht(new Vector3(ax, ay, az), (this.s.onderHoogte - this.s.bovenHoogte) / 2 + 6); F.gevecht = eigen.gevecht = true; F.spiegel = false; F.richting = 7; eigen.spiegel = true; eigen.richting = 1; F.hoog = eigen.hoog = 0; F.stil = false; F.donker = 0;
-    const vx = ax + 1.0, vz = az - 1.5, ex = ax - 0.98, ez = az + 0.9, t0 = performance.now(), D = this.c.tijdGevecht * 1000, vy = this.veld.hoogte(vx, vz), ey = this.veld.hoogte(ex, ez), gv = gevechtsmaat(SOORT[o.sp].fase, !!o.baas), ge = gevechtsmaat(SOORT[m.sp].fase, false); F.speel('loop'); eigen.speel('loop');
+    U.tegen.value.set(ax + 1.0, ay, az - 1.5); const vx = ax + 1.0, vz = az - 1.5, ex = ax - 0.98, ez = az + 0.9, t0 = performance.now(), D = this.c.tijdGevecht * 1000, vy = this.veld.hoogte(vx, vz), ey = this.veld.hoogte(ex, ez), gv = gevechtsmaat(SOORT[o.sp].fase, !!o.baas), ge = gevechtsmaat(SOORT[m.sp].fase, false); F.speel('loop'); eigen.speel('loop');
     await new Promise<void>((r) => { const stap = () => { const k = Math.min(1, (performance.now() - t0) / D), e = k * k * (3 - 2 * k); F.zet(start.x + (vx - start.x) * e, start.y + (vy - start.y) * e + Math.sin(e * Math.PI) * 0.5, start.z + (vz - start.z) * e); eigen.zet(mij.x + (ex - mij.x) * e, ey * e + this.veld.hoogte(mij.x, mij.z) * (1 - e) + Math.sin(e * Math.PI) * 0.5, mij.z + (ez - mij.z) * e); F.grootte = start.g + (gv - start.g) * e; eigen.grootte = gE + (ge - gE) * e; this.held.dekking = Math.max(0, 1 - k * 2.2); if (k < 1) requestAnimationFrame(stap); else r(); }; stap(); });
     F.speel('rust'); eigen.speel('rust'); this.e.stof(F.plek, '#b9a27c', 10); this.c.schud(o.baas ? 0.5 : 0.2);
     if (!this.op.uitleg.vecht) { this.op.uitleg.vecht = 1; await this.s.praat('', ['Elke klap is een ring. Tik als de gekleurde ring precies op de witte cirkel zit.', 'Valt hij aan, dan doe je hetzelfde. Perfect is een parade: geen schade.', 'Bovenin zie je zijn volgende zetten. Perfecte klappen breken zijn pantser, en dan verliest hij een beurt.'], m.sp); }
@@ -131,10 +139,10 @@ export class Spel {
     this.vrij(); this.bewaar();
   }
   private async menu() {
-    if (this.modus !== 'vrij' || this.s.open) return; const voor = this.stand.verz.team[0], k = await this.s.team(this.stand.verz, { ...this.stand, meten: this.meten });
-    if (k.doe === 'evo') { await this.s.evolutie(k.m, () => evolueer(this.stand.verz, k.m)); this.nieuweVolger(); } if (k.doe === 'geluid') this.stand.geluidUit = this.g.gedempt = !this.stand.geluidUit; if (k.doe === 'licht') this.stand.licht = !this.stand.licht; if (k.doe === 'meten') this.meten = !this.meten;
+    if (this.modus !== 'vrij' || this.s.open) return; const voor = this.stand.verz.team[0], k = await this.s.team(this.stand.verz, { geluidUit: this.stand.geluidUit, kwaliteit: this.beeldNaam(), meten: this.meten });
+    if (k.doe === 'evo') { await this.s.evolutie(k.m, () => evolueer(this.stand.verz, k.m)); this.nieuweVolger(); } if (k.doe === 'geluid') this.stand.geluidUit = this.g.gedempt = !this.stand.geluidUit; if (k.doe === 'kwaliteit') this.stand.kwaliteit = KEUZES[(KEUZES.indexOf(this.stand.kwaliteit ?? 'auto') + 1) % KEUZES.length]!; if (k.doe === 'meten') this.meten = !this.meten;
     if (k.doe === 'wis' && (await this.s.bericht('', 'Opnieuw beginnen?', 'Je Morfjes en voortgang in dit bos verdwijnen. Je oude Morfjes-game blijft zoals hij is.', 'Nee, terug', 'Ja, wis alles'))) { wis(); this.modus = 'bezig'; location.reload(); return; }
-    this.instelling(this.stand, this.meten); if (this.stand.verz.team[0] !== voor) this.nieuweVolger(); this.toonDoel(); this.bewaar(); if (k.doe === 'geluid' || k.doe === 'licht' || k.doe === 'meten') void this.menu();
+    this.instelling(this.stand, this.meten); if (this.stand.verz.team[0] !== voor) this.nieuweVolger(); this.toonDoel(); this.bewaar(); if (k.doe === 'geluid' || k.doe === 'kwaliteit' || k.doe === 'meten') void this.menu();
   }
 
   /* ---------- verhaal ---------- */

@@ -1,8 +1,9 @@
 /** Een bewegende pixelsprite in de 3D-wereld, met schaduw op de grond en licht van de plek waar hij staat. */
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Group, DoubleSide, Mesh, type ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import { meldKapot, type AnimNaam, type FiguurDef } from '../data/figuren.ts';
 import { draai, Loper, naarRechts } from '../logica/gang.ts';
-import { GLSL, gedeeld } from './gedeeld.ts';
+import { GLSL, maakMat } from './gedeeld.ts';
+import { SPIEGELLAAG } from './water.ts';
 import { beeld } from './wereld.ts';
 
 const cache = new Map<string, Promise<Texture>>();
@@ -10,31 +11,38 @@ export const spriteVel = (u: string) => { let t = cache.get(u); if (!t) cache.se
 const quad = () => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
 const Q = quad();
 const vs = /* glsl */ `
-uniform vec3 plek; uniform vec2 maat, rek; uniform float voet, kantel, helling; varying vec2 vUv; varying float vL, vD, vH;
+uniform vec3 plek; uniform vec2 maat, rek; uniform float voet, kantel, helling; varying vec2 vUv; varying vec3 vW, vG; varying float vL, vD, vH, vO;
 ${GLSL}
 void main(){
   vec3 p = position; float y = (p.y-voet)*maat.y*rek.y; float x = p.x*maat.x*rek.x+kantel*y; vUv = vec2(p.x+.5, p.y); vH = p.y;
-  vec3 w = plek+vec3(x, y*helling, 0.); vL = texture2D(licht, veldUv(plek.xz)).r*wolk(plek.xz); vec4 mv = viewMatrix*vec4(w, 1.); vD = -mv.z; gl_Position = projectionMatrix*mv;
+  vec3 w = plek+vec3(x, y*helling, 0.); vW = w; vec3 m = plek+vec3(0.,.1,.25); vL = (zonOp(m+vec3(0.,.35,0.))+zonOp(m+vec3(-.15,1.,0.))+zonOp(m+vec3(.15,.7,0.)))/3.*wolk(plek.xz); vO = hemel(m); vG = gloedOp(plek+vec3(0.,.4,1.)); vec4 mv = viewMatrix*vec4(w, 1.); vD = -mv.z; gl_Position = projectionMatrix*mv;
   /* iets naar voren in de diepte, zodat gras en helling de voeten niet wegsnijden */
   vec4 v2 = projectionMatrix*(mv+vec4(0.,0.,.28,0.)); gl_Position.z = v2.z/v2.w*gl_Position.w;
 }`;
 const fs = /* glsl */ `
-uniform sampler2D kaart; uniform vec4 uit; uniform vec3 flitskleur; uniform float flits, zicht, glans, donker, gloei, nat; varying vec2 vUv; varying float vL, vD, vH;
+uniform sampler2D kaart; uniform vec4 uit; uniform vec3 flitskleur; uniform float flits, zicht, glans, donker, gloei, nat; uniform vec2 texel; varying vec2 vUv; varying vec3 vW, vG; varying float vL, vD, vH, vO;
 ${GLSL}
 vec3 draai(vec3 c, float a){ const vec3 k = vec3(.57735); float s = sin(a), q = cos(a); return c*q+cross(k,c)*s+k*dot(k,c)*(1.-q); }
 void main(){
   vec4 t = texture2D(kaart, uit.xy+vec2(vUv.x, vUv.y)*uit.zw); if(t.a<.5) discard; if(zicht<.99 && dith(gl_FragCoord.xy)>zicht) discard;
   vec3 k = t.rgb; if(glans>.5){ k = max(draai(k, 2.62), 0.)*1.15; k += .25*smoothstep(.93,1.,sin(vUv.x*5.+vUv.y*7.-tijd*2.4)); }
-  vec3 z = mix(vec3(.60,.70,.80), vec3(1.10,1.04,.94), vL); z = mix(z, mix(vec3(.42,.38,.72), vec3(.74,.68,1.0), vL), nacht); z = mix(z, vec3(1.02), gevecht*.75);
-  k *= mix(z, vec3(1.15), gloei); k *= 1.-.22*(1.-smoothstep(0.,.22,vH)); k *= 1.-donker; k = mix(k, flitskleur, flits);
-  gl_FragColor = vec4(mix(k, metMist(k, vD, 0.), 1.-gevecht), 1.);
+  /* licht van de plek: koel in de schaduw, warm in de zon, met zachte bladschaduw over het lijf */
+  float zon = vL;
+#if KWAL > 1
+  zon = mix(vL, zonOp(floor(vW*29.)/29.+vec3(0.,0.,.3))*wolk(vW.xz), .45);
+#endif
+  vec3 z = mix(mix(vec3(.62,.72,.80), schaduwkleur*1.45, .45)*(.72+.34*vO), mix(vec3(1.10,1.04,.94), zonkleur*.78, .5), zon); z = mix(z, mix(vec3(.42,.38,.72), vec3(.74,.68,1.0), vL), nacht); z = mix(z, vec3(1.02), gevecht*.75);
+  k *= mix(z, vec3(1.15), gloei); k *= 1.-.26*(1.-smoothstep(0.,.20,vH)); k *= 1.-donker;
+  /* een pixel zonlicht langs de rand aan de zonkant */
+  vec2 kant = vec2(-sign(uit.z), 1.)*texel*1.5; float rand = 1.-step(.5, texture2D(kaart, uit.xy+vUv*uit.zw+kant).a); k += rand*mix(zonkleur*(.05+.30*zon), vec3(.20,.20,.52), nacht)*(.35+k)*(1.-donker)*(1.-gloei*.6); k += t.rgb*vG*.7+rand*vG*.16; k = mix(k, flitskleur, flits);
+  gl_FragColor = vec4(mix(k, metMist(k, vD, vec3(vW.x, vW.y+.5, vW.z)), 1.-gevecht), 1.);
   #include <colorspace_fragment>
 }`;
 const schaduwVs = /* glsl */ `
 uniform vec3 plek; uniform vec2 maat, rek; uniform float voet, hoog, rond; varying vec2 vUv; varying float vL;
 ${GLSL}
 void main(){
-  vec3 p = position; vUv = vec2(p.x+.5, p.y); vL = texture2D(licht, veldUv(plek.xz)).r*wolk(plek.xz); float y = (p.y-voet)*maat.y; vec3 w = plek; w.y -= hoog;
+  vec3 p = position; vUv = vec2(p.x+.5, p.y); vL = zonOp(plek+vec3(.1,.12,0.))*wolk(plek.xz); float y = (p.y-voet)*maat.y; vec3 w = plek; w.y -= hoog;
   if(rond>.5) w += vec3(p.x*maat.x*.82, .05, -(p.y-.5)*maat.x*.40); else w += vec3(p.x*maat.x*rek.x+y*.62, .07, -y*.52);
   gl_Position = projectionMatrix*viewMatrix*vec4(w, 1.); gl_Position.z -= .0012*gl_Position.w;
 }`;
@@ -42,7 +50,7 @@ const schaduwFs = /* glsl */ `
 uniform sampler2D kaart; uniform vec4 uit; uniform float rond, zicht; varying vec2 vUv; varying float vL;
 ${GLSL}
 void main(){
-  float a; if(rond>.5){ a = (1.-smoothstep(.55,1.,length(vUv-.5)*2.))*.42; } else { if(texture2D(kaart, uit.xy+vUv*uit.zw).a<.5) discard; a = .34*smoothstep(.35,.8,vL)*(1.-nacht*.7); }
+  float a; if(rond>.5){ float e = length(vUv-.5)*2.; a = (1.-smoothstep(.25,1.,e))*.34+(1.-smoothstep(.15,.55,e))*.30; } else { if(texture2D(kaart, uit.xy+vUv*uit.zw).a<.5) discard; a = .46*smoothstep(.15,.75,vL)*(1.-nacht*.7); }
   gl_FragColor = vec4(.02,.06,.09, a*zicht);
 }`;
 
@@ -57,15 +65,15 @@ export class Figuur {
   private readonly loper = new Loper(); private vorig = { x: 0, z: 0, eerst: true }; private weg2 = { x: 0, z: 0 }; private voorop = { x: 0, z: 0 }; private slag = { p: 1, stand: 'uit' as 'uit' | 'op' | 'sla' | 'na', duur: 0.3, raak: 0.13, wacht: 0 }; private straks = 0;
   private vervorm = { x: 1, y: 1 }; private uitv = { t: 9, duur: 0.32, dx: 0, dz: 0 }; private tril = 0; private basis = 0;
   constructor(def: FiguurDef, glans = false) {
-    this.def = def; const deel = { kaart: { value: null as Texture | null }, uit: { value: { x: 0, y: 0, z: 1, w: 1 } }, plek: { value: new Vector3() }, maat: { value: new Vector2(def.breedte, def.hoogte) }, rek: { value: new Vector2(1, 1) }, voet: { value: def.voet }, zicht: { value: 1 } }, g = gedeeld();
-    this.m = new ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { ...g, ...deel, kantel: { value: 0 }, flits: { value: 0 }, flitskleur: { value: new Color(1, 1, 1) }, glans: { value: glans ? 1 : 0 }, donker: { value: 0 }, gloei: { value: 0 }, nat: { value: 0 } } });
-    const sch = (rond: number) => new ShaderMaterial({ vertexShader: schaduwVs, fragmentShader: schaduwFs, uniforms: { ...g, ...deel, hoog: { value: 0 }, rond: { value: rond } }, transparent: true, depthWrite: false });
+    this.def = def; const deel = { kaart: { value: null as Texture | null }, uit: { value: { x: 0, y: 0, z: 1, w: 1 } }, plek: { value: new Vector3() }, maat: { value: new Vector2(def.breedte, def.hoogte) }, rek: { value: new Vector2(1, 1) }, voet: { value: def.voet }, zicht: { value: 1 } };
+    this.m = maakMat({ vertexShader: vs, fragmentShader: fs, side: DoubleSide, uniforms: { ...deel, texel: { value: new Vector2(0.001, 0.001) }, kantel: { value: 0 }, flits: { value: 0 }, flitskleur: { value: new Color(1, 1, 1) }, glans: { value: glans ? 1 : 0 }, donker: { value: 0 }, gloei: { value: 0 }, nat: { value: 0 } } });
+    const sch = (rond: number) => maakMat({ vertexShader: schaduwVs, fragmentShader: schaduwFs, uniforms: { ...deel, hoog: { value: 0 }, rond: { value: rond } }, transparent: true, depthWrite: false });
     this.s1 = sch(1); this.s2 = sch(0);
-    const a = new Mesh(Q, this.s1), b = new Mesh(Q, this.s2), c = new Mesh(Q, this.m); a.renderOrder = 3; b.renderOrder = 3; c.renderOrder = 4; for (const x of [a, b, c]) { x.frustumCulled = false; this.groep.add(x); }
+    const a = new Mesh(Q, this.s1), b = new Mesh(Q, this.s2), c = new Mesh(Q, this.m); a.renderOrder = 3; b.renderOrder = 3; c.renderOrder = 4; c.layers.enable(SPIEGELLAAG); for (const x of [a, b, c]) { x.frustumCulled = false; this.groep.add(x); }
     this.groep.visible = false; void this.laad(def);
   }
   private async laad(d: FiguurDef) { let t: Texture; try { t = await spriteVel(d.bestand); } catch (e) { if (!d.reserve) throw e; meldKapot(d); if (this.def === d) { const k = this.grootte; this.wissel(d.reserve, this.m.uniforms.glans!.value > 0.5); this.grootte = k; } return; }
-    if (this.def !== d) return; this.m.uniforms.kaart!.value = t; this.s1.uniforms.kaart!.value = t; this.s2.uniforms.kaart!.value = t; this.groep.visible = true; }
+    if (this.def !== d) return; this.m.uniforms.kaart!.value = t; { const b = t.image as { width: number; height: number }; this.m.uniforms.texel!.value.set(1 / b.width, 1 / b.height); } this.s1.uniforms.kaart!.value = t; this.s2.uniforms.kaart!.value = t; this.groep.visible = true; }
   wissel(d: FiguurDef, glans = false) { this.def = d; this.m.uniforms.maat!.value.set(d.breedte, d.hoogte); this.m.uniforms.voet!.value = d.voet; this.s1.uniforms.voet!.value = d.voet; this.s2.uniforms.voet!.value = d.voet; this.m.uniforms.glans!.value = glans ? 1 : 0; void this.laad(d); }
   set schaduw(aan: boolean) { this.groep.children[0]!.visible = this.groep.children[1]!.visible = aan; }
   set donker(v: number) { this.m.uniforms.donker!.value = v; }

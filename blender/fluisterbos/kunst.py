@@ -13,6 +13,8 @@ BERK = [H(x) for x in ('3a3540', '6d6a6c', '9b978f', 'c4bfae', 'e0dcc8', 'f3f0de
 STEEN = [H(x) for x in ('232a35', '38424b', '525d60', '707b76', '929a8c', 'b5b9a4')]
 HOUT = [H(x) for x in ('2e1f22', '4a3029', '6d4732', '91633f', 'b58552', 'd3a86c')]
 
+DONKER = [H(x) for x in ('0d2229', '14323a', '1c4644', '27594c', '377056', '548a60', '83ab72')]
+PAARS = [H(x) for x in ('2a1f52', '46307e', '6b4bb0', '9a78dc', 'ccb0ff', 'f0e4ff')]
 S = 512; atlas = np.zeros((S, S, 4), np.float32); CEL = {}; _c = [0, 0, 0]
 def plek(naam, w, h):
     if _c[0]+w+4 > S: _c[0] = 0; _c[1] += _c[2]+4; _c[2] = 0
@@ -53,7 +55,8 @@ def sprieten(naam, w, h, n, seed, pal=GROEN, breed=1.6, bocht=.3, top=.95):
             for xx in range(int(round(x-d/2)), int(round(x+d/2))+1):
                 if 0 <= xx < w and 0 <= y < h: im[int(y), xx] = (*tint(pal, .2+(top-.25)*k+t+(.08 if xx < x else -.04)), 1)
     zet(naam, im)
-def varen(naam, seed):
+def varen(naam, seed, pal=None):
+    GROEN = pal or globals()['GROEN']
     r = np.random.default_rng(seed); w, h = 80, 56; im = np.zeros((h, w, 4), np.float32)
     for t in range(9):
         a = -2.75+2.36*t/8; l = r.uniform(34, 42)
@@ -64,6 +67,33 @@ def varen(naam, seed):
                     if int(k*60) % 3 == 0 or q < 1.3:
                         xx, yy = int(x-math.sin(a)*s*q+math.cos(a)*q*.5), int(y+math.cos(a)*s*q+math.sin(a)*q*.5)
                         if 0 <= xx < w and 0 <= yy < h: im[yy, xx] = (*tint(GROEN, .28+.5*k+(.1 if s < 0 else 0)+(-.12 if q < 1 else 0)), 1)
+    zet(naam, im)
+def hangend(naam, pal, w, h, n, seed, blad=2.2, stap=4, dun=.35):
+    """slierten die naar beneden hangen: wilgentakken, klimop en baardmos"""
+    r = np.random.default_rng(seed); im = np.zeros((h, w, 4), np.float32)
+    for i in sorted(range(n), key=lambda _: r.random()):
+        x = w*(.08+.84*(i+.5)/n)+r.uniform(-2, 2); l = h*r.uniform(.5, .98)*(1-.35*abs(x/w-.5)); fase = r.uniform(0, 6); t = r.uniform(-.1, .12)
+        for y in range(int(l)):
+            xx = x+1.6*math.sin(y*.07+fase); v = .72-.48*y/h+t
+            if 0 <= int(xx) < w: im[y, int(xx)] = (*tint(pal, v-.18), 1)
+            if y % stap == 0 and r.random() > dun*.4:
+                for s in (-1, 1):
+                    for q in range(1, int(blad*2)):
+                        a, b = int(xx+s*q*.8), y+q
+                        if 0 <= a < w and b < h: im[b, a] = (*tint(pal, v+.12-.05*q+(.08 if s < 0 else 0)), 1)
+    zet(naam, im)
+def grootblad(naam, pal, seed):
+    r = np.random.default_rng(seed); w, h = 64, 44; im = np.zeros((h, w, 4), np.float32); yy, xx = np.mgrid[0:h, 0:w]
+    for i in range(9):
+        a = -2.8+2.5*i/8+r.uniform(-.1, .1); l = r.uniform(17, 25); cx, cy = w/2+math.cos(a)*l*.62, h-3+math.sin(a)*l*.85; c, s = math.cos(a), math.sin(a); dx, dy = xx-cx, yy-cy; p, q = dx*c+dy*s, -dx*s+dy*c; m = (p/(l*.55))**2+(q/(5.6*(1-.3*np.clip(p/l, -1, 1))))**2 < 1; v = .34+.30*(1-yy/h)-.10*np.sign(q)*(1 if c > 0 else -1)+.05*(i % 2)
+        im[m] = np.concatenate([tint(pal, np.clip(v, 0, .99))[m], np.ones((m.sum(), 1))], 1); n = m & (np.abs(q) < .6); im[n] = (*tint(pal, .82), 1); n = m & ((np.abs((np.abs(q)*1.2-p) % 5) < .7)); im[n, :3] *= .86
+        for k in range(int(l*.35)): X, Y = int(w/2+c*k), int(h-1+s*k*.85); im[min(h-1, max(0, Y)), X] = (*tint(pal, .2), 1)
+    zet(naam, im)
+def strooisel(naam, seed, blad=True):
+    r = np.random.default_rng(seed); w, h = 64, 48; im = np.zeros((h, w, 4), np.float32); yy, xx = np.mgrid[0:h, 0:w]; BL = [H(x) for x in ('7a5a2c', '9c6c2e', 'b98f3c', '6f7436', 'a5552c', '5b4a2a', 'd0a848')]
+    for i in range(34 if blad else 6):
+        a, q = r.uniform(0, 6.28), math.sqrt(r.random()); x, y, h_ = w/2+math.cos(a)*q*w*.42, h/2+math.sin(a)*q*h*.40, r.uniform(0, 3.14); c, s = math.cos(h_), math.sin(h_); dx, dy = xx-x, yy-y; p, t = dx*c+dy*s, -dx*s+dy*c; kl = BL[r.integers(7)]*r.uniform(.75, 1.05)
+        l, d = (r.uniform(3, 4.6), .5) if blad else (r.uniform(12, 24), .055); m = (p/l)**2+(t/(l*d))**2 < 1; im[m] = (*(kl if blad else H('6d5238')*r.uniform(.8, 1.2)), 1); n = m & (np.abs(t) < .55) & blad; im[n, :3] *= .72; n = m & (dx-dy < -1.5); im[n, :3] = (im[n, :3]*1.18).clip(0, 1)
     zet(naam, im)
 def bloem(naam, kl, hart, seed, aar=False):
     r = np.random.default_rng(seed); w, h = 24, 32; im = np.zeros((h, w, 4), np.float32)
@@ -88,6 +118,7 @@ def vlak(naam, pal, seed, soort, w=64, h=64):
     if soort == 'schors': g = np.abs(((x+4*np.sin(y/11+seed)+3*n*4) % 9)/9-.5)*2; v = .2+.55*g*(.6+.6*n)+.1*(ruis(r, w, h, 2)-.5)
     elif soort == 'berk': v = .62+.3*n; s = (ruis(r, w, h, 7) > .66) & ((y+(ruis(r, w, h, 12)*6).astype(int)) % 6 < 2); v = np.where(s, .12, v)
     elif soort == 'steen': v = .28+.5*n+.14*(ruis(r, w, h, 2)-.5); k = np.abs(ruis(r, w, h, 14)-.5) < .025; v = np.where(k, .1, v)
+    elif soort == 'tegel': v = .46+.22*n+.12*(ruis(r, w, h, 2)-.5); k = np.abs(ruis(r, w, h, 22)-.5) < .012; v = np.where(k, .22, v)
     elif soort == 'hout': v = .42+.25*np.sin((y+3*n)/1.7)*.5+.3*(n-.4); v = np.where(y % 16 < 1, .05, v)
     elif soort == 'mos': v = .3+.6*n
     elif soort == 'ringen': d = np.hypot(x-w/2, y-h/2)+2*n; v = np.where(d > w*.46, .15, .5+.25*np.sin(d*1.5)+.15*(n-.5))
@@ -104,6 +135,9 @@ def maak_atlas(pad):
     bloem('blP', H('b98af0'), H('ffe27a'), 1, True); bloem('blW', H('f6f1e4'), H('ffc84a'), 2); bloem('blG', H('ffd451'), H('e8862f'), 3); bloem('blR', H('f0708a'), H('fff0b0'), 4); bloem('blB', H('6fc4f2'), H('fff0b0'), 6)
     vlak('schors', SCHORS, 1, 'schors'); vlak('berk', BERK, 2, 'berk'); vlak('steen', STEEN, 3, 'steen'); vlak('hout', HOUT, 4, 'hout'); vlak('mos', GROEN[1:6], 5, 'mos'); vlak('ringen', HOUT[1:], 6, 'ringen', 32, 32)
     hoed('hoedO', [H(x) for x in ('7a2c20', 'a8412a', 'd4632e', 'f0913f', 'ffc26b')], H('fff0cf')); hoed('hoedT', [H(x) for x in ('155a63', '1f8b8a', '3fc4ac', '8af0c8', 'd8ffe6')], H('f4fff4'))
+    blad_pluk('blad4', DONKER, 104, 84, 210, 14); hangend('wilg', [H(x) for x in ('1d3a2a', '2f5a34', '4d7c3a', '759a40', 'a3bb52', 'cfd874')], 72, 116, 11, 21); hangend('klimop', GROEN, 56, 64, 8, 22, 2.6, 3); hangend('baardmos', [H(x) for x in ('2f4a40', '476a52', '6a8c66', '96b183', 'c2d0a0')], 44, 60, 12, 23, 1.2, 5, .9)
+    varen('varen2', 5, TEAL); grootblad('hosta', TEAL, 31); grootblad('hosta2', GROEN, 32); strooisel('blaadjes', 41); strooisel('twijgen', 42, False); sprieten('klaver', 48, 20, 16, 43, GROEN, 2.4, .5, .9)
+    bloem('blN', H('8fb4ff'), H('f4ffff'), 7, True); hoed('hoedP', PAARS, H('fbeaff')); vlak('tegel', STEEN, 13, 'tegel'); vlak('kristal', PAARS[1:], 12, 'steen', 32, 32)
     wit = np.ones((8, 8, 4), np.float32); zet('wit', wit); lel = np.zeros((32, 32, 4), np.float32); y, x = np.mgrid[0:32, 0:32]; d = np.hypot(x-15.5, y-15.5); m = (d < 15) & ~((np.abs(x-15.5) < (y-15.5)*.35)); lel[m] = np.concatenate([tint(TEAL, np.clip(.75-d/40-.1*((np.arctan2(y-15.5, x-15.5)*4 % 3.14) < .5), 0, .99))[m], np.ones((m.sum(), 1))], 1); zet('lelie', lel)
     a = atlas; leeg = a[..., 3] < .5
     kleur = a[..., :3].copy(); w = (~leeg).astype(np.float32)               # randkleur uitvloeien tegen halo's
@@ -126,7 +160,7 @@ class Bouw:
         if voet: c = c+u*(h/2)
         ps = [c-r*w/2-u*h/2, c+r*w/2-u*h/2, c+r*w/2+u*h/2, c-r*w/2+u*h/2]; q = s.uvq(cel); q = [q[1], q[0], q[3], q[2]] if spiegel else q
         kb, kt = (*[k*.78 for k in kl], waai[0]), (*kl, waai[1]); s.vlak(ps, q, [kb, kb, kt, kt], [normaal(p) if normaal else n for p in ps])
-    def buis(s, pts, rs, cel, zijden=7, kl=(1, 1, 1), waai=lambda t: 0, bobbel=0, r=None, dicht=None, schaal=1.3):
+    def buis(s, pts, rs, cel, zijden=7, kl=(1, 1, 1), waai=lambda t: 0, bobbel=0, r=None, dicht=None, schaal=1.3, mos=0.):
         pts = [Vector(p) for p in pts]; ringen = []; L = 0
         for i, p in enumerate(pts):
             d = (pts[min(i+1, len(pts)-1)]-pts[max(i-1, 0)]).normalized(); a = d.cross(Vector((0, 1, .01))).normalized(); b = d.cross(a); g = []
@@ -138,11 +172,14 @@ class Bouw:
             if v1-v0 < .15: v0, v1 = 0, max(.2, l % 1)
             for j in range(zijden):
                 k = (j+1) % zijden; q = s.uvq(cel, (j % 3)/3, v0, (j % 3+1)/3, v1); P = [ringen[i][j], ringen[i][k], ringen[i+1][k], ringen[i+1][j]]; t0, t1 = i/(len(pts)-1), (i+1)/(len(pts)-1)
-                f = lambda t: [min(1, .55+.6*t)*c for c in kl]; s.vlak([p for p, _ in P], q, [(*f(t0), waai(t0))]*2+[(*f(t1), waai(t1))]*2, [n for _, n in P])
+                f = lambda t: [min(1, .55+.6*t)*c for c in kl]
+                def g_(t, p, n):                              # mos kruipt aan de schaduwkant omhoog en ligt boven op dikke wortels
+                    m = max(0, min(1, (mos-p.z)*1.6+.5*math.sin(p.x*5+p.z*3)+.35*n.x+.6*n.z))*(mos > 0) if p.z > -.1 else 0; c = f(t); return (c[0]*(1-m)+.62*m, c[1]*(1-m)+1.18*m, c[2]*(1-m)+.40*m, waai(t))
+                s.vlak([p for p, _ in P], q, [g_(t0, *P[0]), g_(t0, *P[1]), g_(t1, *P[2]), g_(t1, *P[3])], [n for _, n in P])
         if dicht:
             g = ringen[-1]; m = pts[-1]; d = (pts[-1]-pts[-2]).normalized(); x, y, w, h = CEL[dicht]; hoek = lambda j: ((x+w/2+math.cos(j/zijden*2*math.pi)*w*.46)/S, (y+h/2+math.sin(j/zijden*2*math.pi)*h*.46)/S)
             for j in range(zijden): k = (j+1) % zijden; s.vlak([m, g[j][0], g[k][0]], [((x+w/2)/S, (y+h/2)/S), hoek(j), hoek(k)], [(*kl, 0)]*3, [d]*3)
-    def rots(s, c, maat, seed, cel='steen', mos=True, nz=9, nh=6, kl=(1, 1, 1)):
+    def rots(s, c, maat, seed, cel='steen', mos=True, nz=11, nh=7, kl=(1, 1, 1)):
         r = np.random.default_rng(seed); G = r.random((nh+1, nz)); P = []
         for i in range(nh+1):
             t = i/nh*math.pi*.5*1.25; rij = []
@@ -152,13 +189,17 @@ class Bouw:
         for i in range(nh):
             for j in range(nz):
                 k = (j+1) % nz; ps = [P[i+1][j], P[i+1][k], P[i][k], P[i][j]]; ps = ps[:3] if i == 0 else ps; n = (ps[1]-ps[0]).cross(ps[2]-ps[0]); n = n.normalized() if n.length > 1e-6 else Vector((0, 0, 1))
-                boven = mos and n.z > .55+.25*(G[i, j]-.5); cc = 'mos' if boven else cel; a, b = (j*.31) % .6, (i*.27) % .6; li = (.75+.35*max(0, n.z))*(.9+.2*G[i, j]); li *= .7+.3*(1-i/nh); s.vlak(ps, s.uvq(cc, a, b, a+.4, b+.4)[:len(ps)], [(*[li*q for q in kl], 0)]*len(ps), [n]*len(ps))
+                cc = cel; a, b = (j*.31) % .6, (i*.27) % .6; li = (.75+.35*max(0, n.z))*(.9+.2*G[i, j]); li *= .7+.3*(1-i/nh); s.vlak(ps, s.uvq(cc, a, b, a+.4, b+.4)[:len(ps)], [(*[li*q for q in kl], .008)]*len(ps), [(n*.55+(p-Vector((c[0], c[1], c[2]-.1*maat[2]))).normalized()*.45) for p in ps])
     def doos(s, c, m, cel, kl=(1, 1, 1), rot=None, uv=1.):
         R = rot or Matrix.Identity(3); c = Vector(c); m = Vector(m)/2
         for ax in range(3):
             for sg in (-1, 1):
                 n = [0, 0, 0]; n[ax] = sg; n = Vector(n); a = Vector((0, 0, 1)) if ax < 2 else Vector((0, 1, 0)); r = a.cross(n); ps = [c+R@Vector([(n+r*x+a*y)[i]*m[i] for i in range(3)]) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-                w, h = abs(r.dot(m))*2, abs(a.dot(m))*2; li = 1 if ax == 2 and sg > 0 else .8; s.vlak(ps, s.uvq(cel, 0, 0, min(1, w*uv), min(1, h*uv)), [(*[li*q for q in kl], 0)]*4, [R@n]*4)
+                w, h = abs(r.dot(m))*2, abs(a.dot(m))*2; li = 1 if ax == 2 and sg > 0 else .8
+                # afgesleten randen: een smalle lichte rand om elk vlak, iets naar binnen
+                e = min(.045, w*.2, h*.2); vl = .008 if cel in ('steen', 'tegel') else 0; U = s.uvq(cel, 0, 0, min(1, w*uv), min(1, h*uv)); fx, fy = e/w, e/h; mix = lambda A, x, y: [tuple(A[0][i]+(A[1][i]-A[0][i])*x+(A[3][i]-A[0][i])*y for i in range(len(A[0])))][0]; T = [tuple(p) for p in ps]; hk = ((0, 0), (1, 0), (1, 1), (0, 1)); bi = ((fx, fy), (1-fx, fy), (1-fx, 1-fy), (fx, 1-fy)); kl0 = (*[li*q for q in kl], vl); kl1 = (*[li*q*1.34 for q in kl], vl); schuin = [(R@(n*.75+r*(1 if x else -1)*.45+a*(1 if y else -1)*.45)).normalized() for x, y in hk]
+                s.vlak([mix(T, *q) for q in bi], [mix(U, *q) for q in bi], [kl0]*4, [R@n]*4)
+                for i in range(4): j = (i+1) % 4; s.vlak([mix(T, *hk[i]), mix(T, *hk[j]), mix(T, *bi[j]), mix(T, *bi[i])], [mix(U, *hk[i]), mix(U, *hk[j]), mix(U, *bi[j]), mix(U, *bi[i])], [kl1, kl1, kl0, kl0], [schuin[i], schuin[j], R@n, R@n])
     def mesh(s, naam, mat):
         me = bpy.data.meshes.new(naam); me.from_pydata(s.v, [], s.f); me.materials.append(mat); lus = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lus)
         u = me.uv_layers.new(name='UV'); u.data.foreach_set('uv', np.array(s.uv, np.float32)[lus].ravel()); a = me.color_attributes.new('Kleur', 'FLOAT_COLOR', 'CORNER'); a.data.foreach_set('color', np.array(s.k, np.float32)[lus].ravel()); me.color_attributes.active_color = a
@@ -178,8 +219,8 @@ def kroon(b, r, midden, R, n, cel, maat, waai=.6, licht=1., pit=True):
 
 def eik(seed, cel='blad1', hoog=5.4, dik=.34, breed=2.3):
     r = np.random.default_rng(seed); b = Bouw(); lx, ly = r.uniform(-.5, .5), r.uniform(-.3, .3); pts = [(lx*t*t+.12*math.sin(t*7+seed), ly*t*t, hoog*.72*t-.25) for t in np.linspace(0, 1, 7)]
-    b.buis(pts, [dik*(1.75 if i == 0 else 1.15-.75*i/6) for i in range(7)], 'schors', 8, bobbel=.18, r=r)
-    for i in range(5): h = i/5*6.28+r.uniform(-.3, .3); l = dik*r.uniform(2.6, 3.8); b.buis([(math.cos(h)*dik*.7, math.sin(h)*dik*.7, .42), (math.cos(h)*l*.6, math.sin(h)*l*.6, .13), (math.cos(h)*l, math.sin(h)*l, -.12)], [dik*.5, dik*.33, dik*.1], 'schors', 5)
+    b.buis(pts, [dik*(1.75 if i == 0 else 1.15-.75*i/6) for i in range(7)], 'schors', 8, bobbel=.18, r=r, mos=.9)
+    for i in range(5): h = i/5*6.28+r.uniform(-.3, .3); l = dik*r.uniform(2.6, 3.8); b.buis([(math.cos(h)*dik*.7, math.sin(h)*dik*.7, .42), (math.cos(h)*l*.6, math.sin(h)*l*.6, .13), (math.cos(h)*l, math.sin(h)*l, -.12)], [dik*.5, dik*.33, dik*.1], 'schors', 5, mos=.5)
     top = Vector(pts[-1]); tak = []
     for i in range(4): h = i/4*6.28+r.uniform(-.4, .4); e = Vector((lx*.6+math.cos(h)*breed*.62, math.sin(h)*breed*.42, hoog*r.uniform(.66, .84))); b.buis([Vector(pts[4]), Vector(pts[4]).lerp(e, .55)+Vector((0, 0, .1)), e], [dik*.45, dik*.3, dik*.12], 'schors', 5, waai=lambda t: .3*t); tak.append(e)
     for e in tak: kroon(b, r, e, (breed*.6, breed*.52, breed*.44), 15, cel, (1.75, 1.4), licht=.92)
@@ -193,6 +234,75 @@ def den(seed, hoog=6.8):
             if d.y > .75: continue
             li = (.68+.36*t+.12*max(0, -d.x))*r.uniform(.93, 1.06); b.kaart(Vector((0, 0, z))+d*R*.52, R*1.25+.35, R*.8+.42, 'den', (li,)*3, (.35, .2), Vector((d.x*.75, min(d.y, .1)-.35, .75)), r.uniform(-.12, .12), lambda p, z=z: Vector((p.x, p.y, .5)))
     b.kaart((0, -.05, hoog*.97), .62, .85, 'den', (1.08,)*3, (.4, .5), (0, -1, .2)); return b
+def reus(seed, hoog=8.2, dik=.62):
+    """oude woudreus: kale zware stam, hoge donkere kroon, wortels als steunberen en baardmos"""
+    r = np.random.default_rng(seed); b = Bouw(); pts = [(.25*math.sin(t*5+seed), .1*t, hoog*.8*t-.3) for t in np.linspace(0, 1, 8)]; b.buis(pts, [dik*(2.1, 1.35, 1.05, .95, .9, .85, .7, .5)[i] for i in range(8)], 'schors', 9, (.82, .84, .9), bobbel=.2, r=r, mos=2.1)
+    for i in range(7): h = i/7*6.28+r.uniform(-.25, .25); l = dik*r.uniform(2.6, 4.2); b.buis([(math.cos(h)*dik*.6, math.sin(h)*dik*.6, .95), (math.cos(h)*l*.5, math.sin(h)*l*.5, .30), (math.cos(h+.2)*l, math.sin(h+.2)*l, -.14)], [dik*.55, dik*.34, dik*.08], 'schors', 5, (.82, .84, .9), mos=1.)
+    for i in range(6):
+        h = i/6*6.28+.4; e = Vector((math.cos(h)*2.5, math.sin(h)*1.7, hoog*r.uniform(.72, .92))); b.buis([Vector(pts[5]), Vector(pts[5]).lerp(e, .5)+Vector((0, 0, .25)), e], [dik*.5, dik*.3, dik*.1], 'schors', 5, (.82, .84, .9), waai=lambda t: .2*t); kroon(b, r, e, (1.75, 1.4, 1.05), 13, 'blad4', (2.0, 1.55), .45, .95)
+        if i % 2: b.kaart(e*.72+Vector((0, -.4, 1.1)), .8, 1.3, 'baardmos', (1, 1, 1), (.5, .05), (0, -1, .1), 0)
+    kroon(b, r, (0, -.2, hoog*.98), (2.3, 1.8, 1.3), 20, 'blad4', (2.2, 1.7), .45, 1.05); return b
+def wilg(seed, hoog=4.6):
+    """treurwilg voor langs het water: lage brede kroon met gordijnen van takken"""
+    r = np.random.default_rng(seed); b = Bouw(); s = 1 if seed % 2 else -1; pts = [(s*.55*t*t, 0, hoog*.62*t-.25) for t in np.linspace(0, 1, 6)]; b.buis(pts, [.66, .42, .36, .33, .3, .22], 'schors', 8, (1.02, 1, .92), bobbel=.2, r=r, mos=1.2); top = Vector(pts[-1])
+    for i in range(5): h = i*1.257+.3; b.buis([(math.cos(h)*.25, math.sin(h)*.25, .4), (math.cos(h)*.7, math.sin(h)*.7, .1), (math.cos(h)*1.15, math.sin(h)*1.15, -.14)], [.2, .13, .04], 'schors', 5, mos=.6)
+    kroon(b, r, top+Vector((0, 0, .75)), (1.7, 1.35, .8), 18, 'blad1', (1.7, 1.3), .5, 1.08)
+    for ring, (R, z, n, l) in enumerate(((1.95, .95, 11, 2.0), (1.35, 1.35, 8, 1.7), (.8, 1.0, 5, 1.9))):
+        for i in range(n):
+            h = i/n*6.28+ring*.4; d = Vector((math.cos(h), math.sin(h), 0))
+            if d.y > .72: continue
+            li = (.80+.10*ring+.14*max(0, -d.x))*r.uniform(.92, 1.08); L = l*r.uniform(.8, 1.15); b.kaart(top+Vector((d.x*R, d.y*R*.85, z-L*.5)), 1.05, L, 'wilg', (li, li, li), (1.0, .25), Vector((d.x*.7, min(d.y, 0)-.55, .12)), 0, lambda p, d=d: Vector((d.x*.7, d.y-.4, .5)), r.random() < .5)
+    return b
+def dood(seed, hoog=4.4):
+    r = np.random.default_rng(seed); b = Bouw(); pts = [(.35*math.sin(t*3+seed), 0, hoog*t-.2) for t in np.linspace(0, 1, 7)]; b.buis(pts, [.5, .3, .26, .22, .17, .1, .03], 'schors', 7, (.95, .98, 1.08), bobbel=.2, r=r, mos=1.2)
+    for i in range(7):
+        t = .35+.08*i; h = i*2.3+seed; p = Vector((.35*math.sin(t*3+seed), 0, hoog*t)); l = 1.7*(1.15-t); e = p+Vector((math.cos(h)*l, math.sin(h)*l*.5, l*.55)); m = p.lerp(e, .5)+Vector((0, 0, -.1)); b.buis([p, m, e], [.1, .06, .02], 'schors', 4, (.95, .98, 1.08))
+        if i % 2 == 0: b.kaart(m+Vector((0, -.05, -.42)), .55, .85, 'baardmos', (1, 1, 1), (.6, .05), (0, -1, .1))
+    return b
+def jong(seed, cel='blad1', hoog=2.6):
+    r = np.random.default_rng(seed); b = Bouw(); l = r.uniform(-.3, .3); b.buis([(0, 0, -.1), (l*.4, 0, hoog*.5), (l, 0, hoog*.9)], [.075, .055, .025], 'schors', 5, waai=lambda t: .2*t); kroon(b, r, (l*.7, 0, hoog*.72), (.55, .45, .55), 9, cel, (.95, .75), .7, .95); kroon(b, r, (l, 0, hoog), (.42, .35, .42), 7, cel, (.8, .62), .8, 1.08); return b
+def wortels_(seed):
+    r = np.random.default_rng(seed); b = Bouw()
+    for i in range(3): h = r.uniform(-.5, .5)+i*.5-.5; x = i*.35-.35; b.buis([(x-math.cos(h)*1.1, -math.sin(h)*1.1, -.14), (x-math.cos(h)*.45, -math.sin(h)*.45, .10+.05*i), (x+math.cos(h+.4)*.3, math.sin(h+.4)*.3, .06), (x+math.cos(h+.5)*1.05, math.sin(h+.5)*1.05, -.14)], [.05, .12, .11, .04], 'schors', 6, bobbel=.15, r=r, mos=.25)
+    return b
+def plat(cel, w, h): b = Bouw(); b.kaart((0, 0, .025), w, h, cel, (1, 1, 1), (0, 0), (0, -.02, 1)); return b
+def kristal(seed, n=5, groot=.5):
+    r = np.random.default_rng(seed); b = Bouw()
+    for i in range(n):
+        s = groot*(1 if i == 0 else r.uniform(.35, .7)); h = i*2.4+seed; x, y = (0, 0) if i == 0 else (math.cos(h)*groot*.6, math.sin(h)*groot*.42); k = Vector((math.cos(h)*.28*(i > 0), math.sin(h)*.2*(i > 0), 1)).normalized(); p = Vector((x, y, -.08)); a = k.cross(Vector((0, 1, 0))).normalized(); c = k.cross(a); R = s*.24; g = [[p+k*z*s+(a*math.cos(j*1.047)+c*math.sin(j*1.047))*R*q for j in range(6)] for z, q in ((0, .8), (1.25, 1.05))]; T = p+k*s*1.75
+        for j in range(6): m = (j+1) % 6; li = (1.25, 1., .72, .6, .78, 1.05)[j]; no = (a*math.cos((j+.5)*1.047)+c*math.sin((j+.5)*1.047)); u = b.uvq('kristal', 0, 0, .5, 1); b.vlak([g[0][j], g[0][m], g[1][m], g[1][j]], u, [(li*.6,)*3+(0,)]*2+[(li,)*3+(0,)]*2, [no]*4); b.vlak([g[1][j], g[1][m], T], u[:3], [(li*1.15,)*3+(0,)]*3, [no+k]*3)
+    return b
+def tegel(seed, w=1.02, d=.66):
+    """losse vloersteen met schuine rand; sommige gebroken"""
+    r = np.random.default_rng(seed); b = Bouw(); h = .07; e = .05; hk = [(-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2)]; hk = [(x+r.uniform(-.03, .03), y+r.uniform(-.03, .03)) for x, y in hk]
+    if seed % 3 == 2: hk = [hk[0], hk[1], (hk[2][0], hk[2][1]-d*.45), (hk[2][0]-w*.35, hk[2][1]), hk[3]]
+    n = len(hk); m = [(x*(1-2*e/w), y*(1-2*e/d)) for x, y in hk]; x0, y0, W, H_ = CEL['tegel']; u = lambda p: ((x0+2+(p[0]/w+.5)*.5*(W-4)+seed*7)/S, (y0+2+(p[1]/d+.5)*.34*(H_-4)+seed*9)/S); li = r.uniform(1.0, 1.25)
+    b.vlak([(*p, h) for p in m][:4] if n == 4 else [(*m[0], h), (*m[1], h), (*m[2], h), (*m[3], h)], [u(p) for p in m[:4]], [(li,)*3+(.008,)]*4, [(0, 0, 1)]*4)
+    if n == 5: b.vlak([(*m[0], h), (*m[3], h), (*m[4], h)], [u(m[0]), u(m[3]), u(m[4])], [(li,)*3+(.008,)]*3, [(0, 0, 1)]*3)
+    for i in range(n): j = (i+1) % n; no = Vector((hk[j][1]-hk[i][1], hk[i][0]-hk[j][0], .5)).normalized(); b.vlak([(*hk[i], -.05), (*hk[j], -.05), (*m[j], h), (*m[i], h)], [u(hk[i]), u(hk[j]), u(m[j]), u(m[i])], [(.62,)*3+(.008,)]*2+[(li*1.3,)*3+(.008,)]*2, [no]*4)
+    return b
+def muur(seed, raam=False):
+    """stuk ruinemuur: gestapelde blokken, afgebrokkeld naar opzij, met klimop"""
+    r = np.random.default_rng(seed); b = Bouw(); B = 3.4
+    for rij in range(6):
+        x = -B/2+(rij % 2)*-.18; breed = B*(1-.10*rij)-(.5 if rij > 3 else 0)
+        while x < -B/2+breed:
+            w = r.uniform(.42, .72); z = .2+rij*.42
+            if not (raam and .95 < z < 2.1 and abs(x+w/2+.25) < .62) and not (rij > 2 and r.random() < .16): b.doos((x+w/2, r.uniform(-.03, .03), z), (w-.03, .5, .40), 'steen', (r.uniform(.84, 1.1),)*3, Matrix.Rotation(r.uniform(-.03, .03), 3, 'Y'))
+            x += w
+    for x, z, w, h in ((-1.3, 1.5, .8, 1.3), (-.9, 2.1, .7, 1.), (.75, .9, .7, 1.)): b.kaart((x, -.31, z), w, h, 'klimop', (1, 1, 1), (.3, .02), (0, -1, .08))
+    for x, z in ((-1.1, 2.62), (0, 2.45), (.9, 1.8)): b.kaart((x, -.1, z), .8, .42, 'mosbol', (1, 1, 1), (0, .05), (0, -1, .8))
+    for i in range(3): b.rots((r.uniform(-1.6, 1.6), -.55-.2*i, -.06), (.24, .2, .18), seed+i, 'tegel', nz=7, nh=4)
+    return b
+def lantaarn():
+    b = Bouw(); b.doos((0, 0, .08), (.62, .62, .28), 'steen', (.95,)*3); b.buis([(0, 0, .2), (0, 0, .75)], [.15, .12], 'steen', 6); b.doos((0, 0, .82), (.5, .5, .12), 'steen', (1.05,)*3)
+    for x in (-1, 1):
+        for y in (-1, 1): b.doos((x*.18, y*.18, 1.04), (.08, .08, .36), 'steen', (.95,)*3)
+    b.doos((0, 0, 1.27), (.66, .66, .12), 'steen', (1.1,)*3); b.doos((0, 0, 1.38), (.36, .36, .14), 'steen', (1.1,)*3); b.kaart((-.08, -.3, 1.38), .55, .3, 'mosbol', (1, 1, 1), (0, .04), (0, -.8, 1)); return b
+def liggende_pilaar():
+    r = np.random.default_rng(6); b = Bouw(); x = -1.3
+    for i in range(4): w = r.uniform(.55, .72); b.doos((x+w/2, .05*math.sin(i*2), .28-.05*(i % 2)), (w-.05, .66, .66), 'steen', (r.uniform(.9, 1.08),)*3, Matrix.Rotation(r.uniform(-.12, .12), 3, 'Z')@Matrix.Rotation(r.uniform(-.25, .25), 3, 'X')); x += w+(.14 if i == 2 else 0)
+    b.kaart((-.6, -.2, .66), .9, .5, 'mosbol', (1, 1, 1), (0, .05), (0, -.6, 1)); b.kaart((.5, -.36, .3), .6, .62, 'klimop', (1, 1, 1), (.2, .02), (0, -1, .2)); return b
 def berk(seed, hoog=5.8):
     r = np.random.default_rng(seed); b = Bouw(); l = r.uniform(-.7, .7); pts = [(l*t*t+.08*math.sin(t*6+seed), 0, hoog*.86*t-.2) for t in np.linspace(0, 1, 6)]; b.buis(pts, [.19, .15, .135, .115, .08, .04], 'berk', 7, bobbel=.06, r=r)
     for i in range(6):
@@ -262,9 +372,9 @@ def fluisterboom():
     ein = []
     for i in range(8): h = i/8*6.28+.2; e = Vector((math.cos(h)*4.4, math.sin(h)*2.9, 7.2+r.uniform(-.6, 1.1))); b.buis([(.1, 0, 4.7), Vector((.1, 0, 5.2)).lerp(e, .5)+Vector((0, 0, .5)), e], [.75, .45, .14], 'schors', 7); ein.append(e)
     # holte: donkere nis met gezichtachtige bast
-    for a, (w, h, k) in enumerate(((1.5, 2.0, .035), (1.2, 1.7, .012))):
+    for a, (w, h, k) in enumerate(((1.5, 2.0, .035), (1.2, 1.7, .03))):
         c = Vector((-.05, -1.62-.03*a, 1.45)); n = 12; x0, y0, _, _ = CEL['wit']; u = ((x0+4)/S, (y0+4)/S)
-        for j in range(n): g0, g1 = j/n*2*math.pi, (j+1)/n*2*math.pi; q = lambda g: c+Vector((math.cos(g)*w/2, -.08*math.sin(g)*0, math.sin(g)*h/2*(1.15 if math.sin(g) > 0 else 1))); b.vlak([c, q(g0), q(g1)], [u]*3, [(k*1.1, k*.8, k*.9, 0)]*3, [Vector((0, -1, 0))]*3)
+        for j in range(n): g0, g1 = j/n*2*math.pi, (j+1)/n*2*math.pi; q = lambda g: c+Vector((math.cos(g)*w/2, -.08*math.sin(g)*0, math.sin(g)*h/2*(1.15 if math.sin(g) > 0 else 1))); b.vlak([c, q(g0), q(g1)], [u]*3, [(k*.9, k*3.4, k*2.9, 0)]+[(k*.5, k*.9, k*.9, 0)]*2, [Vector((0, -1, 0))]*3)
     b.buis([(-.95, -1.5, .9), (-.98, -1.62, 2.), (-.3, -1.6, 2.72), (.55, -1.55, 2.6), (.85, -1.6, 1.8), (.82, -1.52, .8)], [.26, .2, .18, .18, .2, .26], 'schors', 6)
     for e in ein: kroon(b, r, e, (2.35, 1.9, 1.5), 22, 'blad1' if r.random() < .6 else 'blad3', (2.3, 1.85), .5)
     kroon(b, r, (0, -.3, 9.4), (3.4, 2.6, 2.), 34, 'blad1', (2.6, 2.1), .5, 1.1)
@@ -287,4 +397,7 @@ def bibliotheek():
         varen=plant('varen', 1.35, .95, 2, .45), riet=plant('riet', .62, 1.15, 2, .5), blP=plant('blP', .46, .62, 1), blW=plant('blW', .44, .58, 1), blG=plant('blG', .42, .55, 1), blR=plant('blR', .44, .58, 1), blB=plant('blB', .42, .55, 1),
         pad1=paddenstoel(1, .32, 'hoedO', 4), pad2=paddenstoel(2, .24, 'hoedO', 3), glim1=paddenstoel(3, .75, 'hoedT', 3), glim2=paddenstoel(5, .45, 'hoedT', 4), steen1=r(1, (.62, .5, .5), 0), steen2=r(2, (1.05, .8, .85), 0), steen3=r(3, (.35, .3, .26), 0), steen4=r(7, (1.7, 1.2, 1.6), 0), stapsteen=r(9, (.72, .6, .24), 0),
         stam=stam(), stronk=stronk(), pilaar1=pilaar(2.6, 1), pilaar2=pilaar(1.3, 2, True), pilaar3=pilaar(1.9, 3, True), boog=boog(), runesteen=runesteen(), brug=brug(), kist=kist(0), deksel=kist(1), fluisterboom=fluisterboom(), poort=wortelpoort(True), wortels=wortelpoort(False),
+        reus1=reus(1), reus2=reus(4, 7.4, .54), wilg1=wilg(1), wilg2=wilg(2, 4.1), dood1=dood(1), dood2=dood(3, 3.6), eik4=eik(9, 'blad4', 5.8, .4, 2.4), jong1=jong(1), jong2=jong(2, 'blad3', 2.2), jong3=jong(3, 'blad2', 2.9), struik4=struik(7, 'blad4', .8, 12),
+        wortel1=wortels_(1), wortel2=wortels_(2), varen2=plant('varen2', 1.7, 1.2, 2, .4), hosta1=plant('hosta', .95, .66, 2, .3), hosta2=plant('hosta2', .8, .56, 2, .3), klaver=plant('klaver', .66, .28, 2, .3), blN=plant('blN', .5, .66, 1), blaadjes=plat('blaadjes', 1.2, .9), twijgen=plat('twijgen', 1.1, .8),
+        glimP=paddenstoel(8, .3, 'hoedP', 4), glimK=paddenstoel(6, .2, 'hoedT', 5), kristal1=kristal(1), kristal2=kristal(5, 4, .32), tegel1=tegel(0), tegel2=tegel(1), tegel3=tegel(2), tegel4=tegel(3, .98, .62), muur1=muur(1, True), muur2=muur(2), lantaarn=lantaarn(), glimlamp=(lambda b: (b.doos((0, 0, 1.04), (.2, .2, .26), 'wit', (1.5, 1.05, .5)), b)[1])(Bouw()), pilaarlig=liggende_pilaar(), trede=(lambda b: ([b.doos((x, .02*i, -.04-.012*(i % 2)), (w-.04, .60+.05*(i % 2), .3), 'tegel', (l,)*3, Matrix.Rotation(.03*(i-1), 3, 'Z')) for i, (x, w, l) in enumerate(((-.86, .82, 1.12), (.02, .94, 1.22), (.9, .80, 1.08)))], b)[1])(Bouw()), kiezels=(lambda b: ([b.rots((x, y, -.05), (q, q*.8, q*.7), i, 'tegel', nz=7, nh=4) for i, (x, y, q) in enumerate(((0, 0, .17), (.28, -.1, .11), (-.24, .12, .13), (.1, .25, .09)))], b)[1])(Bouw()),
         lelie=(lambda b: (b.kaart((0, 0, .02), .62, .62, 'lelie', (1, 1, 1), (0, 0), (0, -.01, 1)), b)[1])(Bouw()))

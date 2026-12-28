@@ -2,7 +2,7 @@
 
 blender -b --factory-startup -P blender/fluisterbos/wereld.py -- <alles|snel> [map voor controlebeelden]
   alles : modellen, grond, licht (Cycles), plaatsing, .blend en controlebeelden
-  snel  : zonder licht bakken
+  snel  : zonder licht bakken; het vorige licht blijft staan
 De hoofdpersoon staat apart in blender/held/held.py.
 Coordinaten: Blender x = rechts, y = weg van de camera. In de game wordt dat (x, hoogte, -y).
 """
@@ -18,12 +18,12 @@ def bewaar(naam, a):                                     # a: rij 0 = onder
 
 # ================= indeling =================
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import kunst
+import kunst, stof
 from kunst import ruis, tint, H, GROEN, STEEN
 T00 = time.time(); sc = bpy.context.scene; rng = np.random.default_rng(42); BX, BY = 40, 66; X0, Y0 = -20, -3
-PLEK = dict(start=(0, 6, 4.4), kruising=(.5, 18, 3.8), ruine=(-11, 19, 5), kring=(11.2, 17.5, 4.6), wei=(-2, 35, 5.2), oever=(7.3, 36, 3.6), berken=(-12, 36, 5.2), plein=(0, 48.5, 7), geheim=(15.4, 28.3, 2.7))
-PAD = [[(0, 0), (0, 6), (-1, 11), (1, 14), (.5, 18)], [(.5, 18), (-4, 16.8), (-8, 18.4), (-11, 19)], [(.5, 18), (4, 19.4), (8, 18.4), (11, 17.5)], [(.5, 18), (1.6, 22.5), (1, 24.6), (1, 29.4), (0, 31.5), (-2, 35)], [(-2, 35), (3, 36.6), (7, 36)], [(-2, 35), (-6.5, 37.2), (-12, 36)], [(-2, 35), (-3.2, 39.5), (-.6, 43), (0, 47)]]
-SLUIP = [[(1.2, 24.2), (4.6, 24.3), (8.2, 26.2)]]          # smalle doorgang zonder zichtbaar pad
+PLEK = dict(start=(0, 6, 4.4), kruising=(.5, 18, 3.8), ruine=(-11, 19, 5), kring=(11.2, 17.5, 4.6), wei=(-2, 35, 5.2), oever=(7.3, 36, 3.6), berken=(-12, 36, 5.2), plein=(0, 48.5, 7), geheim=(15.4, 28.3, 2.7), donker=(10.6, 7.2, 3.3), altaar=(-10.4, 8.4, 2.9))
+PAD = [[(0, 0), (0, 6), (-1, 11), (1, 14), (.5, 18)], [(.5, 18), (-4, 16.8), (-8, 18.4), (-11, 19)], [(.5, 18), (4, 19.4), (8, 18.4), (11, 17.5)], [(.5, 18), (1.6, 22.5), (1, 24.6), (1, 29.4), (0, 31.5), (-2, 35)], [(-2, 35), (3, 36.6), (7, 36)], [(-2, 35), (-6.5, 37.2), (-12, 36)], [(-2, 35), (-3.2, 39.5), (-.6, 43), (0, 47)], [(.1, 7.2), (3.4, 8.5), (6.8, 6.9), (10.6, 7.2)]]
+SLUIP = [[(1.2, 24.2), (4.6, 24.3), (8.2, 26.2)], [(10.6, 7.2), (13.6, 9.4), (13, 12.2), (11.8, 14.8)], [(-1, 12), (-4.4, 12.6), (-7.6, 11), (-10.4, 8.4)]]          # smalle doorgang zonder zichtbaar pad
 BEEK = [(13, 37), (12.3, 33), (10.4, 29), (6, 27.6), (1, 27), (-6, 28.2), (-12, 26.6), (-21, 28.5)]
 STAP = [(8.55+i*.93, 26.75+i*.5) for i in range(6)]
 def seg(px, py, L):
@@ -47,7 +47,7 @@ def paddist(x, y): return np.minimum.reduce([seg(x, y, p) for p in PAD])+.55*(N(
 def water(x, y):                                          # <0 is water
     d = seg(x, y, BEEK)-1.35; d = np.minimum(d, np.hypot((x-13)/1.1, (y-37.2)/.95)-3.6); d = np.minimum(d, np.hypot(x-10.9, y-28.7)-2.45); return d+.6*(N(x, y, 1.4, 9)-.5)
 def open_(x, y):                                          # <0 is begaanbaar terrein, >0 is bos
-    d = np.minimum.reduce([np.hypot(x-a, y-b)-r for a, b, r in PLEK.values()]); d = np.minimum(d, paddist(x, y)-1.7); d = np.minimum(d, seg(x, y, SLUIP[0])-1.0); return d+1.1*(N(x, y, 2.2, 6)-.5)
+    d = np.minimum.reduce([np.hypot(x-a, y-b)-r for a, b, r in PLEK.values()]); d = np.minimum(d, paddist(x, y)-1.7); d = np.minimum(d, np.minimum.reduce([seg(x, y, q) for q in SLUIP])-1.0); return d+1.1*(N(x, y, 2.2, 6)-.5)
 def hoogte(x, y):
     o, p, w = open_(x, y), paddist(x, y), water(x, y); vlak_ = ss(-1.5, 3, o); h = .32*(N(x, y, 5, 1)-.5)+.12*(N(x, y, 1.8, 2)-.5)
     h = h+vlak_*(.35+1.5*N(x, y, 4, 7))*ss(.5, 3.5, w)*ss(0, 6, o); h = h-.1*(1-ss(.4, 1.1, p))*ss(.2, 1.4, w)
@@ -75,7 +75,8 @@ def schilder():
     oe = (w < .55+.3*(streep-.5)); k[oe] = tint(ZAND, np.clip(.75-.55*ss(.5, -.6, w)*0-.5*(1-ss(-.8, .5, w))+.2*(streep-.5), 0, .99))[oe]
     ste = (np.abs(np.gradient(hoogte(px[::4, ::4], py[::4, ::4]), axis=0))*4 > .85).repeat(4, 0).repeat(4, 1) & (w > .2); k[ste] = tint(STEEN, np.clip(.25+.5*N(px, py, .6, 33)+.25*(streep-.5), 0, .99))[ste]
     return k.astype(np.float32)
-grond_im = bewaar('grond.png', schilder())
+grond_im = bpy.data.images.new('grond', W, Hh); _g = np.ones((Hh, W, 4), np.float32); _g[..., :3] = schilder(); grond_im.pixels.foreach_set(_g.ravel()); grond_im.pack()   # alleen voor de controlebeelden
+bewaar('stof.png', stof.maak())
 v = np.stack([wx, wy, HG], -1).reshape(-1, 3); f = [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)]; gm = bpy.data.meshes.new('grond'); gm.from_pydata(v.tolist(), [], f); [setattr(q, 'use_smooth', True) for q in gm.polygons]
 u = gm.uv_layers.new(name='UV'); li = np.empty(len(gm.loops), np.int32); gm.loops.foreach_get('vertex_index', li); u.data.foreach_set('uv', np.stack([(v[:, 0]-X0)/BX, (v[:, 1]-Y0)/BY], -1)[li].astype(np.float32).ravel())
 
@@ -102,38 +103,98 @@ zet('kist', 15.9, 29.2, 1, -.15, None, .6); zet('stam', -4.3, 34, 1, .25, None, 
 zet('runesteen', -2.4, 45.2, 1, 0, None, .4); zet('runesteen', 2.4, 45.2, 1, .1, None, .4)
 for x, y, s in ((9.4, 40.9, 1.3), (11.1, 41.4, 1.15), (15., 41.4, 1.2), (17, 40.8, 1.4), (10.1, 40.0, .7), (16.2, 39.9, .7)): zet('steen4', x, y, s, x, hg(x, y-.9)*.4-.1, 1.1*s)
 for x, y in ((11.2, 39.8), (15.1, 39.6), (9.4, 38.6), (16.6, 38), (9.3, 34.3)): zet('steen1', x, y, .9, x, -.35)
-vast = [(b[0], b[1], b[2]) for b in BOTS]+[(-6.2, 53.6, 1.5), (-6.2, 55.4, 1.7)]; bomen = []; KEUS = ['eik1', 'eik2', 'eik3', 'den1', 'den2']
+WSTEEN = [(-4.6, 27.6, .85), (-5.7, 28.4, .6), (-9.4, 27.1, .75), (4.6, 27.9, .7), (11.7, 32.2, .8), (12.7, 33.3, .55)]   # keien midden in de stroom: hier splitst het water
+for i, (x, y, s) in enumerate(WSTEEN): zet('steen1' if i % 2 else 'steen2', x, y, s, i*1.3, -.30, 0, 1.05)
+# ruine: muren achter en links, een omgevallen zuil en een echte tegelvloer
+zet('muur1', -13.4, 23.7, 1, .06); zet('muur2', -8.7, 23.9, .95, -.08); zet('muur2', -16.3, 19.6, .9, 1.35); zet('pilaarlig', -7.3, 20.4, .95, .5); BOTS += [[-14.7, 23.7, .5], [-13.4, 23.7, .5], [-12.1, 23.7, .5], [-9.9, 23.9, .5], [-8.7, 23.9, .5], [-7.6, 23.9, .5], [-16.3, 18.4, .5], [-16.3, 19.6, .5], [-16.3, 20.8, .5], [-8.1, 20., .42], [-7.3, 20.4, .42], [-6.5, 20.8, .42]]
+_h = np.random.default_rng(9).random((90, 90, 3))
+for cx, cy, R in ((-11, 19.4, 3.7), (0, 47.5, 4.6)):
+    for j in range(-7, 8):
+        for i in range(-5, 6):
+            x, y = cx+i*1.1+(j % 2)*.55, cy+j*.75; q = _h[j+20, i+20+int(cy)]; h = math.hypot(x-cx, y-cy)+1.6*(float(N(x, y, 1.1, 31))-.5)
+            if h > R or q[0] < .14+.5*float(ss(R-2, R, h)): continue
+            zet('tegel'+str(1+int(q[1]*4)), x, y, 1, (q[2]-.5)*.14, hg(x, y)-.035+.03*q[1], 0, .92+.2*q[2])
+# berkenkring: slanke witte stammen in een halve boog achter de open plek
+for i, (h, q) in enumerate(((.05, 6.1), (.42, 6.9), (.75, 6.1), (1.08, 7.1), (1.36, 6.2), (1.68, 6.9), (1.98, 6.0), (2.3, 7.), (2.62, 6.1), (2.95, 6.7), (3.3, 6.2))): x, y = -12+math.cos(h)*q, 36+math.sin(h)*q*.92; zet('berk1' if i % 2 else 'berk2', x, y, .95+.05*(i % 4), i*.6, None, .32, 1.04)
+# donker woud: woudreuzen dicht om een kleine open plek, met lichtgevende paddenstoelen als wegwijzers
+for x, y, s in ((8, 10.9, 1), (13.9, 6.2, 1.05), (11.4, 11.4, .95), (15.2, 9.6, 1), (5.4, 10.6, .9)): zet('reus1' if s >= 1 else 'reus2', x, y, s, x, None, .85, .95)
+for x, y in ((12.6, 8.9), (8.8, 8.9), (12.9, 5.4), (8.2, 5.4), (5, 9.1), (3.2, 7.1), (13.9, 11.6), (12.2, 13.4)): zet('glimK', x, y, 1.05, x)
+zet('stam', 9.9, 9.8, .85, .15, None, 0); BOTS += [[9, 9.7, .45], [9.9, 9.8, .45], [10.8, 9.9, .45]]
+# vergeten altaar: runesteen tussen kristallen, alleen te vinden via een smalle doorgang
+zet('runesteen', -10.6, 10.3, 1.5, 0, None, .55); zet('boog', -10.5, 11.5, .74, 0); BOTS += [[-11.7, 11.4, .5], [-9.3, 11.4, .5]]
+for x, y, s, m in ((-12.3, 9.7, 1.1, 1), (-8.9, 9.9, .95, 1), (-12.7, 7.7, .8, 2), (-8.3, 7.9, .8, 2), (-11.6, 10.3, .8, 2), (-6.2, 11.9, .65, 2), (-3.2, 13.3, .5, 2)): zet(f'kristal{m}', x, y, s, x, None, .35 if s > .7 else 0)
+for x, y in ((-12.2, 6.9), (-9., 6.7), (-7.9, 9.1), (-13, 8.9)): zet('glimP', x, y, 1, x)
+# aankomst bij de Fluisterboom: treden, lantaarns en een krans van lichtgevende bloemen
+for x, y in ((-2.9, 40.5), (-2.5, 41.25), (-2., 42.), (-1.45, 42.75), (-.95, 43.5)): zet('trede', x, y, 1, -.12, hg(x, y)-.03)
+LAMP = [(-4.4, 41.2), (-.6, 40.9), (-2.9, 44), (1.3, 43.6), (-4.6, 47.6), (4.9, 49.3)]
+for x, y in LAMP: zet('lantaarn', x, y, 1, x*.1, None, .42); zet('glimlamp', x, y, 1, x*.1, hg(x, y))
+for i in range(17):
+    h = 3.5+i/16*2.42; x, y = math.cos(h)*4.3, 54.6+math.sin(h)*4.1
+    if abs(x) > 1.35: zet('blN' if i % 3 else 'glimK', x, y, 1.05, 0)
+for x, y, s in ((-.45, 53.1, .8), (.35, 53, .65), (.0, 53.4, 1.05)): zet('glimK', x, y, s, x*3, hg(x, y)+.12)
+for i in range(26): h = i/26*6.283; q = 2.75+.25*math.sin(i*5); zet('glimK' if i % 4 == 0 else 'klaver', 11.2+math.cos(h)*q, 17.5+math.sin(h)*q, .8, h)
+vast = [(b[0], b[1], b[2]) for b in BOTS]+[(-6.2, 53.6, 1.5), (-6.2, 55.4, 1.7)]; bomen = []
 vrij = lambda x, y, m: all(math.hypot(x-a, y-b) > r+m for a, b, r in vast)
-for _ in range(9000):                                     # bomen: dicht om de open plekken heen
-    x, y = rng.uniform(X0-1, X0+BX+1), rng.uniform(Y0-1, Y0+BY+4); o = float(Fo(x, y))
-    if o < .75 or o > 9 or Fw(x, y) < .8 or not vrij(x, y, 1) or (x > 8 and 39.5 < y < 42) or math.hypot(x, y-55) < 5: continue
-    zicht = any(float(Fo(x, y+q)) < 0 for q in (1.5, 3, 4.5, 6)) and o < 5; berk = math.hypot(x+12, y-36) < 9.5
-    if zicht and (o < 1.6 or rng.random() < .8): continue              # niet te veel hoog spul voor de camera
-    if any(math.hypot(x-a, y-b) < (1.75 if o < 3 else 2.3) for a, b in bomen): continue
-    m = ['berk1', 'berk2'][len(bomen) % 2] if berk and rng.random() < .8 else ('eik3' if zicht else KEUS[int(rng.integers(5))]); bomen.append((x, y)); vast.append((x, y, .4)); zet(m, x, y, rng.uniform(.85, 1.2)*(1.12 if o > 3 else 1), rng.uniform(-.3, .3), None, .42, rng.uniform(.85, 1.08)*(1-.12*ss(2, 7, o)))
-def strooi(n, keus, regel, s=(.8, 1.2), afst=.7, bots=0, r=.35):
-    gez = []
+HOOG_ = dict(reus1=8.8, reus2=8, den1=6.8, eik2=6.1, eik4=5.8, eik1=5.4, berk1=5.8, den2=5.3, berk2=5, eik3=4.5, wilg1=4.6, wilg2=4.1, dood1=4.4, dood2=3.6, jong1=2.7, jong2=2.3, jong3=3)
+for _ in range(11000):                                    # bomen: dicht om de open plekken heen, soort past bij de plek
+    x, y = rng.uniform(X0-1, X0+BX+1), rng.uniform(Y0-1, Y0+BY+4); o, w = float(Fo(x, y)), float(Fw(x, y))
+    if o < .75 or o > 9 or w < .8 or not vrij(x, y, 1) or (x > 8 and 39.5 < y < 42) or math.hypot(x, y-55) < 5: continue
+    dk, bk = math.hypot(x-10.6, y-8.5), math.hypot(x+12, y-36); k = rng.random()
+    if bk < 9.5 and k < .75: m = ['berk1', 'berk2'][len(bomen) % 2]
+    elif w < 3.6 and k < .6: m = ['wilg1', 'wilg2'][len(bomen) % 2]
+    elif dk < 7: m = ['eik4', 'den1', 'dood1', 'reus2', 'dood2', 'eik4'][int(k*6)]
+    elif math.hypot(x+10.4, y-8.4) < 6: m = ['eik4', 'eik2', 'dood2', 'den2'][int(k*4)]
+    else: m = ['eik1', 'eik2', 'eik3', 'den1', 'den2', 'eik4', 'jong1', 'jong3', 'jong2'][int(k*9)]
+    # wat voor de camera staat verbergt zijn eigen hoogte aan grond erachter: daar alleen laag spul
+    ver = HOOG_[m]*.95; dekt = any(float(Fo(x, y+q)) < -.2 for q in np.arange(.8, ver, .8))
+    if dekt:
+        if o < 1.2 or rng.random() < .72: continue
+        m = ['jong1', 'jong2', 'jong3'][int(k*3)]
+        if any(float(Fo(x, y+q)) < -.2 for q in np.arange(.8, 2.6, .8)): continue
+    if any(math.hypot(x-a, y-b) < (1.75 if o < 3 else 2.3)*(.75 if m[:4] == 'jong' else 1) for a, b in bomen): continue
+    bomen.append((x, y)); vast.append((x, y, .4)); zet(m, x, y, rng.uniform(.85, 1.2)*(1.1 if o > 3 and m[:4] != 'reus' else 1), rng.uniform(-.3, .3), None, .42 if m[:4] != 'jong' else .2, rng.uniform(.88, 1.08)*(1-.10*float(ss(2, 7, o))))
+class Rooster:                                            # Poisson-schijf: nooit dichter dan r op elkaar
+    def __init__(s, r): s.r, s.d = r, {}
+    def mag(s, x, y):
+        i, j = int(x//s.r), int(y//s.r)
+        if any(math.hypot(x-a, y-b) < s.r for di in (-1, 0, 1) for dj in (-1, 0, 1) for a, b in s.d.get((i+di, j+dj), ())): return False
+        s.d.setdefault((i, j), []).append((x, y)); return True
+BOOMR = Rooster(1.); [BOOMR.d.setdefault((int(a//1.), int(b//1.)), []).append((a, b)) for a, b in bomen]
+def boomaf(x, y): i, j = int(x//1.), int(y//1.); return min([math.hypot(x-a, y-b) for di in (-2, -1, 0, 1, 2) for dj in (-2, -1, 0, 1, 2) for a, b in BOOMR.d.get((i+di, j+dj), ())] or [9])
+def strooi(n, keus, regel, s=(.8, 1.2), afst=.7, bots=0, r=.35, tros=0., z=None):
+    R = Rooster(afst)
     for _ in range(n):
         x, y = rng.uniform(X0+.5, X0+BX-.5), rng.uniform(Y0+.5, Y0+BY-1)
+        if tros and N(x, y, 1.9, 60+len(keus[0])) < tros: continue
         o, w = float(Fo(x, y)), float(Fw(x, y))
-        if not regel(x, y, o, w, float(Fp(x, y))) or not vrij(x, y, .15 if not bots else .7) or any(abs(x-a) < afst and abs(y-b) < afst for a, b in gez): continue
-        gez.append((x, y)); q = rng.uniform(*s); m = keus[int(rng.integers(len(keus)))]; zet(m, x, y, q, rng.uniform(-r, r), None, bots*q, rng.uniform(.88, 1.08))
+        if not regel(x, y, o, w, float(Fp(x, y))) or not vrij(x, y, .15 if not bots else .7) or not R.mag(x, y): continue
+        q = rng.uniform(*s); m = keus[int(rng.integers(len(keus)))]; zet(m, x, y, q, rng.uniform(-r, r), None if z is None else hg(x, y)+z, bots*q, rng.uniform(.88, 1.08))
         if bots: vast.append((x, y, bots*q))
-strooi(2600, ['struik1', 'struik2', 'struik1', 'struik3'], lambda x, y, o, w, p: .05 < o < 1.6 and w > .5, (.85, 1.35), .85, .5)
-strooi(900, ['struik1', 'struik2'], lambda x, y, o, w, p: 1.6 < o < 5 and w > .5, (1, 1.6), 1.4)
-strooi(500, ['steen1', 'steen2', 'steen3'], lambda x, y, o, w, p: -.6 < o < 1 and p > 1.5 and w > .3, (.7, 1.1), 2.2, .5)
-strooi(1600, ['varen'], lambda x, y, o, w, p: -.7 < o < 2.2 and p > 1.3 and w > .35, (.75, 1.25), .8)
-strooi(1500, ['riet'], lambda x, y, o, w, p: -.25 < w < .3 and not (-1 < x < 3) and not (7.6 < x < 14.4 and 26 < y < 30.6), (.8, 1.2), .5)
-strooi(700, ['pad1', 'pad2', 'pad2'], lambda x, y, o, w, p: -.4 < o < 1 and p > 1.2 and w > .4, (.8, 1.2), 1.9)
-strooi(500, ['lelie'], lambda x, y, o, w, p: w < -.9 and x > 9 and y > 34 or (w < -.7 and x < -4), (.7, 1.2), .9)
-for c, (bx, by, br) in zip(('blP', 'blW', 'blG', 'blB', 'blR', 'blW', 'blP', 'blG', 'blR', 'blB', 'blP', 'blW'), ((-3, 7, 2), (3, 6, 2), (-3, 17, 2), (3.4, 16.6, 1.6), (-13, 20, 3), (8.4, 15.2, 2.4), (-4.5, 36.5, 2.8), (-12, 37, 4), (-10, 34.5, 3), (6.5, 37.5, 2.4), (4.5, 50, 2.6), (-4.6, 47, 2.6))): strooi(1500, [c], lambda x, y, o, w, p: math.hypot(x-bx, y-by) < br and o < .3 and p > 1.05 and w > .3, (.85, 1.25), .42)
+donk = lambda x, y: math.hypot(x-10.6, y-8.5) < 7.5
+strooi(1500, ['wortel1', 'wortel2'], lambda x, y, o, w, p: -.9 < o < 1.6 and w > .6 and 1. < p and (boomaf(x, y) < 1.5 or donk(x, y)), (.8, 1.25), 2.1, 0, 3.1)
+strooi(2600, ['struik1', 'struik2', 'struik1', 'struik3'], lambda x, y, o, w, p: .05 < o < 1.6 and w > .5 and not donk(x, y), (.85, 1.35), .95, .5)
+strooi(900, ['struik4', 'struik4', 'struik2'], lambda x, y, o, w, p: .1 < o < 2 and w > .5 and donk(x, y), (.9, 1.4), 1.1, .5)
+strooi(900, ['struik1', 'struik2', 'struik4'], lambda x, y, o, w, p: 1.6 < o < 5 and w > .5, (1, 1.6), 1.5)
+strooi(500, ['steen1', 'steen2', 'steen3'], lambda x, y, o, w, p: -.6 < o < 1 and p > 1.5 and w > .3, (.7, 1.1), 2.4, .5)
+strooi(900, ['kiezels'], lambda x, y, o, w, p: -.3 < w < .9 or (o < 0 and .7 < p < 1.2), (.7, 1.3), 1.5, 0, 3.1)
+strooi(1500, ['varen'], lambda x, y, o, w, p: -.7 < o < 2.2 and p > 1.3 and w > .35, (.75, 1.25), .95, tros=.42)
+strooi(1200, ['varen2'], lambda x, y, o, w, p: -.4 < o < 2.6 and p > 1.4 and w > .3 and (donk(x, y) or w < 3 or boomaf(x, y) < 1.4), (.7, 1.15), 1.35, tros=.35)
+strooi(1300, ['hosta1', 'hosta2', 'hosta1'], lambda x, y, o, w, p: .25 < w < 2.4 and p > 1.1 and o < 2 or (-.3 < o < 1 and p > 1.3 and donk(x, y)), (.75, 1.25), .85, tros=.40)
+strooi(1500, ['riet'], lambda x, y, o, w, p: -.25 < w < .3 and not (-1 < x < 3) and not (7.6 < x < 14.4 and 26 < y < 30.6), (.8, 1.25), .42, tros=.35)
+strooi(700, ['pad1', 'pad2', 'pad2'], lambda x, y, o, w, p: -.4 < o < 1 and p > 1.2 and w > .4 and not donk(x, y), (.8, 1.2), 1.7, tros=.5)
+strooi(500, ['lelie'], lambda x, y, o, w, p: w < -.9 and x > 9 and y > 34 or (w < -.7 and x < -4), (.7, 1.25), .75, z=0, tros=.35)
+for q in INST:
+    if q[0] == 'lelie': q[3] = -.255
+strooi(1400, ['klaver'], lambda x, y, o, w, p: o < .1 and p > .9 and w > .5 and not donk(x, y), (.8, 1.3), .62, tros=.56)
+strooi(1700, ['blaadjes', 'blaadjes', 'twijgen'], lambda x, y, o, w, p: -1.4 < o < 2.5 and w > .5 and (boomaf(x, y) < 2.1 or donk(x, y) or math.hypot(x+12, y-36) < 6), (.7, 1.3), 1.15, 0, 3.1)
+for c, (bx, by, br) in zip(('blP', 'blW', 'blG', 'blB', 'blR', 'blW', 'blP', 'blG', 'blR', 'blB', 'blP', 'blW', 'blR', 'blG', 'blW', 'blP'), ((-3, 7, 2), (3, 5, 2), (-3, 17, 2), (3.4, 16.6, 1.6), (-13, 20, 3), (8.4, 15.2, 2.4), (-4.5, 36.5, 2.8), (-12, 37, 4), (-10, 34.5, 3), (6.5, 37.5, 2.4), (4.5, 50, 2.6), (-4.6, 47, 2.6), (-3.4, 32.6, 2.2), (.6, 36.6, 2.6), (-5.2, 38, 2.4), (.8, 33.2, 1.6))): strooi(1500, [c], lambda x, y, o, w, p: math.hypot(x-bx, y-by) < br and o < .3 and p > 1.05 and w > .3, (.85, 1.25), .40)
 nplant = len(INST)
-for _ in range(26000):                                    # graspollen, in plukken
+for _ in range(38000):                                    # graspollen, in plukken; hoger en voller waar het vochtig en zonnig is
     x, y = rng.uniform(X0+.5, X0+BX-.5), rng.uniform(Y0+.5, Y0+BY-2)
-    if N(x, y, 1.5, 40) < .42+.25*rng.random(): continue
+    if N(x, y, 1.5, 40) < .40+.25*rng.random(): continue
     o, w, p = float(Fo(x, y)), float(Fw(x, y)), float(Fp(x, y))
-    if o > 1.4 or w < .3 or p < .95 or math.hypot(x+11, y-19.4) < 2.6 or math.hypot(x, y-47.5) < 3.6 or not vrij(x, y, -.1): continue
-    zet('g'+str(int(rng.integers(3))+1) if o < .1 else 'g3', x, y, rng.uniform(.75, 1.25), 0, None, 0, rng.uniform(.88, 1.1))
+    if o > 1.4 or w < .3 or p < .95 or math.hypot(x+11, y-19.4) < 2.6 or math.hypot(x, y-47.5) < 3.6 or not vrij(x, y, -.1) or (donk(x, y) and rng.random() < .6): continue
+    zet('g'+str(int(rng.integers(3))+1) if o < .1 and w > 1.6 else 'g3', x, y, rng.uniform(.72, 1.15)*(1.12 if w < 2.2 else 1), 0, None, 0, rng.uniform(.88, 1.1))
 for i, (c, w_, h_) in enumerate((('gras1', .72, .5), ('gras2', .72, .4), ('gras3', .6, .56))): BIB[f'g{i+1}'] = (lambda b: (b.kaart((0, 0, -.03), w_, h_, c, (1, 1, 1), (0, .55), (0, -1, .25), 0, lambda p: Vector((0, -.3, 1)), voet=True), b)[1])(kunst.Bouw())
 print(round(time.time()-T00), 's tot plaatsing'); print('objecten', nplant, 'gras', len(INST)-nplant, 'bomen', len(bomen))
 
@@ -169,7 +230,17 @@ veld = bytearray(np.round((HG+2)*1000).clip(0, 65535).astype('<u2').tobytes())+b
 per = {}
 for m, a, b_, z, s, r, li_ in INST: per.setdefault(m, []).append([a, z, round(-b_, 2), s, r, li_])
 json.dump(dict(x0=X0, y0=Y0, bx=BX, by=BY, stap=T, nx=nx, ny=ny, cel=C, cx=ber.shape[1], cy=ber.shape[0], modellen=kop, inst=per, plekken={k: [a, -b_, r] for k, (a, b_, r) in PLEK.items()}, kei=[KEI[0], -KEI[1]], stapstenen=[[round(a, 2), round(-b_, 2)] for a, b_ in STAP], waterval=[13, -40.55], brug=[1, -27]), open(os.path.join(UIT, 'wereld.json'), 'w'), separators=(',', ':'))
-wd = np.clip(water(px[::2, ::2], py[::2, ::2])/4+.5, 0, 1)                                 # afstand tot de oever, voor schuim en diepte
+qx, qy = px[::2, ::2], py[::2, ::2]; wd = np.clip(water(qx, qy)/4+.5, 0, 1)                # afstand tot de oever, voor schuim en diepte
+# splat: r = afstand tot pad, g = bos of open, b = steile rots. Sluipwegen krijgen een smal, half vergaan spoor.
+spoor = np.minimum.reduce([seg(qx, qy, q) for q in SLUIP])+.42+.7*(N(qx, qy, .9, 70)-.5); padv = np.minimum(paddist(qx, qy)-.85, spoor-.45); steil = np.hypot(*np.gradient(hoogte(qx, qy)))*8
+bewaar('splat.png', np.stack([np.clip(padv/4+.5, 0, 1), np.clip(open_(qx, qy)/8+.5, 0, 1), ss(.75, 1.15, steil)*(water(qx, qy) > .15)], -1))
+# stroomkaart: rg = richting en snelheid langs de beek, b = nabijheid van een steen
+fx, fy, fw = np.zeros_like(qx), np.zeros_like(qx), np.zeros_like(qx)+1e-6
+for (a, b_), (c, e) in zip(BEEK, BEEK[1:]): g_ = np.exp(-((qx-(a+c)/2)**2+(qy-(b_+e)/2)**2)/1.6); l_ = math.hypot(c-a, e-b_) or 1; fx += g_*(c-a)/l_; fy += g_*(e-b_)/l_; fw += g_
+fx, fy = fx/fw, fy/fw; diep_ = np.clip(-water(qx, qy)/1.1, 0, 1); poel = np.exp(-((qx-13)**2+(qy-37.4)**2)/9.); snel = (.35+.65*diep_)*(1-.6*poel); fx, fy = fx*snel, fy*snel-.25*poel; nab = np.zeros_like(qx)
+for x, y, s in WSTEEN+[(a, b_, .75) for a, b_ in STAP]+[(-.1, 27.6, .2), (2.1, 27.6, .2), (-.1, 26.4, .2), (2.1, 26.4, .2)]:
+    R = .85*s; dx, dy = qx-x, qy-y; d = np.hypot(dx, dy); k = np.exp(-np.clip(d-R*.6, 0, 9)*2.4); nab = np.maximum(nab, np.clip(1-(d-R*.75)/.5, 0, 1)); uit = (fx*dx+fy*dy)/np.maximum(d, .1); fx -= np.minimum(uit, 0)*dx/np.maximum(d, .1)*k; fy -= np.minimum(uit, 0)*dy/np.maximum(d, .1)*k
+bewaar('stroom.png', np.stack([np.clip(fx/2.6+.5, 0, 1), np.clip(-fy/2.6+.5, 0, 1), nab], -1))      # y van de game loopt andersom
 
 # ================= Blender-scene, licht bakken en controlebeelden =================
 gmat = bpy.data.materials.new('Grond'); gmat.use_nodes = True; gt = gmat.node_tree; gt.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; ti = gt.nodes.new('ShaderNodeTexImage'); ti.image = grond_im; ti.interpolation = 'Closest'; gt.links.new(ti.outputs[0], gt.nodes['Principled BSDF'].inputs[0])
@@ -180,17 +251,20 @@ for m, a, b_, z, s, r, li_ in INST:
     q = bpy.data.objects.new(m, ME[m]); q.location = (a, b_, z); q.scale = (s,)*3; q.rotation_euler.z = r; cols[m].objects.link(q)
 s = bpy.data.lights.new('Zon', 'SUN'); s.energy = 4; s.angle = .035; s.color = (1, .92, .74); so = bpy.data.objects.new('Zon', s); so.rotation_euler = Vector((.62, .5, -1)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(so)
 w = bpy.data.worlds.new('Lucht'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.35, .55, .62, 1); bg.inputs[1].default_value = .8; sc.view_settings.view_transform = 'Standard'
-cam = bpy.data.cameras.new('Cam'); co = bpy.data.objects.new('Cam', cam); sc.collection.objects.link(co); sc.camera = co; L = np.ones((BY*8, BX*8), np.float32)*.8
+cam = bpy.data.cameras.new('Cam'); co = bpy.data.objects.new('Cam', cam); sc.collection.objects.link(co); sc.camera = co; L = np.ones((BY*8, BX*8), np.float32)*.8; HM = L*.9
 if MODUS == 'alles':
     t0 = time.time(); sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; sc.cycles.transparent_max_bounces = 24
     for q in sc.objects:
         if q.type == 'MESH' and q is not go: q.visible_camera = False; q.hide_render = q.name[0] == 'g' and q.name[1:2].isdigit()
-    gm.materials[0] = wit; s.color = (1, 1, 1); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = .55; cam.type = 'ORTHO'; cam.ortho_scale = BY; co.location = (X0+BX/2, Y0+BY/2, 60); sc.render.resolution_x, sc.render.resolution_y = BX*8, BY*8; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'Raw'; f_ = os.path.join(KIJK or bpy.app.tempdir, '_licht.exr'); sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = f_; bpy.ops.render.render(write_still=True)
-    im = bpy.data.images.load(f_); a = np.empty(BX*8*BY*8*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(BY*8, BX*8, 4)[..., 0]; L = np.clip(a/np.percentile(a, 97), 0, 1)**.8; os.remove(f_); bpy.data.images.remove(im); print('licht gebakken in', round(time.time()-t0), 's, spreiding', round(float(L.std()), 3))
+    gm.materials[0] = wit; s.color = (1, 1, 1); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = .55; cam.type = 'ORTHO'; cam.ortho_scale = BY; co.location = (X0+BX/2, Y0+BY/2, 60); sc.render.resolution_x, sc.render.resolution_y = BX*8, BY*8; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'Raw'; f_ = os.path.join(KIJK or bpy.app.tempdir, '_licht.exr'); sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.filepath = f_; 
+    def bak():
+        bpy.ops.render.render(write_still=True); im = bpy.data.images.load(f_); a = np.empty(BX*8*BY*8*4, np.float32); im.pixels.foreach_get(a); a = a.reshape(BY*8, BX*8, 4)[..., 0].copy(); os.remove(f_); bpy.data.images.remove(im); return np.clip(a/np.percentile(a, 97), 0, 1)
+    L = bak()**.8; s.energy = 0; sc.cycles.samples = 40; HM = bak()**.75; s.energy = 4   # tweede keer alleen hemellicht: indirect licht en omgevingsschaduw
+    print('licht gebakken in', round(time.time()-t0), 's, spreiding', round(float(L.std()), 3))
     for q in sc.objects: q.visible_camera = True; q.hide_render = False
     gm.materials[0] = gmat; s.color = (1, .92, .74); bg.inputs[0].default_value = (.35, .55, .62, 1); bg.inputs[1].default_value = .8; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.file_format = 'PNG'
 hoog = np.clip((HG+2)/6, 0, 1)
-bewaar('licht.png', np.stack([L, wd, L*0], -1))
+if MODUS == 'alles': bewaar('licht.png', np.stack([L, wd, HM], -1))
 if KIJK:
     wm = bpy.data.meshes.new('Water'); wm.from_pydata([(X0, 20, -.28), (X0+BX, 20, -.28), (X0+BX, 41, -.28), (X0, 41, -.28)], [], [(0, 1, 2, 3)]); m = bpy.data.materials.new('Water'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.05, .35, .4, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .15; wm.materials.append(m); sc.collection.objects.link(bpy.data.objects.new('Water', wm))
     sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 16; cam.type = 'ORTHO'; cam.ortho_scale = 70; co.location = (0, 30, 80); co.rotation_euler = (0, 0, 0); sc.render.resolution_x, sc.render.resolution_y = 850, 1400; sc.render.filepath = KIJK+'/boven.png'; bpy.ops.render.render(write_still=True)
