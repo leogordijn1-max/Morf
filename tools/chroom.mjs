@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 export const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function chroom(poort) {
-  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'bosbot-')), p = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${poort}`, `--user-data-dir=${map}`, '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'bosbot-')), p = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${poort}`, `--user-data-dir=${map}`, '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' }); process.on('exit', () => p.kill()); // ook na een fout geen Chrome laten hangen
   let t; for (let i = 0; i < 60 && !t; i++) { await slaap(200); try { t = (await (await fetch(`http://127.0.0.1:${poort}/json`)).json()).find((x) => x.type === 'page'); } catch { /* nog niet klaar */ } }
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id = 0; const wacht = {}, fouten = [];
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) wacht[m.id]?.(m); else if (m.method === 'Runtime.exceptionThrown') fouten.push(m.params.exceptionDetails.exception?.description?.slice(0, 400)); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) fouten.push(m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 700)); };
