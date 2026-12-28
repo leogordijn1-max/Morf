@@ -1,0 +1,167 @@
+{
+ "bergkoning": {
+  "ontwerp": "Grotere, dikkere hoorns en bredere linten met een duidelijke groene baan; lijf iets lager en breder.",
+  "beweging": "Kop stabiel, de linten volgen de draai van het lijf vertraagd (pas 0,88 m).",
+  "rest": "Van achteren hangen de manen als een rechte bos over de rug. Keuring: 8 tot 9 losse gaatjes in rust en loop."
+ },
+ "bliksemvleugel": {
+  "ontwerp": "Van voren liggen de vleugels langs het lijf, van heuphoogte tot iets boven de ogen, en ze staan los van de hoorns. Opzij en schuin is er een opening tussen vleugel en staart, met een doorlopende gouden bliksem op de vleugel. De gouden wenkbrauwhoorns zijn langer.",
+  "beweging": "Rent laag met half gevouwen vleugels en een duidelijke voetwissel; slaat alleen in aanval en winst hoog uit. Pas 0,80 m per lus.",
+  "rest": "De gouden kuif is van opzij groter dan getekend en schuin van achteren lijkt de vleugel aan de camerakant kort. Twee LET OP-regels: opzij overlap 0,59 en achter 1,21 keer zo breed als het ontwerp."
+ },
+ "canyonkolos": {
+  "ontwerp": "Terrassen ongeveer 12% lager en onderaan breder, poten verder naar buiten. Nieuwe linkerschaar met twee kromme kaken die open naar voren wijzen, met lichte binnenkant en amber. De rotshamer rechts is gelijk gebleven; geen extra armen of wapens.",
+  "beweging": "Loopt zwaar 55 graden schuin. In de aanval zakt hij achterover met de hamer hoog rond 30% en slaat hij rond 60% toe.",
+  "rest": "In geraakt en slaap valt de schaar deels voor het gezicht. LET OP: schuin 1,25 keer zo breed als het ontwerp door de gespreide poten (overlap 0,66)."
+ },
+ "drupsel": {
+  "ontwerp": "Brede open lach, bredere ronde voor- en achtervinnen, en opzij is het oog goed te zien. In slaap is het gezicht nu met dichte ogen naar de kijker gedraaid.",
+  "beweging": "Vinnen reiken en duwen af, de buik draagt het gewicht en de staart volgt (pas 0,47 m).",
+  "rest": "Keuring: grondhoogte in de loop wisselt tot 8 pixels, en in slaap 12 losse pixels naast het lijf (snorharen). In slaap is het gezicht klein."
+ },
+ "eikentoren": {
+  "ontwerp": "Donkerder kroon in losse bladlagen met zichtbare donkere onderkant, dikkere takken en een zichtbare gedraaide stam. Lijf iets lager en breder.",
+  "beweging": "Langere zware pas (pas 0,53 naar 0,84 m) met leunend lijf; kroon en vruchten trillen na elke stap na.",
+  "rest": "De wortels over het schild zijn dunner dan in de tekening. Bij het afzetten rust de achterpoot kort op de hiel. Keuring: 7 tot 8 losse gaatjes in loop, aanval en slaap."
+ },
+ "getijdraak": {
+  "ontwerp": "De golfmanen zijn losse krullen met open ruimte ertussen, slanker, met lichte schuimranden en meer kleurlijnen; van achteren loopt een brede witte stroom over de rug.",
+  "beweging": "Manen, hals en staart bewegen na elkaar in plaats van tegelijk (pas 0,82 m).",
+  "rest": "In enkele loopframes van voren leest de bovenste krul als een witte punt. Keuring: 9 losse gaatjes in rust."
+ },
+ "gifvisje": {
+  "ontwerp": "Brede open lach met donkere rand en roze tong, ook schuin en van opzij beter te vinden; vloeiende lijn tussen paars en crème.",
+  "beweging": "De golf loopt van wortel naar staartpunt met oplopende uitslag; de kop blijft vrijwel recht en de staart klapt niet meer dubbel.",
+  "rest": "De gele stippen op de staart blijven op ware grootte vrij druk en van achteren is de staart korter dan in de tekening (LET OP overlap 0,62). Niet in de game of op telefoon bekeken."
+ },
+ "gletsjerreus": {
+  "ontwerp": "Grotere open brullende bek met tanden en tong, vuisten met grotere rustige vlakken en minder scherven, donkerblauwe schaduw onder kraag, armen en tussen de benen. Drielaagse kraag, brede benen en rugbladen van de eerdere ronde behouden.",
+  "beweging": "Het lijf schuift en helt per stap boven de steunvoet en zakt door na het neerzetten. De vuisten zwaaien tegengesteld aan de benen. Pas 0,854 m.",
+  "rest": "Rugbladen zijn rechter dan in de tekening, de gekrulde duim ontbreekt en van opzij is de bek kleiner dan getekend. Na de laatste aanpassing alleen steekproefframes bekeken, niet alle frames. Niet in de game of op telefoon bekeken."
+ },
+ "kiezelkrab": {
+  "ontwerp": "Schelp ongeveer 12% lager en onderaan breder, met losse ronde kiezels en een boog boven het gezicht. Grote ronde gouden ogen met zwarte pupil. Poten staan verder naar buiten.",
+  "beweging": "Loopt 55 graden schuin met om en om steunende poten; pas 0,50 m per lus.",
+  "rest": "In de loop is schuin van achteren het verste oog nog als zwart met gele vlek boven het gezicht te zien. De onderstaart is van achteren nauwelijks zichtbaar."
+ },
+ "klinklarf": {
+  "ontwerp": "Platen lopen lager door over de flanken, met koperen randen en een donkere voeg ertussen. Het staal glanst weer: bijna witte glansvlek op kop en platen, paarsgrijs onderaan. Dunne paarse rand langs de rugplaten, zichtbaar opzij en van achteren. Kleinere staart en slankere pootjes.",
+  "beweging": "De platen schuiven na elkaar uit elkaar en weer in, met een donkere opening die van plek wisselt; pas 0,36 m per lus.",
+  "rest": "De paarse rand ligt als band naast het koper, niet om de hele buitenomtrek zoals getekend. Van voren steken twee poten uit in plaats van drie voetjes."
+ },
+ "knopbeer": {
+  "ontwerp": "Het boompje heeft een vrije, dikkere stam boven het mos en minder blad onderaan; de tekens op de knieen zijn ronde ringen met een kern en groter. Van achteren steken de ogen niet meer boven het mos uit. Lijf iets lager en breder.",
+  "beweging": "Langere zware pas (pas 0,47 naar 0,65 m) waarbij het lijf naar de staande kant leunt; de ellebogen zakken niet meer door de grond. De boom volgt vertraagd.",
+  "rest": "Het mos bestaat uit bolle kussens, in de tekening uit bladerige plukken."
+ },
+ "kooltje": {
+  "ontwerp": "Bredere, bladvormige oren met rode schelp, dikkere wangplukken en een steviger zittend babylijf; duidelijke dijstrepen. De dunne staart met vlam staat in alle richtingen naast het lijf in plaats van erachter.",
+  "beweging": "Achterhand komt eerst omhoog, daarna langere passen (pas 0,51 m); de vlam volgt vertraagd.",
+  "rest": "Keuring geeft LET OP: opzij overlap 0,57 met de tekening. In rust raakt de vlam in enkele frames de wang aan een kant."
+ },
+ "kosmosvlinder": {
+  "ontwerp": "Grotere maansikkels, gouden nerven vanuit de vleugelwortel, lichte nevelvlek rond de krul en bredere linten.",
+  "beweging": "Vleugels draaien vanaf de wortel, linten volgen vertraagd met kleinere uitslag en klonteren niet meer samen.",
+  "rest": "De fijne nevelstructuur en geschulpte lagen van de tekening blijven vereenvoudigd. LET OP: 7 tot 10 losse gaatjes in rust, loop, aanval, geraakt en winst, grondhoogte wisselt tot 14 pixels in de loop, en geraakt staat 9 pixels boven de grondlijn; niet uitgezocht (hij zweeft). Niet in de game of op telefoon bekeken."
+ },
+ "kristalbeer": {
+  "ontwerp": "Kleinere, lagere kop dieper in een puntige kraag, met donkere fronsende wenkbrauwen boven smalle ogen. Derde, donkerblauwe schaduwtoon op borst, onderbuik, binnenkant van de poten en tussen de kraagpunten. Minder en grotere kristallen.",
+  "beweging": "De schouder komt per stap omhoog boven de belaste voorpoot en de kam volgt vertraagd. Pas 0,662 m.",
+  "rest": "De snuit is van opzij nog wat langer dan in de tekening en van achteren lezen de kristallen als losse knoppen. De frons blijft staan bij winst en slaap. LET OP: grondhoogte wisselt tot 8 pixels in de loop, niet uitgezocht. Niet in de game of op telefoon bekeken."
+ },
+ "kristalkrab": {
+  "ontwerp": "Schelp lager en onderaan breed uitlopend, dieper rode rots, warm verlichte geode, fel gele ogen onder de wenkbrauwen en poten in bogen naar buiten.",
+  "beweging": "De zes poten zetten zich elk op een eigen moment neer en de geode blijft rustig; pas 0,62 m per lus. Loopt recht vooruit.",
+  "rest": "Scharen zijn gladder dan getekend en de opening van de geode is ronder, minder puntig. In winst bedekt een schaar een deel van het gezicht."
+ },
+ "maancocon": {
+  "ontwerp": "Gouden banden lopen nu in vloeiende bogen die onder de vleugels samenkomen, in plaats van als ruitpatroon; achter drie geneste bogen zoals getekend. Vleugeltjes hebben gladdere zoom en meer toon. Sikkel en ster behouden.",
+  "beweging": "Het lijf dobbert rustig een keer per lus, de vleugeltjes slaan twee keer; punt en maan volgen later.",
+  "rest": "De banden zijn iets strakker dan de handgetekende golven; van voren trekt een band in de loop bijna recht. LET OP: grondhoogte wisselt tot 11 pixels in de loop, dat is het dobberen. De loop is na de wijziging van voren, schuin en opzij bekeken, niet in alle acht richtingen. Niet in de game of op telefoon bekeken."
+ },
+ "mompel": {
+  "ontwerp": "Ingebakerd silhouet en smalle lichtjes in de ogen behouden; aan het model is niets veranderd.",
+  "beweging": "De sprong leest als bewuste sprong: hurken, afzet, zweven, landen (lucht 0,25-0,85, pas 0,49 m), kop buigt mee bij afzet en landing. De oortips klappen van voren en achteren niet meer tegen elkaar.",
+  "rest": "Van opzij schuiven de oren in enkele frames nog over elkaar en steekt het verre oog als streepje uit. De plooien onderaan zijn eenvoudiger dan getekend. LET OP: grondhoogte wisselt tot 12 pixels door de sprong. Niet in de game of op telefoon bekeken."
+ },
+ "nachtmompel": {
+  "ontwerp": "Grotere schuine gloeiende ogen, open bek met twee witte hoektanden (van voren en schuin leesbaar), van opzij een spitse snuit met open bek, en gebogen oren die van opzij naar achteren hellen met ronde achterrand en spitse punt. Bredere zachte borstkraag en dieper gebogen vleugelranden.",
+  "beweging": "Vleugels vouwen bij de opslag en strekken bij de neerslag, met naslepende punten; de loop heeft 12 frames op 14 per seconde.",
+  "rest": "Het verre oor is van opzij vrijwel verborgen achter het dichtste. LET OP: 9 losse gaatjes en grondhoogte tot 10 pixels in de loop, niet uitgezocht (hij vliegt). De nieuwe kop is in de loop alleen van voren bekeken; de vleugelslag zag ik eerder in acht richtingen. Niet in de game of op telefoon bekeken."
+ },
+ "neonkikker": {
+  "ontwerp": "Bredere schouders en nek, zodat hij plomper zit; extra vlekken op schouder en flank; felroze rugvlekken, groene tenen en ronde ogen behouden.",
+  "beweging": "Sprong gebruikt een vaste afstand per lus (pas 0,80 m) en alleen de luchtfase (0,25-0,85) verplaatst; korte hurklanding.",
+  "rest": "Van opzij wijkt het silhouet af (LET OP overlap 0,60) en is hij smaller dan de tekening; de dijen tonen in de lucht van voren weinig vlekken. Grondhoogte wisselt door de sprong. Niet in de game of op telefoon bekeken."
+ },
+ "plonsotter": {
+  "ontwerp": "Voller en langer verloop van hals naar lijf, schuine kijkhoek iets verder opzij zodat hals, rugvin en staart los van elkaar te zien zijn. Oor- en rugvinnen met holle, golvende rand, voorvinnen die uit de schouder uitwaaieren tot ronde tenen, een echte gespleten staart die per richting openstaat, en strakke golfstrepen en een spiraal volgens de tekening.",
+  "beweging": "Eigen zeeleeuwengang: de vinnen staan vijf frames op de grond en schuiven gelijkmatig naar achteren, daarna een korte sprong waarin ze naar voren reiken. De golf loopt van borst via heup naar staart en staartvork; in rust blijven de vinnen op hun plek staan.",
+  "rest": "De staartpunten wijzen allebei naar buiten, in de tekening zwaait het voorste blad opzij naar achteren. De kop is van opzij iets korter en het oog groter dan getekend. De vinnen hebben minder kleurverloop dan de tekening. Van voren staat de staart smal en verkleind achter het lijf, dus bij het draaien verspringt hij. In winst en geraakt is de dichtste vin even plat van opzij te zien. In slaap ligt de staart naar achteren en niet om het lijf. LET OP van de keuring: laagste pixel in loop wisselt 8 pixels; dat komt door de vin die naar voren en achteren schuift onder de schuine camera en door de sprong. Niet bekeken in de game zelf, alleen als stroken met losse frames."
+ },
+ "schimvorst": {
+  "ontwerp": "Kroon iets kleiner, hoger en verder naar achteren, zodat in rust beide roze ogen en de snuit vrij zijn, ook schuin van voren. Cape, caperand en kopvorm zijn niet veranderd.",
+  "beweging": "In rust en loop staat de kop iets verder omhoog (alleen houding). De rookkrullen bewegen elk in eigen tempo en slepen na; de vleugels lopen los daarvan.",
+  "rest": "In de slaap en het diepste deel van de aanval zakt de kroon nog deels voor de ogen. LET OP: 7 tot 11 losse gaatjes in rust, loop, aanval en winst, niet uitgezocht; circa 390 losse pixels in rust en loop passen bij de losse rookkrul, niet nagemeten; grondhoogte tot 13 pixels in de loop. Met de nieuwe kroon is de loop alleen van voren bekeken. Niet in de game of op telefoon bekeken."
+ },
+ "smeulvos": {
+  "ontwerp": "De twee vlammen staan in rust en loop nu in alle acht richtingen los van elkaar, elk op een eigen leesbare staartboog: de ene hoog, de andere lager naar achteren. Naar rechts is nu het spiegelbeeld van naar links (daar lagen de vlammen eerst op elkaar), en het verste oor toont schuin van voren zijn schelp in plaats van een dun streepje.",
+  "beweging": "In de loop loopt de linkerstaart een derde pas achter op de rechter en gaat elke golf rustig van steel naar punt, in plaats van snel geflakker. De poten volgen de nieuwe diagonale draf uit anatomie.py; ook bij sprong en winst bewegen de staarten na elkaar.",
+  "rest": "In de aanval overlappen of raken de vlammen elkaar in ongeveer drie van de tien frames, in de winst in een frame. Model schuin is 14% breder dan de tekening (was 7%) doordat de staarten verder uiteen staan. Tijdens de loop komt de hoge vlam in een paar frames voor een oor langs. In het achteraanzicht vormen de stelen meer een kruis dan de V van de tekening en staan de poten scheef door de spreidstand. LET OP van de keuring: 7 losse gaatjes van een of twee pixels in de loop. Niet als bewegend beeld of in de game bekeken, alleen als losse frames."
+ },
+ "sporenkoning": {
+  "ontwerp": "Puntige klokhoed met gegolfde rand in plaats van een gladde koepel, rechte lichtgroene lamellen, bredere kin en grotere schouders. Boze ogen onder de hoed en losse paddenstoelen behouden.",
+  "beweging": "Loop is nu een lage zware sprong met zachte landing (pas 0,95 m); steel en hoed veren later na.",
+  "rest": "De kleine paddenstoelen en blazen zijn eenvoudiger dan in de tekening. LET OP: losse gaatjes in rust, loop en winst, niet uitgezocht; de losse pixels bij de aanval zijn de sporen. Van de eindversie van de loop is alleen vooraan bekeken; de acht richtingen zag ik in een eerdere, hogere versie. Niet in de game of op telefoon bekeken."
+ },
+ "sprietje": {
+  "ontwerp": "De eikeldop heeft grote overlappende schubben en buigt van voren in een boog om de kop. De kop is een vijfde groter en staat lager en verder naar voren; van voren en schuin zijn beide ogen vrij en lacht hij met open mond en tong. Het staartje is groen en de blaadjes staan uit elke richting breed.",
+  "beweging": "Langere wisselende passen met grotere beenuitslag en iets hoger lijf (pas 0,25 naar 0,47 m); de spruit veert later en rustiger na.",
+  "rest": "In de aanval zakt de dop bij de kopstoot over een deel van de ogen."
+ },
+ "staalkever": {
+  "ontwerp": "Schild een kwart platter en onderaan breder, zodat de kaken er van voren en achteren bovenuit steken. Kaken wijder en slanker met losse tanden, kop donkerder, poten verder gespreid en alle zes afleesbaar.",
+  "beweging": "Twee groepen van drie poten wisselen elkaar af met grotere uitslag. De pas (0,54 m) is berekend uit de pootbaan, omdat de spitse poten geen voetvlak hebben om te meten.",
+  "rest": "Van voren vallen de kaken nog over het schild van dezelfde kleur. LET OP: 1,17 keer de oude sprite (hoogte 1,28)."
+ },
+ "sterrups": {
+  "ontwerp": "Het achterlijf loopt lager af, zoals getekend, en donkere voegen maken de lila segmenten los leesbaar, ook van achteren. Stervormige ogen, voelers en gouden sterren zijn gebleven.",
+  "beweging": "Het achterlijf trekt in en daarna schuift de kop naar voren; pas 0,37 m per lus.",
+  "rest": "De sterren op de voelers zijn effener dan getekend. Van opzij staat het oog dichter bij de rand van het gezicht dan in de tekening."
+ },
+ "stormarend": {
+  "ontwerp": "Slagpennen krommen omhoog en eindigen in lange gouden punten. De crème kraag loopt op de rug in veerpunten uit in plaats van als een vierkant vlak.",
+  "beweging": "Loopt met laag gehouden, ingekorte vleugels; de volle spanwijdte blijft voor rust, aanval en winst.",
+  "rest": "De vleugels zijn in de loop half gevouwen, niet helemaal dicht. Van achteren mist de gekartelde blauwe nekveer uit de tekening. Twee LET OP-regels over losse gaatjes van een of twee pixels (rust 9, loop 8)."
+ },
+ "titanridder": {
+  "ontwerp": "Groter en wijder gewei met losse tanden, bredere schouderplaten, smalle donkere taille en donkere armen, langere spitse zeisen.",
+  "beweging": "Gewicht op een been per stap, de zeisen zwaaien om en om; pas 0,98 m per lus.",
+  "rest": "De dekschilden zijn van achteren smaller en minder bol dan getekend. Van opzij kruist de zeis in de loop kort voor het been. Vijf LET OP-regels over 7 tot 10 losse gaatjes van een of twee pixels."
+ },
+ "vonkkuiken": {
+  "ontwerp": "Grote ronde ogen met witte rand, donkere pupil, goudbruine onderkant en glimlicht, ook opzij en schuin. Kleinere snavel met open bek, dichtere krul en een vleugel met geel boven en een getande blauwe band. Van voren hangen de vleugels naast het lijf.",
+  "beweging": "Waggelpas met grotere pootuitslag en een klein hupje tussen de stappen, de vleugels blijven laag; pas 0,46 m per lus.",
+  "rest": "Het lijf is onder de kop rechter dan de bolle vorm in de tekening, en de wangveren zijn glad. Van opzij is de voetwissel klein omdat de poten kort zijn."
+ },
+ "vriesbeer": {
+  "ontwerp": "Open lach met roze tong en mondhoeken, vollere wangen en nekvacht, gevulde rug, en ronde kristallen die lager tegen de rug liggen. Meer tinten in het wit, zodat bout en kraag los komen van het lijf.",
+  "beweging": "Korte vierpotige pas met de langere gedeelde stap (pas 0,473 m). Eigen accenten zijn gelijk gebleven.",
+  "rest": "Opzij is de lach nauwelijks te zien en zitten de kristallen iets meer rechtop dan in de tekening. Zit naar lopen is in de game een directe wissel van animatie; daar is geen aparte overgang voor gemaakt. Niet in de game getest."
+ },
+ "vulkaros": {
+  "ontwerp": "Hoorns met lavabarsten staan vrij van de manen; de staarten waaieren achter het lijf uit in plaats van samen te klonteren, en de kraag loopt van donkere wortels naar lichte punten rond de donkere kop. Van voren staat er nu links en rechts een volle waaier van drie staarten naast het lijf, van ooghoogte tot boven de knie en niet boven de hoorns uit.",
+  "beweging": "Rustiger kop en minder wilde staarten; de vlammen lopen vertraagd uit (pas 1,17 m).",
+  "rest": "Van voren is de onderste staart per kant vooral donkerrood en heeft hij minder duidelijke krul dan in de tekening. Opzij en van achteren is de waaier gelijk gebleven."
+ },
+ "windram": {
+  "ontwerp": "Vollere bef, dikkere flanklijnen en spiralen, krullen in de staart, strakkere hoornspiraal en kortere buikfranje.",
+  "beweging": "De kop blijft stil terwijl het lijf loopt, en de staart is rustiger (pas 0,83 m).",
+  "rest": "Keuring LET OP: schuin overlap 0,56 met de tekening."
+ },
+ "wolklam": {
+  "ontwerp": "Grotere wolkkrullen met minder windingen, oren met eigen kleur en omtrek, en de kuif laat het gezicht van voren en schuin vrij.",
+  "beweging": "Hogere huppel met grotere beenuitslag (pas 0,38 naar 0,52 m) en rustiger oren.",
+  "rest": "Keuring LET OP: schuin is hij smaller dan de tekening (breedte 0,81)."
+ }
+}

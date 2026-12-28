@@ -40,6 +40,9 @@ Een Morfje mag ook zonder gedeeld lichaam, zoals `kooltje.py`, `sprietje.py` en 
 - Elke soort kan eigen patronen meegeven met `OOGPATROON` en `SNUITPATROON`. `OOGSPIEGEL` spiegelt het patroon voor het andere oog.
 - `NAVEER` laat staart, oren, vlam of blaadjes vanzelf nadeinen als een veer. Per bot: slagen per seconde, demping en grootste uitslag. De lus blijft sluiten.
 - `h.been(...)` zet een voet op een vaste plek en buigt de knie zelf, zodat poten niet glijden als het lijf beweegt. `h.wereld(...)` houdt bijvoorbeeld de kop waterpas.
+- De lengte van een pas wordt gemeten en gaat als `pas` mee naar `vellen.json`. De game (`logica/gang.ts`) speelt de pas af op de echte afstand. Korte pootjes glijden bij rennen: geef ze een langere pas.
+- `LOOPDRAAI` laat hem zoveel graden schuin lopen, zoals een krab.
+- `vergelijking.py` zet tekening, oud en nieuw naast elkaar in `docs/vergelijking/`, met `--gif` ook bewegend.
 - `GLOED` maakt materiaal dat zelf licht geeft: van binnen geel, naar de rand rood, van welke kant je ook kijkt.
 - `KEER` spiegelt het Morfje in gekozen richtingen, zodat een vlam of staart opzij zichtbaar blijft.
 - `DRAAIMEE` draait een bot per kijkrichting, zodat een platte vlam of vin altijd zijn volle vorm laat zien (zie `smeulvos.py`).
