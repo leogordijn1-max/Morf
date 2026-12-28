@@ -95,9 +95,9 @@
   "rest": "Van opzij wijkt het silhouet af (LET OP overlap 0,60) en is hij smaller dan de tekening; de dijen tonen in de lucht van voren weinig vlekken. Grondhoogte wisselt door de sprong. Niet in de game of op telefoon bekeken."
  },
  "plonsotter": {
-  "ontwerp": "Voller en langer verloop van hals naar lijf, schuine kijkhoek iets verder opzij zodat hals, rugvin en staart los van elkaar te zien zijn. Oor- en rugvinnen met holle, golvende rand, voorvinnen die uit de schouder uitwaaieren tot ronde tenen, een echte gespleten staart die per richting openstaat, en strakke golfstrepen en een spiraal volgens de tekening.",
-  "beweging": "Eigen zeeleeuwengang: de vinnen staan vijf frames op de grond en schuiven gelijkmatig naar achteren, daarna een korte sprong waarin ze naar voren reiken. De golf loopt van borst via heup naar staart en staartvork; in rust blijven de vinnen op hun plek staan.",
-  "rest": "De staartpunten wijzen allebei naar buiten, in de tekening zwaait het voorste blad opzij naar achteren. De kop is van opzij iets korter en het oog groter dan getekend. De vinnen hebben minder kleurverloop dan de tekening. Van voren staat de staart smal en verkleind achter het lijf, dus bij het draaien verspringt hij. In winst en geraakt is de dichtste vin even plat van opzij te zien. In slaap ligt de staart naar achteren en niet om het lijf. LET OP van de keuring: laagste pixel in loop wisselt 8 pixels; dat komt door de vin die naar voren en achteren schuift onder de schuine camera en door de sprong. Niet bekeken in de game zelf, alleen als stroken met losse frames."
+  "ontwerp": "Doorlopende lijn van kaak naar borst, langere voorvinnen die naar achteren uitlopen in een gebogen punt, rugvin lager en verder naar achteren zodat de hals vrij is, en een staartlob die schuin naar achteren wijst.",
+  "beweging": "Zeeleeuwengang en pas (0,73 m) ongewijzigd. De staart verandert minder van formaat als hij van voor naar schuin draait.",
+  "rest": "De vinnen zijn van voren breder dan getekend (1,25 keer) en hebben minder kleurverloop. Recht van voren blijft de staart achter het lijf, dus een kleine sprong bij het draaien blijft. In geraakt is de dichtste vin even plat te zien. Grondhoogte in de loop wisselt tot 11 pixels door de sprong en de schuine camera."
  },
  "schimvorst": {
   "ontwerp": "Kroon iets kleiner, hoger en verder naar achteren, zodat in rust beide roze ogen en de snuit vrij zijn, ook schuin van voren. Cape, caperand en kopvorm zijn niet veranderd.",

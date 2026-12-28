@@ -15,7 +15,7 @@ L = Rob(romp=(-.3, 1.0), borst=(-1.1, 1.3), kop=(-1.55, 2.85), kruin=(-1.6, 3.9)
 BOT = L.BOT; VOETEN = ['voet.L', 'voet.R']; NAVEER = veren(BOT, 'oor', 2.8, .4, 11, 1) | dict(rug=(3, .3, 12), waaier=(2.6, .4, 18))
 def zijden(voor, schuin, opzij, schuinachter, achter): return (voor, schuin, opzij, schuinachter, achter, schuinachter, opzij, schuin)   # rechts is gespiegeld (KEER), dus dezelfde stand
 # de staartvork ligt in een vlak en draait zijn open kant naar de camera; van voren staat hij op zijn kant achter het lijf. De verste voorvin staat een stap vooruit, zoals in de tekening
-DRAAIMEE = dict(waaier=zijden((90, 0, .5), (42, 22), (80, 14), (42, 16, .92), (0, 0, .85)), kop=zijden(0, 12, 0, 0, 0)) | {'oor1.R': zijden(0, 38, 0, 0, 0),   # het verste oor draait open, anders staat het als een hoorn op zijn kant
+DRAAIMEE = dict(waaier=zijden((66, 24, .72), (48, 34, .9), (80, 34, .95), (42, 26, .9), (0, 0, .85)), kop=zijden(0, 12, 0, 0, 0)) | {'oor1.R': zijden(0, 38, 0, 0, 0),   # het verste oor draait open, anders staat het als een hoorn op zijn kant
     
     'vin.L': zijden((0, 0), (0, 0, 1, (0, .12, 0)), (0, 0, 1, (0, .2, 0)), (0, 0, 1, (0, -.3, 0)), (42, 0)), 'vin.R': zijden((0, 0), (0, -12, .96, (0, -.25, 0)), (0, -28, .88, (0, -.6, 0)), (0, 0, 1, (0, .1, 0)), (-42, 0))}
 DRADEN = [('kop', (x*.3, -2.2, 3.14+dz), (x*(1.0-l*.12), -2.42, 3.1+dz*4)) for x in (1, -1) for dz, l in ((.03, 0), (-.08, 1))]
@@ -76,7 +76,7 @@ def bouw(m):
         return 'wit' if p.z < K((p.y+1.6)/3.7, (0, .95), (.2, .62), (.62, .72), (.82, .84), (1, 1.5)) and p.y < 1.85 else 'vel'
     def kop(p): return 'wit' if p.z < 3.5+.1*abs(p.x)-1.3*max(0, .13-abs(p.x)) and p.y < -1.6-.25*max(0, p.z-3.1) else 'vel'
     toon = lambda p: .02*ruis(p, 2)-.02-.14*max(0, 1-p.z)
-    m.lijf([((0, -1.5, 2.85), (.49, .5, .5)), ((0, -1.42, 2.42), (.52, .58, .5)), ((0, -1.25, 2.02), (.66, .78, .55)), ((0, -.98, 1.58), (.88, 1.0, .7)), ((0, -.5, 1.18), (1.0, 1.0, .84)), ((0, .2, .98), (.92, .95, .72)), ((0, .9, .84), (.72, .8, .56)), ((0, 1.42, .9), (.5, .56, .46)), ((0, 1.82, 1.18), (.34, .37, .42)), ((0, 2.02, 1.65), (.21, .2, .45))], romp, LIJFBOT, toon)
+    m.lijf([((0, -1.52, 2.95), (.48, .5, .45)), ((0, -1.36, 2.5), (.5, .52, .5)), ((0, -1.3, 2.05), (.64, .74, .55)), ((0, -1.06, 1.6), (.86, 1.0, .68)), ((0, -.5, 1.18), (1.0, 1.0, .84)), ((0, .2, .98), (.92, .95, .72)), ((0, .9, .84), (.72, .8, .56)), ((0, 1.42, .9), (.5, .56, .46)), ((0, 1.82, 1.18), (.34, .37, .42)), ((0, 2.02, 1.65), (.21, .2, .45))], romp, LIJFBOT, toon)
     for l, r in STREPEN: streep(m, LIJFBOT, l, r)
     for x, _ in kant: m.buis('streep', LIJFBOT, [m.boom.ray_cast(V((x*a, 20, z)), V((0, -1, 0)))[0] for a, z in ((.03, 2.95), (.16, 2.75), (.27, 2.5), (.3, 2.25))], [.05, .06, .055, .03], 6)
     m.lijf([((0, -1.6, 3.38), (.56, .57, .54)), ((0, -1.4, 3.2), (.5, .48, .5)), ((0, -2.1, 3.19), (.35, .42, .26))], kop, 'kop', toon, voxel=.05, glad=8)
@@ -91,12 +91,12 @@ def bouw(m):
         golfvin(m, O, Z((.4, -1.4, 3.66), (.5, -1.28, 3.3), (.42, -1.16, 2.8)), Z((1.36, .08, 3.55), (1.18, 0, 2.9), (.68, -.52, 2.5)), (.36, .3), (.06, .03), -.5, .35, ribvan=.3)
         golfvin(m, 'oor1'+z, Z((.28, -1.45, 3.88), (.42, -1.3, 3.62)), Z((.92, -.4, 4.06), (.88, -.5, 3.62)), (.3,), (.05, .03), -.45, .35, rib=0, boord=.14)
         # voorvin: schouder in de kleur van het lijf, die uitwaaiert tot tenen op de grond
-        s = golfvin(m, vinbot(z), Z((.56, -1.0, 1.4), (.78, -.72, 1.72), (.7, -.34, 1.4)), Z((.42, -1.85, .06), (1.02, -1.7, .05), (1.56, -1.2, .05), (1.78, -.45, .05), (1.5, .25, .06)), (-.1,)*4, (.17, .05), -.5, .12, 1.5, .4, .06, .5, boord=.05)
+        s = golfvin(m, vinbot(z), Z((.56, -1.05, 1.5), (.8, -.74, 1.86), (.7, -.3, 1.5)), Z((.72, -1.62, .05), (1.3, -1.42, .05), (1.8, -.86, .05), (2.14, .02, .07), (2.16, .95, .17)), (-.015,)*4, (.18, .05), -.5, .16, 1.9, .42, .05, .55, boord=.04)
         P = []
         for j in range(12): a = j*.62+2.2; r = 1-j*.075; p, w = s(int(round(18+6.5*r*c_(a))), .31+.12*r*s_(a)); P.append(p+w*(1 if w.x*x > 0 else -1))
         m.buis('streep', vinbot(z), P, [.06]*12, 6)
         # rugvin: twee bladen in een V, zodat je hem ook van achteren ziet
-        golfvin(m, 'rug', [(0, -.45, 2.0), (0, .1, 1.66), (0, .65, 1.42), (0, 1.1, 1.28)], Z((.02, -.42, 2.1), (.2, .62, 2.42), (.32, 1.08, 2.0), (.26, 1.42, 1.62)), (-.35, .34, .34), (.05, .03), -.45, .35, ribvan=.35, boord=.08)
+        golfvin(m, 'rug', [(0, -.1, 1.76), (0, .35, 1.52), (0, .85, 1.34), (0, 1.25, 1.26)], Z((.02, -.08, 1.84), (.16, .86, 2.08), (.25, 1.26, 1.78), (.22, 1.56, 1.52)), (-.35, .34, .34), (.05, .03), -.45, .35, ribvan=.35, boord=.08)
         vork(m, x)
 
 ANIM = STANDAARD
@@ -112,7 +112,7 @@ def loop(h, k, n):
     f = k/n*math.tau; g = lambda na: c_(f-4.3-na); d = h.draai                                     # borst het hoogst vlak voor de sprong
     d('romp', x=-5*g(0)); d('borst', x=-7*g(.35)); d('kop', x=10.5*g(.2)); d('heup', x=2+5*g(1.3)); d('staart', x=7*g(2.1)); d('staarteind', x=9*g(2.8)-6); h.bij('waaier', x=12*g(3.5)-5); h.bij('rug', x=6*g(1.2))
     q = k/n*8; y = -.62+.31*q if q <= 4 else K((q-4)/4, (0, .62), (.8, -.68), (1, -.62)); z = .4*max(0, s_((q-4)/4*math.pi)) if q > 4 else 0
-    h.zweef = .2*max(0, s_((q-4)/4*math.pi)) if q > 4 else 0; vinnen(h, y, z, 28*z/.4*c_((q-4)/4*math.pi) if q > 4 else 0)
+    h.zweef = .2*max(0, s_((q-4)/4*math.pi)) if q > 4 else 0; vinnen(h, y, z, 15*z/.4*c_((q-4)/4*math.pi) if q > 4 else 0)
 def houding(h, naam, k, n):
     f = k/n*math.tau; t = k/max(1, n-1)
     if naam == 'loop': loop(h, k, n); oren(h, k, n, 8, 1, -1); return
@@ -120,6 +120,6 @@ def houding(h, naam, k, n):
     if naam == 'rust': vinnen(h); oren(h, k, n, 8, 2); h.bij('waaier', z=8*s_(f-2), x=5*s_(2*f-2)); h.bij('rug', y=4*s_(2*f-1))
     elif naam == 'aanval':                                # oren plat in de duik, daarna wijd open
         o = K(t, (0, 0), (.22, -14), (.45, 26), (.62, -24), (.82, 8), (1, 0)); [h.bij('oor1'+z, z=x*o) for x, z in kant]; h.bij('waaier', x=K(t, (0, 0), (.24, -14), (.46, 22), (.66, -26), (1, 0)))
-    elif naam == 'geraakt': o = K(t, (0, -20), (.2, -30), (.5, 12), (.75, -6), (1, 0)); [h.bij('oor1'+z, z=x*o, y=x*o*.5) for x, z in kant]
-    elif naam == 'winst': [h.bij('voet'+z, y=x*30*max(0, h.zweef)) for x, z in kant]; oren(h, k, n, 16, 4); h.bij('waaier', z=18*s_(2*f), x=8*s_(4*f))
+    elif naam == 'geraakt': o = K(t, (0, -20), (.2, -30), (.5, 12), (.75, -6), (1, 0)); a = K(t, (0, 8), (.18, 18), (.45, 0), (1, 0)); [(h.bij('oor1'+z, z=x*o, y=x*o*.5), h.bij('voet'+z, x=a)) for x, z in kant]   # de vinnen blijven plat liggen als hij achterover kantelt
+    elif naam == 'winst': [h.bij('voet'+z, x=30*max(0, h.zweef), y=x*12*max(0, h.zweef)) for x, z in kant]; oren(h, k, n, 16, 4); h.bij('waaier', z=18*s_(2*f), x=8*s_(4*f))
     elif naam == 'slaap': oren(h, k, n, 4, 1); [h.bij('oor1'+z, y=x*22) for x, z in kant]; h.draai('heup', z=-14); h.draai('staart', z=-24); h.wereld('staarteind', x=-50, z=-75); h.bij('waaier', z=70+5*s_(f))
