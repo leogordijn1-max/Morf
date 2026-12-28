@@ -1,6 +1,6 @@
 # De 33 Morfjes naast hun tekening
 
-In elk plaatje staan de tekening, het oude model en het nieuwe model onder elkaar, in vier aanzichten. Klik op een plaatje voor de bewegende versie: boven het oude model, onder het nieuwe.
+In elk plaatje staan de tekening, het oude model en het nieuwe model onder elkaar, in vier aanzichten. Klik op een plaatje voor de bewegende versie: boven het oude model, onder het nieuwe. Bij Canyonkolos, Koraalrob en Gletsjerreus is 'oud' het model van voor hun tweede ronde; die drie bewegen op de grootte van het spel en draaien ook alle acht richtingen rond.
 
 Wat er per Morfje veranderd is en wat nog afwijkt staat in `bevindingen.json`. Daarin noteerden de makers wat ze zelf hadden bekeken; daarna zijn alle 33 nog in het spel gecontroleerd (lopen, stilstaan, slapen, vechten).
 
@@ -37,7 +37,7 @@ Nog anders dan de tekening: Keuring: grondhoogte in de loop wisselt tot 8 pixels
 
 [![Koraalrob](plonsotter.png)](plonsotter.gif)
 
-Nog anders dan de tekening: De staartpunten wijzen allebei naar buiten, in de tekening zwaait het voorste blad opzij naar achteren. De kop is van opzij iets korter en het oog groter dan getekend. De vinnen hebben minder kleurverloop dan de tekening. Van voren staat de staart smal en verkleind achter het lijf, dus bij het draaien verspringt hij. In winst en geraakt is de dichtste vin even plat van opzij te zien. In slaap ligt de staart naar achteren en niet om het lijf. LET OP van de keuring: laagste pixel in loop wisselt 8 pixels; dat komt door de vin die naar voren en achteren schuift onder de schuine camera en door de sprong.
+Nog anders dan de tekening: De vinnen zijn van voren breder dan getekend (1,25 keer) en hebben minder kleurverloop. Recht van voren blijft de staart achter het lijf, dus een kleine sprong bij het draaien blijft. In geraakt is de dichtste vin even plat te zien. Grondhoogte in de loop wisselt tot 11 pixels door de sprong en de schuine camera.
 
 ### Oceaanvorst
 
@@ -106,7 +106,7 @@ Nog anders dan de tekening: De snuit is van opzij nog wat langer dan in de teken
 
 [![Gletsjerreus](gletsjerreus.png)](gletsjerreus.gif)
 
-Nog anders dan de tekening: Rugbladen zijn rechter dan in de tekening, de gekrulde duim ontbreekt en van opzij is de bek kleiner dan getekend. Na de laatste aanpassing alleen steekproefframes bekeken, niet alle frames.
+Nog anders dan de tekening: De platen zijn rechter en van opzij korter dan getekend. De vuisten hebben minder scherven. Van achteren is de duim niet te zien. Keuring: 8 losse gaatjes van een of twee pixels in de loop.
 
 
 ## Steen
@@ -127,7 +127,7 @@ Nog anders dan de tekening: Scharen zijn gladder dan getekend en de opening van 
 
 [![Canyonkolos](canyonkolos.png)](canyonkolos.gif)
 
-Nog anders dan de tekening: In geraakt en slaap valt de schaar deels voor het gezicht. LET OP: schuin 1,25 keer zo breed als het ontwerp door de gespreide poten (overlap 0,66).
+Nog anders dan de tekening: De tekening heeft op deze plek een gesloten rotsblok; de spleet die er een klauw van maakt is een bewuste keuze uit de opdracht. Recht van rechts zit de klauw voor het gezicht, en in geraakt en slaap de linkerschaar. Schuin 1,28 keer zo breed als het ontwerp. De torens zijn minder steil dan getekend.
 
 
 ## Gif
