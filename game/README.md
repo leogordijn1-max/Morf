@@ -31,7 +31,7 @@ Werkt het adres niet, dan zit de telefoon vaak op een gastnetwerk of staat er ee
 | Ring | Tikken | Klikken of spatie |
 | Meetgegevens | Team, Meetgegevens | F3 of `?debug` in de link |
 
-Hapert het, zet dan **Lichte stand** aan bij Team. Die houdt 30 beelden per seconde aan en laat mist en bladeren weg.
+Het spel kiest zelf een beeldkwaliteit en gaat een stap terug als het hapert. Zelf kiezen kan bij Team, knop **Beeld**: laag (30 beelden per seconde, voor oude telefoons), midden of hoog. Om te testen: `?kwaliteit=laag`, `midden` of `hoog` in de link.
 
 ## Opbouw
 
@@ -43,16 +43,18 @@ Hapert het, zet dan **Lichte stand** aan bij Team. Die houdt 30 beelden per seco
 | `src/data/` | Creatures en sprite-vellen. Hier vervang je plaatjes |
 | `src/spel.ts` | Knoopt alles aan elkaar |
 | `src/invoer.ts`, `geluid.ts`, `opslag.ts`, `debug.ts` | Besturing, geluid, bewaren, meten |
+| `src/data/plekken.ts` | Sfeer per plek: licht, kleuren, mist, deeltjes en camera |
 | `public/wereld/` | Gemaakt door Blender, niet met de hand aanpassen |
 
 ## Testen
 
 - `npm test`: regels, balans en botsing.
+- `node tools/kijkpunten.mjs http://127.0.0.1:5202/ uitmap alles hoog`: foto's en meetcijfers vanaf vijftien vaste plekken.
 - `node tools/bosbot.mjs uitmap drupsel 390 844` (vanuit de hoofdmap, met `npm run dev` aan): speelt het hele avontuur uit in Chrome.
 
 ## Het bos opnieuw maken
 
-`blender -b --factory-startup -P blender/fluisterbos/wereld.py -- alles` vanuit de hoofdmap. `snel` slaat het zonlicht over.
+`blender -b --factory-startup -P blender/fluisterbos/wereld.py -- alles` vanuit de hoofdmap. `snel` slaat het bakken van het licht over en gebruikt het bestaande `licht.png`; draai `alles` als er bomen of gebouwen zijn verplaatst.
 
 De hoofdpersoon opnieuw renderen: `blender -b --factory-startup -P blender/held/held.py`. Het gerigde model staat in `blender/scenes/held.blend`.
 

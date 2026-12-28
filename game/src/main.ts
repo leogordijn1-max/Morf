@@ -23,9 +23,9 @@ async function start() {
   const [wereld, bg] = await Promise.all([Wereld.laad('wereld/', glim), beeld('bg/0.webp'), ...(['klinklarf', 'knopbeer', 'sprietje', 'vonkkuiken', 'gifvisje'] as const).map((s) => { const d = MORFJE[s]; return spriteVel(d.bestand).catch((e: unknown) => { if (!d.reserve) throw e; meldKapot(d); return spriteVel(d.reserve.bestand); }); })]);
   const camera = new Camera(), effecten = new Effecten(), sfeer = new Sfeer(wereld, bg), meter = new Meter(ui); scene.add(wereld.groep, sfeer.groep, effecten.mesh);
   // kwaliteit: de speler kiest, of de game gokt en stelt bij op gemeten frametijd
-  if (stand.licht && !stand.kwaliteit) stand.kwaliteit = 'laag'; const eersteGok = gok(r.getContext() as WebGL2RenderingContext), test = vraag.get('kwaliteit') as Keus | null; let auto = eersteGok, keus: Keus = test ?? stand.kwaliteit ?? 'auto', p: Profiel = PROFIEL[eersteGok], na: Nabewerking | null = null, dpr = 1, factor = 1, actief = '';
+  if (stand.licht && !stand.kwaliteit) stand.kwaliteit = 'laag'; const eersteGok = gok(r.getContext() as WebGL2RenderingContext), test = vraag.get('kwaliteit') as Keus | null; let auto = eersteGok, keus: Keus = test ?? stand.kwaliteit ?? 'auto', p: Profiel = PROFIEL[eersteGok], na: Nabewerking | null = null, dpr = 1, factor = 1, actief = '', klaar: Promise<unknown> = Promise.resolve();
   const maat = () => { const w = spelEl.clientWidth, h = spelEl.clientHeight, vol = Math.min(devicePixelRatio || 1, p.dpr); dpr = Math.max(0.9, vol * factor); r.setPixelRatio(na ? vol : dpr); r.setSize(w, h, false); camera.maat(w, h); const pw = Math.round(w * dpr), ph = Math.round(h * dpr); na?.maat(pw, ph); wereld.water.maat(na ? pw : r.domElement.width, na ? ph : r.domElement.height, p.spiegel); };
-  const kies = () => { p = PROFIEL[keus === 'auto' ? auto : keus]; if (actief === p.naam) return maat(); actief = p.naam; zetNiveau(p.niveau); wereld.bereid(r, p); sfeer.zetProfiel(p); if (p.nabewerking) { na ??= new Nabewerking(r); na.stappen(p.stralen); } else na = null; maat(); };
+  const kies = () => { p = PROFIEL[keus === 'auto' ? auto : keus]; if (actief === p.naam) return maat(); actief = p.naam; zetNiveau(p.niveau); if (p.nabewerking) { na ??= new Nabewerking(r); na.stappen(p.stralen); } else na = null; /* alle shaders naast elkaar laten bouwen, terwijl hieronder de bodem geschilderd wordt */ r.setRenderTarget(na?.doel ?? null); klaar = r.compileAsync(scene, camera.cam); r.setRenderTarget(null); wereld.bereid(r, p); sfeer.zetProfiel(p); maat(); };
   const instelling = (s: Spelstand, meten: boolean) => { const k = test ?? s.kwaliteit ?? 'auto'; if (k !== keus) { keus = k; factor = 1; auto = eersteGok; } meter.aan = meten; kies(); };
   const spel = new Spel({ scene, wereld, camera, scherm, geluid, invoer, effecten, stand, instelling }); spel.beeldNaam = () => (keus === 'auto' ? `automatisch (${p.naam})` : keus); spel.meten = vraag.has('debug'); instelling(stand, spel.meten); addEventListener('resize', maat); new ResizeObserver(maat).observe(spelEl);
   let vorig = 0, traag = 0, n = 0, rest = 0;
@@ -34,7 +34,7 @@ async function start() {
     const k = U.kijkpunt.value; sfeer.werkBij(dt, k, px, camera.cam.fov, na); r.info.reset(); wereld.werkBij(r, k.x, k.z, U.gevecht.value > 0.02); wereld.water.spiegel(r, scene, camera.cam, p.spiegel, p.spiegelStap);
     if (na) { na.u.dof.value = camera.nadruk; na.u.scherp.value = camera.scherp; na.render(r, scene, camera.cam); } else { r.setRenderTarget(null); r.render(scene, camera.cam); }
   };
-  camera.werkBij(0.016, 0, 0); frame(0.016); await r.compileAsync(scene, camera.cam); el('#laden').remove();
+  camera.werkBij(0.016, 0, 0); await klaar; frame(0.016); el('#laden').remove();
   const lus = (t: number) => {
     requestAnimationFrame(lus); if (document.hidden) { vorig = t; return; } if (!vorig) { vorig = t; return; } const echt = t - vorig; if (p.half && echt < 31) return; vorig = t; const t0 = performance.now(); frame(Math.min(0.05, echt / 1000)); meter.frame(echt, performance.now() - t0, r, dpr, p.naam);
     // te traag? eerst stap voor stap minder scherp, en op automatisch daarna een profiel lager

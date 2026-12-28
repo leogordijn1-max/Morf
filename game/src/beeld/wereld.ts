@@ -104,7 +104,7 @@ void main(){
 #endif
   vec3 k = texture2D(kaart, u).rgb; vec3 nn = normalize(vN);
   /* steile wanden krijgen rots van opzij, anders rekt de tekening uit */
-  if(nn.y<.86){ vec3 q = floor(vW*32.); float kant = step(abs(nn.z), abs(nn.x)); ivec2 t = ivec2(int(mix(q.x,q.z,kant))&255, (int(q.y)&255)+1024); vec3 ro = texelFetch(stof, t, 0).rgb*(.80+.35*smoothstep(-.3,2.6,vW.y)); float gr = ruis(q.xz*.045+q.y*.03); k = mix(k, ro, step(nn.y+.24*(gr-.5), .76)); }
+  if(nn.y<.86){ vec3 q = floor(vW*32.); float kant = step(abs(nn.z), abs(nn.x)); ivec2 t = ivec2(int(mix(q.x,q.z,kant))&255, (int(q.y)&255)+1024); vec3 ro = texelFetch(stof, t, 0).rgb*(.80+.35*smoothstep(-.3,2.6,vW.y)); float gr = ruis(q.xz*.045+q.y*.03); vec2 zk = vec2(mix(q.x,q.z,kant), q.y); float laagje = ruis(vec2(zk.x*.018, zk.y*.13+ruis(zk*.05)*1.6)); ro *= .52+.30*step(.42,laagje)+.18*step(.62,laagje); vec3 mw = texelFetch(stof, ivec2(t.x, t.y+256), 0).rgb*.62; ro = mix(ro, mw, step(.60, ruis(zk*vec2(.085,.05))+.22*(ruis(zk*.4)-.5))); k = mix(k, ro, step(nn.y+.24*(gr-.5), .76)); }
   vec4 l = texture2D(licht, vUv); vec2 schuif = vec2(0.);
 #if KWAL > 0
   /* schaduw van bladeren beweegt mee met de wind, die van stammen en stenen staat stil */
