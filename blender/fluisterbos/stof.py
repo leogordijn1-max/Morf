@@ -68,7 +68,7 @@ def modder():
 def rots():
     nr, d, rand, l = cellen(30, 41, 1.7, 22); t = np.random.default_rng(42).random(30)[nr]; v = .34+.24*t+.17*l*np.clip(1-rand/16, 0, 1)+.18*(pn(40, 43, 2)-.5); v = np.where(rand < 1.5, .06, v); v = np.where((rand < 3.4) & (rand >= 1.5) & (l > .2), v+.2, v); return tint([H(x) for x in ('272f38', '3b4650', '53605f', '6d7870', '8c9480', 'aeb196')], np.clip(v, 0, .99))
 def mos():
-    nr, d, rand, l = cellen(230, 51, 1.15, 8); v = .30+.26*l*np.clip(d/7, 0, 1)+.30*np.clip(1-d/10, 0, 1)+.20*(pn(6, 52, 2)-.5)+.16*(pn(100, 53)-.5); return tint([H(x) for x in ('1f3f2b', '2b5633', '3b703a', '528a40', '71a34a', '97bd58')], np.clip(v, 0, .99))
+    nr, d, rand, l = cellen(700, 51, 1.15, 14); v = .36+.13*l*np.clip(d/4, 0, 1)+.17*np.clip(1-d/6, 0, 1)+.30*(pn(6, 52, 3)-.5)+.26*(pn(100, 53)-.5); return tint([H(x) for x in ('1f3f2b', '2b5633', '3b703a', '528a40', '71a34a', '97bd58')], np.clip(v, 0, .99))
 def bed():
     nr, d, rand, l = cellen(240, 61, 1.25, 5); r = np.random.default_rng(62); K = np.array([H(x) for x in ('7f8a80', '9a9478', '6a7f84', 'b3a886', '5d6f68', 'a08a6a', '8fa39a')])[r.integers(0, 7, 240)][nr]; s = (.62+.30*l*np.clip(d/7, 0, 1)+.26*np.clip(rand/6, 0, 1)); s = np.floor(s*7)/7; s = np.where(rand < 1.4, .34, s); return K*s[..., None]
 def maak(): return np.concatenate([f().astype(np.float32).clip(0, 1) for f in (gras, bosgrond, aarde, modder, rots, mos, bed, klaver)], 0)

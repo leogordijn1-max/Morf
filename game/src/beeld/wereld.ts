@@ -76,15 +76,16 @@ precision highp int; varying vec2 vUv; uniform sampler2D stof, splat; uniform fl
 ${GLSL}
 vec3 s0(int laag, ivec2 t){ return texelFetch(stof, ivec2(t.x&255, (t.y&255)+laag*256), 0).rgb; }
 /* twee verschoven en gekantelde lagen, gekozen met ruis: geen zichtbare herhaling */
-vec3 stofje(int laag, vec2 w){ ivec2 t = ivec2(floor(w*32.)); float n = ruis(w*.55+float(laag)*9.)+.25*(ruis(w*2.3)-.5); return s0(laag, n>.5 ? t : t+ivec2(97,141)); }
+vec3 stofje(int laag, vec2 w){ ivec2 t = ivec2(floor(w*32.)); vec2 krom = vec2(ruis(w*1.1+4.), ruis(w*1.1+37.))*1.3; float n = ruis((w+krom)*.55+float(laag)*9.)+.30*(ruis(w*2.3)-.5)+.34*(ruis(w*7.3)-.5); return s0(laag, n>.5 ? t : t+ivec2(97,141)); }
 float lum(vec3 k){ return dot(k, vec3(.3,.6,.1)); }
 void main(){
   vec2 w = vec2(vUv.x*veld.z+veld.x, vUv.y*veld.w+veld.y); w = (floor(w*32.)+.5)/32.; vec2 u = (w-veld.xy)/veld.zw; vec4 s = texture2D(splat, u); float oever = (texture2D(licht, u).g-.5)*4., pad = (s.r-.5)*4., bos = (s.g-.5)*8., rots = s.b;
-  float groot = ruis(w*.21+3.), midden = ruis(w*.8+11.), fijn = ruis(w*3.1);
+  vec2 wk = w+vec2(ruis(w*1.9+4.)-.5, ruis(w*1.9+37.)-.5)*1.1+vec2(ruis(w*7.+9.)-.5, ruis(w*7.+51.)-.5)*.34;
+  float groot = ruis(w*.21+3.), midden = ruis(wk*.8+11.), fijn = ruis(w*3.1);
   vec3 gras = stofje(0, w), klaver = stofje(7, w); gras = mix(gras, klaver, step(.60, midden+.25*(fijn-.5))); gras *= mix(vec3(.80,.94,.92), vec3(1.16,1.06,.80), smoothstep(.25,.75,groot)); 
   vec3 bosg = stofje(1, w)*mix(vec3(.84,.92,1.), vec3(1.12,1.02,.90), groot), mos = stofje(5, w), aarde = stofje(2, w)*mix(vec3(.90,.92,.96), vec3(1.10,1.03,.92), ruis(w*.6)), oe = stofje(3, w), steen = stofje(4, w), bed = stofje(6, w);
   vec3 k = gras; float rafel = (lum(gras)-.12)*2.6+(fijn-.5)*.5;
-  float b = bos+.55*(midden-.5)*2.+rafel*.4; k = mix(k, mos, step(-.62, b)*step(.42, ruis(w*1.7+5.))); k = mix(k, bosg, step(.12, b)); k = mix(k, mos, step(.12,b)*step(.70, ruis(w*.9+30.)+.12*(fijn-.5)));
+  float b = bos+.55*(midden-.5)*2.+rafel*.4; k = mix(k, mos, step(-.62, b)*step(.42, ruis(wk*1.7+5.))); k = mix(k, bosg, step(.12, b)); k = mix(k, mos, step(.12,b)*step(.70, ruis(wk*.9+30.)+.12*(fijn-.5)));
   /* gebaande paden: aarde in het midden, gras dat over de rand hangt en een donkere kier eronder */
   float q = pad+rafel*.34+.25*(midden-.5); float ip = step(q, .0); vec3 pa = aarde*(.80+.26*smoothstep(.0,-.55,q)); pa = mix(pa, oe, step(oever, 1.15+.5*(fijn-.5))*.65); pa = mix(pa, gras*.86, step(.99, ruis(w*2.6+60.)*.75+.42*smoothstep(-.75,-.05,q)+.55*(lum(gras)-.12)));
   k = mix(k, pa, ip); k *= 1.-.34*step(0.,q)*step(q,.10); k *= 1.-.12*step(.10,q)*step(q,.26);
