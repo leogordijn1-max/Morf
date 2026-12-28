@@ -31,7 +31,7 @@ export interface Toneel {
 }
 export interface Vechter { m: Morf; hp: number; max: number; energie: number; schild: boolean }
 export interface Vijand { sp: SoortId; lv: number; naam: string; hp: number; max: number }
-export interface GevechtOpties { vijand: { sp: SoortId; lv: number; naam?: string }; baas?: boolean; trap: number; moeilijkheid: number; gebied?: number }
+export interface GevechtOpties { vijand: { sp: SoortId; lv: number; naam?: string }; baas?: boolean; trap: number; moeilijkheid: number; gebied?: number; /** de speler koos zelf voor hulp */ hulp?: boolean }
 
 const WILD_KLAP = 1.85, BAAS_KLAP = 2.3, WILD_LEVEN = 2.3, BAAS_LEVEN = 4.1;
 
@@ -40,7 +40,9 @@ export class Gevecht {
   patroon: ZetId[]; stap = 0; pantserMax: number; pantser: number;
   oer = 0; brand = 0; gif = 0; zwak = 0; combo = 0; fase = 0;
   gebroken = false; bevroren = false; laadt = false; kracht = false;
-  tel = { beurten: 0, par: 0, brk: 0, perf: 0, combo: 0, schade: 0, ramp: 0 };
+  /** Na een breuk verliest hij een beurt (`versuft`) en krijg jij een klap op zijn open pantser (`benut`). Daarna herstelt hij. */
+  private versuft = false; private benut = false;
+  tel = { beurten: 0, par: 0, brk: 0, perf: 0, combo: 0, schade: 0, ramp: 0, /** volle oerkracht niet gebruikt op een gebroken vijand */ oerGemist: 0, /** slagen van de RAMP die raak waren */ rampRaak: 0, zwakEl: 0 };
   readonly baas: boolean;
   private readonly t: Toneel; private readonly o: GevechtOpties;
 
@@ -52,6 +54,8 @@ export class Gevecht {
     this.patroon = this.baas ? ['tik', 'combo', 'laad', 'ult', 'rust', 'hard'] : PATROON[SOORT[v.sp].el];
     this.pantser = this.pantserMax = this.baas ? 6 : SOORT[v.sp].fase + 3;
   }
+  get hulp() { return !!this.o.hulp; }
+  get moeilijkheid() { return this.o.moeilijkheid; }
   get ik() { return this.team[this.actief]!; }
   get zet() { return this.patroon[this.stap % this.patroon.length]!; }
   get komend() { return [0, 1, 2].map((i) => this.patroon[(this.stap + i) % this.patroon.length]!); }
@@ -79,7 +83,7 @@ export class Gevecht {
     this.pantser = Math.max(0, this.pantser - n);
     if (this.pantser) return;
     this.t.groot('GEBROKEN!'); this.t.schud(0.6); this.t.klank('breek');
-    this.gebroken = true; this.tel.brk++; this.ik.m.daden.brk++;
+    this.gebroken = true; this.versuft = this.benut = false; this.tel.brk++; this.ik.m.daden.brk++;
     if (this.laadt) this.tel.ramp++;
     this.laadt = false;
     while (this.zet === 'laad' || this.zet === 'ult') this.stap++;
@@ -114,20 +118,24 @@ export class Gevecht {
   private async misschienFase2() {
     if (!this.baas || this.fase || this.vijand.hp >= this.vijand.max / 2) return;
     this.fase = 1; this.patroon = ['combo', 'hard', 'laad', 'ult', 'combo', 'tik']; this.stap = 0;
-    this.pantser = this.pantserMax; this.gebroken = false; this.brand = this.gif = 0;
+    this.herstel(); this.brand = this.gif = 0;
     this.t.bijwerken(this); await this.t.fase2(this);
   }
+
+  private herstel() { this.gebroken = this.versuft = this.benut = false; this.pantser = this.pantserMax; }
 
   private async mijnBeurt(k: 'tik' | 'el' | 'foc' | 'oer') {
     const a = this.ik, el = this.mijnEl, t = this.t;
     this.tel.beurten++;
+    if (this.gebroken) { this.benut = true; if (this.oer >= 100 && k !== 'oer') this.tel.oerGemist++; }
     if (k === 'foc') {
       a.energie = Math.min(4, a.energie + 2); this.kracht = true;
       t.verzamel('eigen', el); t.klank('laad'); t.zeg(SOORT[a.m.sp].naam + ' verzamelt kracht.'); t.bijwerken(this);
       return t.wacht(650);
     }
     const x = k === 'tik' ? 1 : effectief(el, this.zijnEl), ringen = k === 'tik' ? [800] : k === 'oer' ? [] : KRACHT[el].r;
-    const basis = aanval(a.m) * { tik: 0.85, el: 1.95, oer: 4.6 }[k] * x * (this.kracht ? 1.4 : 1) * (this.gebroken ? (el === 'metaal' && k !== 'tik' ? 2 : 1.5) : 1);
+    if (x < 1 && k === 'el') this.tel.zwakEl++;
+    const basis = aanval(a.m) * { tik: 0.85, el: 1.95, oer: 4.6 }[k] * x * (this.kracht ? 1.4 : 1) * (this.gebroken ? (k === 'oer' || (el === 'metaal' && k !== 'tik') ? 2 : 1.5) : 1);
     this.kracht = false;
     let totaal = 0, perfect = 0;
     if (k === 'oer') {
@@ -179,10 +187,11 @@ export class Gevecht {
       this.raak(n, ''); void t.effect(this.gif ? 'gif' : 'vuur', 'eigen', 0.4); t.bijwerken(this); await t.wacht(420);
       if (e.hp < 1) return;
     }
+    if (this.gebroken && this.versuft) { this.herstel(); t.bijwerken(this); }
     const k = this.zet, z = ZET[k];
     if (this.gebroken || this.bevroren) {
       t.zeg(e.naam + (this.gebroken ? ' is gebroken en kan niets doen!' : ' is bevroren!'));
-      if (this.gebroken) { this.gebroken = false; this.pantser = this.pantserMax; }
+      if (this.gebroken) { this.versuft = true; if (this.benut) this.herstel(); }
       this.bevroren = false; await t.wacht(700);
     } else if (!z.h) {
       this.stap++;
@@ -205,7 +214,7 @@ export class Gevecht {
         } else {
           const n = Math.max(1, Math.round(klap * (q === 'G' ? 0.5 : 1)));
           a.hp = Math.max(0, a.hp - n); this.tel.schade += n; this.laadOer(5);
-          if (q === 'M') this.combo = 0;
+          if (q === 'M') this.combo = 0; if (k === 'ult') this.tel.rampRaak++;
           t.geraakt('eigen', n, q, q === 'G'); t.klank('au');
           if (n > a.max * 0.2) t.schud(0.5);
         }

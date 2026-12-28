@@ -6,6 +6,7 @@ import { evolueer, kanEvolueren, maakMorf, nieuweVerzameling, teamVan, voegToe }
 import { SLUIPSNELHEID, Wild } from '../src/logica/gedrag.ts';
 import { Veld, type VeldInfo } from '../src/logica/veld.ts';
 import { doel, nieuweVoortgang, vindLicht } from '../src/logica/opdracht.ts';
+import { beurtUitleg, naWild, verhaalGevecht, verliesTip, type VerhaalId } from '../src/logica/verhaal.ts';
 import type { SoortId } from '../src/data/morfjes.ts';
 
 const niks = () => {}, dicht = async () => {};
@@ -32,6 +33,43 @@ test('balans: eerste gevecht en de Vorst', async () => {
     assert.ok(slecht.kans < b.kans);
   }
   console.log(JSON.stringify(r));
+});
+/** Speelt met vaste oordelen en schrijft alles op wat de speler merkt: leven, schade en ringduur. */
+async function verslag(o: GevechtOpties, team: [SoortId, number][], kies: (g: Gevecht) => Keuze['soort'], q: (n: number, verdedigen: boolean) => Oordeel) {
+  const v = nieuweVerzameling(), r: unknown[] = []; for (const [s, l] of team) voegToe(v, maakMorf(v, s, l)); let n = 0, g!: Gevecht;
+  const t: Toneel = { ...speler(0, 0, () => 0), kies: async (x, moet) => { r.push([x.vijand.hp, x.pantser, ...x.komend.map((k) => x.schadeVan(k)), beurtUitleg(x)]); return moet ? { soort: 'wissel', naar: x.team.findIndex((y) => y.hp > 0) } : ({ soort: kies(x) } as Keuze); }, ring: async (_d, ms, verdedigen) => { const oordeel = q(n++, verdedigen); r.push([ms, verdedigen, oordeel]); return oordeel; }, geraakt: (wie, schade) => { r.push([wie, schade]); } };
+  g = new Gevecht(teamVan(v), o, t); r.unshift(g.vijand.max); const uit = await g.speel(); return { uit, r, g };
+}
+const mix = (g: Gevecht): Keuze['soort'] => (g.oer >= 100 ? 'oer' : g.ik.energie >= 2 ? 'el' : 'tik');
+test('verhaalgevechten zijn even zwaar na nul of vier ruime zeges', async () => {
+  let na = 1; for (let i = 0; i < 4; i++) na = naWild(na, 'gewonnen', 1); assert.ok(na > 1.3); assert.equal(naWild(1.79, 'gewonnen', 1), 1.8); assert.equal(naWild(0.75, 'verloren', 0), 0.7); assert.equal(naWild(1.2, 'gestopt', 1), 1.2);
+  // het verhaalgevecht krijgt de opgeslagen waarde niet eens mee; spel.ts gebruikt alleen deze functie
+  const spel = fs.readFileSync(new URL('../src/spel.ts', import.meta.url), 'utf8'); assert.match(spel, /o\.verhaal \? verhaalGevecht\(o\.verhaal, hulp\) : \{ vijand: o\.wild!, trap: 1, moeilijkheid: this\.stand\.moeilijkheid \}/);
+  for (const id of ['wachter', 'vorst'] as VerhaalId[]) for (const s of ['kooltje', 'drupsel', 'sprietje'] as SoortId[]) {
+    const team: [SoortId, number][] = [[s, 5], ['klinklarf', 5], ['vonkkuiken', 5]], q = (n: number): Oordeel => (n % 5 === 0 ? 'P' : n % 5 === 4 ? 'M' : 'G');
+    assert.deepEqual((await verslag(verhaalGevecht(id), team, mix, q)).r, (await verslag(verhaalGevecht(id), team, mix, q)).r);
+    const gewoon = await verslag(verhaalGevecht(id), team, mix, q), hulp = await verslag(verhaalGevecht(id, true), team, mix, q); assert.ok(hulp.g.vijand.max < gewoon.g.vijand.max); assert.ok(hulp.g.schadeVan('tik') <= gewoon.g.schadeVan('tik')); assert.ok(hulp.g.hulp && !gewoon.g.hulp);
+  }
+});
+test('de baas is met elke starter te doen, en voorbereiden loont', async () => {
+  const kans = async (team: [SoortId, number][], p: number, g: number) => (await winkans(team[0]![0], team, verhaalGevecht('vorst'), p, g)).kans, evo = { kooltje: 'smeulvos', drupsel: 'plonsotter', sprietje: 'knopbeer' } as const, uit: Record<string, number[]> = {};
+  for (const s of ['kooltje', 'drupsel', 'sprietje'] as const) {
+    const zonder = await kans([[s, 5], ['klinklarf', 5], ['vonkkuiken', 5]], 0.2, 0.6), met = await kans([[evo[s], 6], ['klinklarf', 5], ['vonkkuiken', 5]], 0.2, 0.6), gif = await kans([[evo[s], 6], ['gifvisje', 5], ['klinklarf', 5]], 0.2, 0.6), geoefend = await kans([[s, 5], ['klinklarf', 5], ['vonkkuiken', 5]], 0.35, 0.5);
+    uit[s] = [zonder, met, gif, geoefend]; assert.ok(zonder > 0.25 && zonder < 0.8, `${s} zonder ${zonder}`); assert.ok(met > zonder + 0.08, `${s} evolutie ${zonder} -> ${met}`); assert.ok(gif > 0.65, `${s} met gifvisje ${gif}`); assert.ok(geoefend > 0.75, `${s} geoefend ${geoefend}`);
+  }
+  console.log(JSON.stringify(uit));
+});
+test('een breuk geeft een beurt rust en één klap op open pantser', async () => {
+  const stand: string[] = []; let zag = 0;
+  await verslag(verhaalGevecht('vorst'), [['kooltje', 6], ['klinklarf', 6]], (g) => { stand.push((g.gebroken ? 'open' : 'dicht') + g.pantser); if (g.gebroken) { zag++; assert.match(beurtUitleg(g), /open/); } return mix(g); }, (_n, verdedigen) => (verdedigen ? 'G' : 'P'));
+  assert.ok(zag > 0); for (let i = 1; i < stand.length; i++) assert.ok(!(stand[i]!.startsWith('open') && stand[i - 1]!.startsWith('open')), 'het pantser blijft maar één beurt open'); assert.ok(stand.every((s) => s.startsWith('open') ? s === 'open0' : s !== 'dicht0'));
+});
+test('uitleg bij je beurt en één tip na verlies', async () => {
+  const g = (await verslag(verhaalGevecht('vorst'), [['drupsel', 5], ['klinklarf', 5], ['vonkkuiken', 5]], () => 'tik', () => 'M')).g; assert.match(verliesTip(g), /pantser brak niet/);
+  g.team[1]!.hp = g.team[2]!.hp = 1; g.stap = g.patroon.indexOf('laad'); g.gebroken = false; g.pantser = 4; assert.equal(beurtUitleg(g), 'Hij gaat opladen. Nog 4 pantser. Wisselen kost je beurt.'); g.stap++; assert.equal(beurtUitleg(g), 'RAMP komt! Nog 4 pantser. Wisselen kost je beurt.'); g.team[1]!.hp = g.team[2]!.hp = 0; assert.ok(!beurtUitleg(g).includes('Wisselen'));
+  g.oer = 100; assert.match(verliesTip(g), /oerkracht was nog vol/); g.tel.oerGemist = 1; assert.match(verliesTip(g), /dubbele schade/); g.gebroken = true; assert.match(beurtUitleg(g), /Oerkracht doet nu dubbele/);
+  const rnd = zaad(9), oer = await verslag(verhaalGevecht('vorst'), [['drupsel', 5], ['klinklarf', 5], ['vonkkuiken', 5]], (x) => (x.ik.energie >= 2 ? 'el' : 'tik'), () => (rnd() < 0.3 ? 'P' : 'G')); if (oer.uit === 'verloren') assert.match(verliesTip(oer.g), /oerkracht/);
+  assert.ok(!/<|undefined/.test(verliesTip(oer.g)));
 });
 test('dubbele komen op een stapel en evolutie houdt de plek in het team', () => {
   const v = nieuweVerzameling(), a = voegToe(v, maakMorf(v, 'sprietje', 6)); voegToe(v, maakMorf(v, 'vonkkuiken', 3)); voegToe(v, maakMorf(v, 'sprietje', 3));

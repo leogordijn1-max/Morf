@@ -4,9 +4,10 @@ import { KARAKTER, KLEUREN, SOORT, type SoortId } from './data/morfjes.ts';
 import { HELD, MORFJE } from './data/figuren.ts';
 import { SLUIPSNELHEID, SLUIPZONE, UITLEG, Wild, type Aard } from './logica/gedrag.ts';
 import { Volgpad } from './logica/gang.ts';
-import { Gevecht, type Afloop } from './logica/gevecht.ts';
+import { Gevecht, type Afloop, type GevechtOpties } from './logica/gevecht.ts';
 import { aantalLichten, doel, vindLicht, type Licht } from './logica/opdracht.ts';
 import { evolueer, groei, kanEvolueren, maakMorf, naam, teamVan, voegToe } from './logica/team.ts';
+import { HULP_NA, naWild, verhaalGevecht, verliesTip, type VerhaalId } from './logica/verhaal.ts';
 import type { Veld } from './logica/veld.ts';
 import { bewaar, nieuw, wis, type Spelstand } from './opslag.ts';
 import type { Geluid } from './geluid.ts';
@@ -121,20 +122,28 @@ export class Spel {
   }
   /** Zoekt een open plek vlakbij voor het gevecht. Wat tussen een Morfje en de camera staat telt zwaar: een stronk mag hem niet verbergen. */
   private arena(x: number, z: number) { let best = [x, z] as [number, number], bs = -99; for (let i = 0; i < 70; i++) { const h = i * 2.4, r = Math.sqrt(i) * 0.5, a = x + Math.cos(h) * r, b = z + Math.sin(h) * r; let s = -r * 0.5; for (const [p, q] of [[0, 0], [1.2, -1.5], [-1.1, 1], [1.8, 0], [-1.8, 0], [0, 2], [0, -2.6], [0, 3.4]] as const) if (this.veld.vrij(a + p, b + q)) s += 1; for (const [p, q] of [[-0.98, 0.9], [-1.5, 1.5], [-0.98, 1.7], [-0.4, 1.5], [-0.98, 2.5], [1, -1.5], [1, -0.7], [1.5, -0.7]] as const) if (!this.veld.vrij(a + p, b + q)) s -= 1.5; if (s > bs) { bs = s; best = [a, b]; } } return best; }
-  private async gevecht(o: { sp: SoortId; lv: number; naam?: string; baas?: boolean; trap: number; vijand: Figuur; bij?: [number, number]; vooraf?: string }): Promise<Afloop> {
+  private async gevecht(o: { verhaal?: VerhaalId; wild?: { sp: SoortId; lv: number }; vijand: Figuur; bij?: [number, number]; vooraf?: string }): Promise<Afloop> {
+    for (let hulp = false; ;) {
+      const r = await this.strijd(o, o.verhaal ? verhaalGevecht(o.verhaal, hulp) : { vijand: o.wild!, trap: 1, moeilijkheid: this.stand.moeilijkheid }); if (r.uit !== 'verloren' || r.keus === 'terug') return r.uit; hulp = r.keus === 'hulp';
+    }
+  }
+  /** Eén poging. Na verlies kies je meteen: opnieuw, opnieuw met hulp of terug. */
+  private async strijd(o: { verhaal?: VerhaalId; vijand: Figuur; bij?: [number, number]; vooraf?: string }, p: GevechtOpties): Promise<{ uit: Afloop; keus: 'opnieuw' | 'hulp' | 'terug' }> {
     this.bezig(); const F = o.vijand, eigen = this.volger, m = teamVan(this.stand.verz)[0]!, [ax, az] = o.bij ?? this.arena(this.x, this.z), ay = this.veld.hoogte(ax, az), start = { x: F.plek.x, y: F.plek.y, z: F.plek.z, g: F.grootte }, mij = { x: this.vz2.x, z: this.vz2.z }, gE = eigen.grootte;
-    this.s.gevechtOpen(); this.g.muziek(o.baas ? 'baas' : 'gevecht'); const t = new GevechtToneel(this.s, this.g, this.c, this.e, eigen, F, (aan) => { if (aan && o.baas) this.nachtDoel = 1; }), b = new Gevecht(teamVan(this.stand.verz), { vijand: { sp: o.sp, lv: o.lv, ...(o.naam ? { naam: o.naam } : {}) }, baas: !!o.baas, trap: o.trap, moeilijkheid: this.stand.moeilijkheid }, t);
-    this.s.toonKnoppen(b); this.c.tijdGevecht = o.baas ? 1.5 : 1.15; this.c.naarGevecht(new Vector3(ax, ay, az), (this.s.onderHoogte - this.s.bovenHoogte) / 2 + 6); F.gevecht = eigen.gevecht = true; F.spiegel = false; F.richting = 7; eigen.spiegel = true; eigen.richting = 1; F.hoog = eigen.hoog = 0; F.stil = false; F.donker = 0;
-    U.tegen.value.set(ax + 1.0, ay, az - 1.5); const vx = ax + 1.0, vz = az - 1.5, ex = ax - 0.98, ez = az + 0.9, t0 = performance.now(), D = this.c.tijdGevecht * 1000, vy = this.veld.hoogte(vx, vz), ey = this.veld.hoogte(ex, ez), gv = gevechtsmaat(SOORT[o.sp].fase, !!o.baas), ge = gevechtsmaat(SOORT[m.sp].fase, false); F.speel('loop'); eigen.speel('loop');
+    this.s.gevechtOpen(); this.g.muziek(p.baas ? 'baas' : 'gevecht'); const t = new GevechtToneel(this.s, this.g, this.c, this.e, eigen, F, (aan) => { if (aan && p.baas) this.nachtDoel = 1; }), b = new Gevecht(teamVan(this.stand.verz), p, t), baas = b.baas; let keus: 'opnieuw' | 'hulp' | 'terug' = 'terug';
+    this.s.toonKnoppen(b); this.c.tijdGevecht = baas ? 1.5 : 1.15; this.c.naarGevecht(new Vector3(ax, ay, az), (this.s.onderHoogte - this.s.bovenHoogte) / 2 + 6); F.gevecht = eigen.gevecht = true; F.spiegel = false; F.richting = 7; eigen.spiegel = true; eigen.richting = 1; F.hoog = eigen.hoog = 0; F.stil = false; F.donker = 0;
+    U.tegen.value.set(ax + 1.0, ay, az - 1.5); const vx = ax + 1.0, vz = az - 1.5, ex = ax - 0.98, ez = az + 0.9, t0 = performance.now(), D = this.c.tijdGevecht * 1000, vy = this.veld.hoogte(vx, vz), ey = this.veld.hoogte(ex, ez), gv = gevechtsmaat(SOORT[p.vijand.sp].fase, !!baas), ge = gevechtsmaat(SOORT[m.sp].fase, false); F.speel('loop'); eigen.speel('loop');
     await new Promise<void>((r) => { const stap = () => { const k = Math.min(1, (performance.now() - t0) / D), e = k * k * (3 - 2 * k); F.zet(start.x + (vx - start.x) * e, start.y + (vy - start.y) * e + Math.sin(e * Math.PI) * 0.5, start.z + (vz - start.z) * e); eigen.zet(mij.x + (ex - mij.x) * e, ey * e + this.veld.hoogte(mij.x, mij.z) * (1 - e) + Math.sin(e * Math.PI) * 0.5, mij.z + (ez - mij.z) * e); F.grootte = start.g + (gv - start.g) * e; eigen.grootte = gE + (ge - gE) * e; this.held.dekking = Math.max(0, 1 - k * 2.2); if (k < 1) requestAnimationFrame(stap); else r(); }; stap(); });
-    F.speel('rust'); eigen.speel('rust'); this.e.stof(F.plek, '#b9a27c', 10); this.c.schud(o.baas ? 0.5 : 0.2);
-    if (!this.op.uitleg.vecht) { this.op.uitleg.vecht = 1; await this.s.praat('', ['Elke klap is een ring. Tik als de gekleurde ring precies op de witte cirkel zit.', 'Valt hij aan, dan doe je hetzelfde. Perfect is een parade: geen schade.', 'Bovenin zie je zijn volgende zetten. Perfecte klappen breken zijn pantser, en dan verliest hij een beurt.'], m.sp); }
+    F.speel('rust'); eigen.speel('rust'); this.e.stof(F.plek, '#b9a27c', 10); this.c.schud(baas ? 0.5 : 0.2);
+    if (!this.op.uitleg.vecht) { this.op.uitleg.vecht = 1; await this.s.praat('', ['Elke klap is een ring. Tik als de gekleurde ring precies op de witte cirkel zit.', 'Valt hij aan, dan doe je hetzelfde. Perfect is een parade: geen schade.', 'Bovenin zie je zijn volgende zetten. Perfecte klappen breken zijn pantser. Dan verliest hij een beurt en doe jij extra schade.'], m.sp); }
     t.zeg(o.vooraf ?? 'Jouw beurt.'); const uit = await b.speel();
-    if (uit === 'gewonnen') { eigen.juich(); this.g.muziek(''); this.s.groot(o.baas ? 'BEVRIJD' : 'GEWONNEN'); this.g.wijsje([523, 659, 784, 1047]); this.stand.moeilijkheid = Math.min(1.8, this.stand.moeilijkheid + (b.team.reduce((x, q) => x + q.hp / q.max, 0) / b.team.length > 0.8 ? 0.08 : 0.02)); await wacht(o.baas ? 1500 : 1000); } else if (uit === 'verloren') { F.juich(); this.stand.moeilijkheid = Math.max(0.7, this.stand.moeilijkheid - 0.12); this.g.muziek(''); await wacht(300); await this.s.bericht('', b.vijand.hp / b.vijand.max < 0.2 ? 'Zó dichtbij!' : 'Verslagen', `Hij had nog ${Math.ceil((b.vijand.hp / b.vijand.max) * 100)}% leven over.<br><br>${b.tel.brk ? 'Bewaar je oerkracht voor als zijn pantser breekt: dan doe je 1,5 keer schade.' : 'Perfecte klappen breken zijn pantser. Dan verliest hij een beurt.'}<br>Een groter team helpt ook: vang nog een Morfje.`, 'Terug'); }
-    this.s.gevechtDicht(); this.c.naarWereld(); F.gevecht = eigen.gevecht = false; F.grootte = start.g; F.zet(start.x, start.y, start.z); this.vz2.zet(mij.x, mij.z); this.nieuweVolger(); this.held.dekking = 1; this.g.muziek('wereld'); await wacht(700); return uit;
+    if (o.verhaal) { const n = (this.op.verloren ??= {}); if (uit === 'verloren') n[o.verhaal] = (n[o.verhaal] ?? 0) + 1; else if (uit === 'gewonnen') delete n[o.verhaal]; } else this.stand.moeilijkheid = naWild(this.stand.moeilijkheid, uit, b.team.reduce((x, q) => x + q.hp / q.max, 0) / b.team.length);
+    this.bewaar();
+    if (uit === 'gewonnen') { eigen.juich(); this.g.muziek(''); this.s.groot(baas ? 'BEVRIJD' : 'GEWONNEN'); this.g.wijsje([523, 659, 784, 1047]); await wacht(baas ? 1500 : 1000); } else if (uit === 'verloren') { F.juich(); this.g.muziek(''); await wacht(300); const met = !!o.verhaal && (this.op.verloren?.[o.verhaal] ?? 0) >= HULP_NA, n = await this.s.bericht('', b.vijand.hp / b.vijand.max < 0.2 ? 'Zó dichtbij!' : 'Verslagen', `Hij had nog ${Math.ceil((b.vijand.hp / b.vijand.max) * 100)}% leven over.<br><br><b>Tip:</b> ${verliesTip(b)}${met ? '<br><br>Met hulp van het bos heeft hij iets minder leven en slaat hij zachter. Alleen in dit gevecht.' : ''}`, 'Opnieuw', ...(met ? ['Opnieuw met hulp'] : []), 'Terug'); keus = n === 0 ? 'opnieuw' : met && n === 1 ? 'hulp' : 'terug'; }
+    this.s.gevechtDicht(); this.c.naarWereld(); F.gevecht = eigen.gevecht = false; F.grootte = start.g; F.zet(start.x, start.y, start.z); this.vz2.zet(mij.x, mij.z); this.nieuweVolger(); this.held.dekking = 1; this.g.muziek('wereld'); await wacht(700); return { uit, keus };
   }
   private async wildGevecht(p: WildPaar) {
-    p.w.bezig = true; const uit = await this.gevecht({ sp: p.w.sp, lv: p.lv, trap: 1, vijand: p.f });
+    p.w.bezig = true; const uit = await this.gevecht({ wild: { sp: p.w.sp, lv: p.lv }, vijand: p.f });
     if (uit === 'gewonnen') { const op = groei(this.stand.verz, p.lv + 1); p.w.verdwijn(25); p.f.dekking = 0; this.s.melding(op.join(', ') || 'Gewonnen! Je team is hier al sterk genoeg.'); } else p.w.jaagWeg(this);
     this.vrij(); this.bewaar();
   }
@@ -184,7 +193,7 @@ export class Spel {
   }
   private async wacht_() {
     const o = this.op; if (o.fase === 'begin') return this.zegt('', ['Een Klinklarf zit op iets glimmends. Hij kijkt je boos aan.'], 'klinklarf'); this.bezig(); this.c.toon(new Vector3(-11, 1, -20)); await this.s.praat('Klinklarf', ['Mijn! Glimt! Van mij!', 'Hij klemt zijn kaken om het lichtje en zet zich schrap.'], 'klinklarf'); this.c.toon(null);
-    if ((await this.gevecht({ sp: 'klinklarf', lv: 4, trap: 2, vijand: this.wachter })) !== 'gewonnen') { this.wachter.dekking = 1; this.vrij(); this.bewaar(); return; }
+    if ((await this.gevecht({ verhaal: 'wachter', vijand: this.wachter })) !== 'gewonnen') { this.wachter.dekking = 1; this.vrij(); this.bewaar(); return; }
     this.wachter.dekking = 1; const v = this.stand.verz, m = voegToe(v, maakMorf(v, 'klinklarf', 5)); groei(v, 5); await this.s.praat('Klinklarf', ['...Jij bent sterk. Glimmer mag weg.', 'Mag ik mee? Misschien vind jij nog meer glimmers.'], 'klinklarf'); this.g.gevangen(); this.e.uiteen(this.voor(this.wachter), KLEUREN.metaal, 30); this.wachter.dekking = 0; await this.s.bericht(prent('klinklarf'), `${naam(m)} gaat mee!`, SOORT.klinklarf.txt); await this.pak('ruine', this.lichten.ruine);
   }
   private async kist() {
@@ -200,7 +209,7 @@ export class Spel {
     this.g.gevecht('breek'); this.s.flits(true); await wacht(220); this.kei.toon(false); this.vorst.dekking = 1; this.vorst.flits('#c8ffb0'); this.e.uiteen(this.voor(this.vorst), ['#8f9a8c', '#5f8d3c', '#c0c7b0'], 70, 2.2); await this.s.film('intro/knopbeer.mp4', 'De Oude Mospantser'); this.s.flits(false); this.c.toon(null); await this.vorstGevecht(false);
   }
   private async vorstGevecht(opnieuw: boolean) {
-    if (opnieuw) this.bezig(); this.nachtDoel = 1; const uit = await this.gevecht({ sp: 'knopbeer', lv: 6, naam: 'De Oude Mospantser', baas: true, trap: 4, vijand: this.vorst, bij: [0, -47.2], vooraf: 'Breek zijn pantser voordat de RAMP komt!' }); this.vorst.dekking = 1;
+    if (opnieuw) this.bezig(); this.nachtDoel = 1; const uit = await this.gevecht({ verhaal: 'vorst', vijand: this.vorst, bij: [0, -47.2], vooraf: 'Breek zijn pantser voordat de RAMP komt!' }); this.vorst.dekking = 1;
     if (uit !== 'gewonnen') { this.g.muziek('dreiging'); this.vrij(); this.s.melding('Hij blijft op je wachten. Verken gerust eerst.', 3400); this.bewaar(); return; }
     this.op.fase = 'bevrijd'; this.nachtDoel = 0; const v = this.stand.verz, [kx, kz] = this.w.info.kei; v.gezien.knopbeer = 1; const op = [...groei(v, 7), ...groei(v, 7)]; this.c.toon(new Vector3(kx, 1, kz)); this.e.cirkel(this.voor(this.vorst), GROEN, 60, 2, 1.4); await wacht(900);
     await this.s.praat('De Oude Mospantser', ['Zijn blik wordt helder. "De ster... zij fluistert," bromt hij. "Honderd jaar sliep ik, en zij maakte me boos wakker."', '"Er zijn er nog vijf zoals ik. Red de anderen."'], 'knopbeer'); this.c.toon(new Vector3(-6.2, 1, -52)); this.poortOpen(false); this.g.beving(); this.c.schud(0.5); await wacht(2300); this.c.toon(null);

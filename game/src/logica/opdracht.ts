@@ -1,7 +1,8 @@
 /** De opdracht van het Fluisterbos: drie lichtjes, de slapende Vorst en de poort. */
+import type { VerhaalId } from './verhaal.ts';
 export type Licht = 'kring' | 'ruine' | 'berken';
 export type Fase = 'begin' | 'zoek' | 'terug' | 'ontwaakt' | 'bevrijd' | 'klaar';
-export interface Voortgang { fase: Fase; lichten: Partial<Record<Licht, 1>>; kist: boolean; uitleg: Partial<Record<string, 1>> }
+export interface Voortgang { fase: Fase; lichten: Partial<Record<Licht, 1>>; kist: boolean; uitleg: Partial<Record<string, 1>>; /** nederlagen op rij per verhaalgevecht; ontbreekt in oude opslag */ verloren?: Partial<Record<VerhaalId, number>> }
 export const LICHTEN: Licht[] = ['kring', 'ruine', 'berken'];
 export const nieuweVoortgang = (): Voortgang => ({ fase: 'begin', lichten: {}, kist: false, uitleg: {} });
 export const aantalLichten = (v: Voortgang) => LICHTEN.filter((l) => v.lichten[l]).length;
