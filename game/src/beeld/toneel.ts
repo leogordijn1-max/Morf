@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import { KLEUREN, SOORT, type Element } from '../data/morfjes.ts';
 import { MORFJE } from '../data/figuren.ts';
 import type { Gevecht, Kant, Keuze, Klank, Oordeel, Toneel } from '../logica/gevecht.ts';
+import { beurtUitleg } from '../logica/verhaal.ts';
 import type { Morf } from '../logica/team.ts';
 import type { Geluid } from '../geluid.ts';
 import type { Scherm } from '../ui/scherm.ts';
@@ -17,7 +18,7 @@ export class GevechtToneel implements Toneel {
   constructor(s: Scherm, g: Geluid, c: Camera, e: Effecten, eigen: Figuur, vijand: Figuur, nacht: (aan: boolean) => void) { this.s = s; this.g = g; this.c = c; this.e = e; this.f = { eigen, vijand }; this.nacht = nacht; }
   midden(k: Kant, deel = 0.5) { const f = this.f[k]; return new Vector3(f.plek.x + f.zij, f.plek.y + f.lijf * deel, f.plek.z + 0.15); }
   private scherm(k: Kant, deel = 0.5) { return this.c.naarScherm(this.midden(k, deel)); }
-  kies(g: Gevecht, moet: boolean): Promise<Keuze> { if (moet) this.zeg('Wie neemt het over?'); return this.s.keuze(g, moet); }
+  kies(g: Gevecht, moet: boolean): Promise<Keuze> { if (moet) this.zeg('Wie neemt het over? Dit kost geen beurt.'); else { const u = beurtUitleg(g); if (u || g.tel.beurten) this.zeg(u || 'Jouw beurt.'); } return this.s.keuze(g, moet); }
   ring(doel: Kant, ms: number, verdedigen: boolean, truc: number): Promise<Oordeel> { this.f[doel === 'eigen' ? 'vijand' : 'eigen'].opladen(ms); return this.s.ring(this.scherm(doel), ms, verdedigen, truc); }
   uitval(k: Kant) { const a = this.f[k], b = this.f[k === 'eigen' ? 'vijand' : 'eigen']; a.aanval((b.plek.x - a.plek.x) * 0.48, (b.plek.z - a.plek.z) * 0.48); }
   geraakt(k: Kant, n: number, q: Oordeel | '', geblokt = false) { this.f[k].klap(); this.s.zweef((k === 'eigen' ? (geblokt ? 'Geblokt -' : '-') : '') + n + (q === 'P' ? '!' : ''), k === 'eigen' ? '#ff9c94' : q === 'P' ? '#ffc933' : '#fff', this.scherm(k, 0.8)); if (q === 'P') this.c.schud(0.22); }

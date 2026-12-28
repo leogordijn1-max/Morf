@@ -83,9 +83,9 @@ export class Scherm {
     if (!this.boven.firstChild) this.boven.innerHTML = '<div class="rij a"></div><div class="lv"></div><div class="rij zt"></div><div class="rij st"></div>'; if (!this.onder.firstChild) { this.onder.innerHTML = '<div class="rij a"></div><div class="lv"></div><div class="ub"><i style="width:0"></i></div><div class="keuze"></div>'; }
     const B = (k: string) => this.boven!.querySelector(k) as HTMLElement, O = (k: string) => this.onder!.querySelector(k) as HTMLElement;
     B('.a').innerHTML = `<b class="t">${e.naam}</b>${label(SOORT[e.sp].el)}<span>lv ${e.lv}</span><span class="ps r" aria-label="Pantser ${g.pantser}">${Array.from({ length: g.pantserMax }, (_, i) => `<i class="${i < g.pantser ? 'aan' : ''}"></i>`).join('')}</span>`; this.hp(B('.lv'), 'v', e.hp, e.max);
-    B('.zt').innerHTML = g.komend.map((k) => `<span class="${ZET[k].e ? 'h' : ''} ${k === 'ult' ? 'u' : ''}">${ZET[k].n}${ZET[k].h ? ` ${ZET[k].h > 1 ? ZET[k].h + 'x' : ''}${g.schadeVan(k)}` : ''}</span>`).join(''); B('.st').textContent = [g.brand ? 'Brandt ' + g.brand : '', g.gif ? 'Gif ' + g.gif : '', g.zwak ? 'Verzwakt' : ''].filter(Boolean).join(' · ');
+    B('.zt').innerHTML = g.komend.map((k) => `<span class="${ZET[k].e ? 'h' : ''} ${k === 'ult' ? 'u' : ''}">${ZET[k].n}${ZET[k].h ? ` ${ZET[k].h > 1 ? ZET[k].h + 'x' : ''}${g.schadeVan(k)}` : ''}</span>`).join(''); B('.st').textContent = [g.hulp ? 'Hulp van het bos' : '', g.brand ? 'Brandt ' + g.brand : '', g.gif ? 'Gif ' + g.gif : '', g.zwak ? 'Verzwakt' : ''].filter(Boolean).join(' · ');
     O('.a').innerHTML = `<b class="t">${naam(a.m)}</b><span class="en" aria-label="Energie ${a.energie}">${[0, 1, 2, 3].map((i) => `<i class="${i < a.energie ? 'aan' : ''}"></i>`).join('')}</span><span class="r">${a.hp}/${a.max}${a.schild ? ' schild' : ''}</span>${g.team.length > 1 ? '<button class="mb" data-w>Wissel</button>' : ''}<button class="mb" data-s>Stop</button>`; this.hp(O('.lv'), 'e', a.hp, a.max); O('.ub i').style.width = g.oer + '%';
-    const w = O('[data-w]') as HTMLElement | null; if (w) w.onclick = () => { this.sub = !this.sub; this.knoppen(false); }; O('[data-s]').onclick = () => this.kies({ soort: 'stop' });
+    const w = O('[data-w]') as HTMLElement | null; if (w) w.onclick = () => { this.sub = !this.sub; const t = this.zegTekst; if (this.sub) { this.zeg('Wisselen kost je beurt.'); this.zegTekst = t; } else this.zeg(t); this.knoppen(false); }; O('[data-s]').onclick = () => this.kies({ soort: 'stop' });
   }
   private kies(k: Keuze) { const f = this.kiezer; if (!f) return; this.kiezer = null; this.sub = false; this.onder?.classList.add('uit'); this.g.tik(); f(k); }
   private knoppen(moet: boolean) {
@@ -96,7 +96,8 @@ export class Scherm {
   }
   keuze(g: Gevecht, moet: boolean): Promise<Keuze> { this.gv = g; this.gevecht(g); return new Promise((r) => { this.kiezer = r; this.knoppen(moet); this.onder!.classList.remove('uit'); }); }
   toonKnoppen(g: Gevecht) { this.gv = g; this.gevecht(g); this.knoppen(false); }
-  zeg(t: string) { if (this.zegEl) { this.zegEl.innerHTML = t ? `<span>${t}</span>` : ''; this.zegEl.style.top = this.bovenHoogte - 6 + 'px'; } }
+  private zegTekst = '';
+  zeg(t: string) { this.zegTekst = t; if (this.zegEl) { this.zegEl.innerHTML = t ? `<span>${t}</span>` : ''; this.zegEl.style.top = this.bovenHoogte - 6 + 'px'; } }
   zweef(t: string, kleur: string, [x, y]: [number, number]) { const d = document.createElement('div'); d.className = 'fl'; d.textContent = t; d.style.cssText = `left:${x + Math.random() * 30 - 15}px;top:${y - 40}px;color:${kleur}`; this.ui.append(d); setTimeout(() => d.remove(), 1100); }
   groot(t: string, kleur = '#ffc933') { const d = document.createElement('div'); d.className = 'groot'; d.textContent = t; d.style.color = kleur; this.ui.append(d); setTimeout(() => d.remove(), 900); }
   async oerkracht(m: Morf) { const d = document.createElement('div'); d.className = 'oer'; d.style.setProperty('--k', ELEMENT[SOORT[m.sp].el].kleur + 'e0'); d.innerHTML = prent(m.sp, m.glans) + `<h2>${KRACHT[SOORT[m.sp].el].u}</h2>`; this.ui.append(d); await new Promise((r) => setTimeout(r, 1150)); d.remove(); }
