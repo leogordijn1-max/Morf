@@ -51,6 +51,10 @@ Het spel kiest zelf een beeldkwaliteit en gaat een stap terug als het hapert. Ze
 - `npm test`: regels, balans en botsing.
 - `node tools/kijkpunten.mjs http://127.0.0.1:5202/ uitmap alles hoog`: foto's en meetcijfers vanaf vijftien vaste plekken.
 - `node tools/bosbot.mjs uitmap drupsel 390 844` (vanuit de hoofdmap, met `npm run dev` aan): speelt het hele avontuur uit in Chrome.
+- `node tools/verhaaltest.mjs uitmap 360 800`: controleert in Chrome de vaste baas, het groeilicht (ook met oude opslag) en of alle gevechtsteksten passen.
+- `node tools/gevechtsmeting.mjs`: speelt duizenden gevechten zonder beeld en toont de winstkansen per starter.
+
+De sterkte van de ruïnewachter en de baas staat vast in `src/logica/verhaal.ts`. Alleen wilde gevechten bewegen mee met hoe goed het gaat.
 
 ## Het bos opnieuw maken
 
