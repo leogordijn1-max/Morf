@@ -1,0 +1,59 @@
+{
+ "anim": {
+  "aanval": {
+   "fps": 15,
+   "kolom": 0,
+   "n": 10,
+   "richtingen": 2,
+   "rij": 8
+  },
+  "geraakt": {
+   "fps": 13,
+   "kolom": 10,
+   "n": 8,
+   "richtingen": 2,
+   "rij": 8
+  },
+  "loop": {
+   "fps": 11,
+   "kolom": 14,
+   "n": 8,
+   "pas": 0.679,
+   "richtingen": 8,
+   "rij": 0,
+   "steun": [
+    0,
+    4
+   ]
+  },
+  "rust": {
+   "fps": 6,
+   "kolom": 0,
+   "n": 14,
+   "richtingen": 8,
+   "rij": 0
+  },
+  "slaap": {
+   "fps": 4,
+   "kolom": 12,
+   "n": 8,
+   "richtingen": 2,
+   "rij": 10
+  },
+  "winst": {
+   "fps": 11,
+   "kolom": 0,
+   "n": 12,
+   "richtingen": 2,
+   "rij": 10
+  }
+ },
+ "bestand": "figuren/smeulvos.png",
+ "breedte": 2.6207,
+ "hoogte": 2.6207,
+ "kolommen": 22,
+ "lijf": 1.5345,
+ "opzij": 0.2,
+ "rijen": 12,
+ "voet": 0.1382
+}
