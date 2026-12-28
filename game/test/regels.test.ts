@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Gevecht, type GevechtOpties, type Keuze, type Oordeel, type Toneel } from '../src/logica/gevecht.ts';
-import { evolueer, kanEvolueren, maakMorf, nieuweVerzameling, teamVan, voegToe } from '../src/logica/team.ts';
+import { evolueer, groei, groeiKandidaten, groeilicht, kanEvolueren, maakMorf, nieuweVerzameling, teamVan, voegToe } from '../src/logica/team.ts';
 import { SLUIPSNELHEID, Wild } from '../src/logica/gedrag.ts';
 import { Veld, type VeldInfo } from '../src/logica/veld.ts';
-import { doel, nieuweVoortgang, vindLicht } from '../src/logica/opdracht.ts';
+import { doel, geefGloed, nieuweVoortgang, vindLicht, type Licht, type Voortgang } from '../src/logica/opdracht.ts';
 import { beurtUitleg, naWild, verhaalGevecht, verliesTip, type VerhaalId } from '../src/logica/verhaal.ts';
 import type { SoortId } from '../src/data/morfjes.ts';
 
@@ -75,6 +75,30 @@ test('dubbele komen op een stapel en evolutie houdt de plek in het team', () => 
   const v = nieuweVerzameling(), a = voegToe(v, maakMorf(v, 'sprietje', 6)); voegToe(v, maakMorf(v, 'vonkkuiken', 3)); voegToe(v, maakMorf(v, 'sprietje', 3));
   assert.equal(a.aantal, 2); assert.ok(kanEvolueren(a));
   const n = evolueer(v, a); assert.equal(n.sp, 'knopbeer'); assert.equal(v.team[0], n.id); assert.equal(v.mon.length, 3);
+});
+test('evolueren kost geen teamplek als de nieuwe vorm er al is', () => {
+  const v = nieuweVerzameling(), a = voegToe(v, maakMorf(v, 'sprietje', 6)); voegToe(v, maakMorf(v, 'knopbeer', 6)); voegToe(v, maakMorf(v, 'klinklarf', 5)); const r = voegToe(v, maakMorf(v, 'gifvisje', 5)); a.daden.par = 7;
+  const n = evolueer(v, a); assert.equal(n.aantal, 2); assert.equal(n.daden.par, 7); assert.equal(v.team.length, 3); assert.equal(v.team[0], n.id); assert.ok(v.team.includes(r.id)); assert.equal(teamVan(v).length, 3);
+});
+test('groeilicht: één keer, in elke volgorde van lichtjes', () => {
+  const L: Licht[] = ['kring', 'ruine', 'berken'];
+  for (const a of L) for (const b of L) for (const c of L) { if (new Set([a, b, c]).size < 3) continue;
+    const v = nieuweVoortgang(); v.fase = 'zoek'; vindLicht(v, a); vindLicht(v, a); assert.equal(v.gloed, undefined); vindLicht(v, b); assert.equal(v.gloed, 'open'); v.gloed = 'klaar'; assert.equal(vindLicht(v, c), true); assert.equal(v.gloed, 'klaar'); geefGloed(v); assert.equal(v.gloed, 'klaar');
+  }
+});
+test('groeilicht in een oud opgeslagen spel', () => {
+  const oud = (fase: Voortgang['fase'], n: number) => { const v = JSON.parse(JSON.stringify({ fase, lichten: Object.fromEntries((['kring', 'ruine', 'berken'] as const).slice(0, n).map((l) => [l, 1])), kist: false, uitleg: {} })) as Voortgang; geefGloed(v); return v.gloed; };
+  assert.equal(oud('zoek', 1), undefined); assert.equal(oud('zoek', 2), 'open'); assert.equal(oud('terug', 3), 'open'); assert.equal(oud('ontwaakt', 3), 'open'); assert.equal(oud('bevrijd', 3), undefined); assert.equal(oud('klaar', 3), undefined);
+});
+test('groeilicht laat precies één Morfje groeien en bewaakt stapel en team', () => {
+  for (const [s, naar] of [['kooltje', 'smeulvos'], ['drupsel', 'plonsotter'], ['sprietje', 'knopbeer']] as [SoortId, SoortId][]) {
+    const v = nieuweVerzameling(), m = voegToe(v, maakMorf(v, s, 4)); voegToe(v, maakMorf(v, 'vonkkuiken', 5)); assert.deepEqual(groeiKandidaten(v), [m]); const n = groeilicht(v, m); assert.equal(n.sp, naar); assert.equal(n.lv, 6); assert.equal(v.team[0], n.id); assert.equal(v.team.length, 2); assert.equal(groeiKandidaten(v).length, 0); assert.equal(groeilicht(v, n), n); assert.equal(groeilicht(v, m), m); assert.equal(v.mon.length, 2);
+  }
+  // stapel van drie: één groeit, twee blijven op hun eigen level; glans is een eigen stapel
+  const v = nieuweVerzameling(), m = maakMorf(v, 'sprietje', 5); m.aantal = 3; voegToe(v, m); const g = voegToe(v, maakMorf(v, 'sprietje', 3, true)); assert.deepEqual(groeiKandidaten(v), [m, g]);
+  const n = groeilicht(v, m); assert.deepEqual([n.lv, n.aantal, m.lv, m.aantal], [6, 1, 5, 2]); assert.ok(v.mon.includes(m)); const ng = groeilicht(v, g); assert.ok(ng.glans && ng !== n); assert.ok(!v.mon.some((x) => x.sp === 'sprietje' && kanEvolueren(x)));
+  // een sterker Morfje zakt nooit
+  const w2 = nieuweVerzameling(), h = voegToe(w2, maakMorf(w2, 'drupsel', 8)); assert.equal(groeilicht(w2, h).lv, 8); groei(w2, 5); assert.equal(w2.mon[0]!.lv, 8);
 });
 test('opdracht loopt door', () => {
   const v = nieuweVoortgang(); assert.equal(vindLicht(v, 'kring'), false); assert.ok(!v.lichten.kring);

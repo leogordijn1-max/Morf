@@ -6,7 +6,7 @@ import { SLUIPSNELHEID, SLUIPZONE, UITLEG, Wild, type Aard } from './logica/gedr
 import { Volgpad } from './logica/gang.ts';
 import { Gevecht, type Afloop, type GevechtOpties } from './logica/gevecht.ts';
 import { aantalLichten, doel, vindLicht, type Licht } from './logica/opdracht.ts';
-import { evolueer, groei, kanEvolueren, maakMorf, naam, teamVan, voegToe } from './logica/team.ts';
+import { evoEis, evolueer, groei, groeiKandidaten, groeilicht, kanEvolueren, maakMorf, naam, teamVan, voegToe, type Morf } from './logica/team.ts';
 import { HULP_NA, naWild, verhaalGevecht, verliesTip, type VerhaalId } from './logica/verhaal.ts';
 import type { Veld } from './logica/veld.ts';
 import { bewaar, nieuw, wis, type Spelstand } from './opslag.ts';
@@ -60,11 +60,11 @@ export class Spel {
     if (sp) { this.stand = { ...nieuw(), geluidUit: this.stand.geluidUit, licht: this.stand.licht, kwaliteit: this.stand.kwaliteit ?? 'auto' }; voegToe(this.stand.verz, maakMorf(this.stand.verz, sp, 3)); }
     this.nieuweVolger(); this.modus = 'bezig'; this.g.muziek(this.op.fase === 'ontwaakt' ? 'dreiging' : 'wereld'); await wacht(500);
     if (sp) { this.e.uiteen(this.voor(this.volger), GROEN, 22); this.volger.plof(0.6, 1.5); await wacht(500); await this.s.praat('', ['Vannacht viel er een ster in het bos. Sindsdien is het hier stil. Té stil.', 'Sleep met je duim om te lopen. Loop langs het pad naar de grote boom in het noorden.'], undefined); }
-    this.vrij(); this.bewaar();
+    this.vrij(); this.bewaar(); if (!sp && !this.op.uitleg.gloed) await this.gloei();
   }
   private vrij() { this.modus = 'vrij'; this.i.aan = true; this.s.toonKop(true); this.toonDoel(); }
   private bezig() { this.modus = 'bezig'; this.stil = 0; this.i.aan = false; this.i.laatLos(); this.vx = this.vz = 0; this.held.speel('rust'); this.s.toonKop(false); }
-  private toonDoel() { const f = this.op.fase; this.s.doel(doel(this.op), aantalLichten(this.op), f === 'zoek' || f === 'terug', this.stand.verz.mon.some(kanEvolueren)); }
+  private toonDoel() { const f = this.op.fase; this.s.doel(doel(this.op), aantalLichten(this.op), f === 'zoek' || f === 'terug', this.stand.verz.mon.some(kanEvolueren) || this.heeftGloed); }
   private voor(f: Figuur) { return new Vector3(f.plek.x, f.plek.y + f.lijf * 0.5, f.plek.z + 0.1); }
   private nieuweVolger() { const m = teamVan(this.stand.verz)[0]; if (!m) return; this.volger.wissel(MORFJE[m.sp], m.glans); this.volger.grootte = SOORT[m.sp].fase ? 0.85 : 0.95; this.volger.dekking = 1; this.vz2.zet(this.x, this.z); for (const [a, b] of [[-0.9, 0.7], [0.9, 0.7], [0, 1], [0, -1], [0, 0]] as const) if (this.veld.vrij(this.x + a, this.z + b)) { this.vz2.zet(this.x + a, this.z + b); break; } }
 
@@ -148,7 +148,8 @@ export class Spel {
     this.vrij(); this.bewaar();
   }
   private async menu() {
-    if (this.modus !== 'vrij' || this.s.open) return; const voor = this.stand.verz.team[0], k = await this.s.team(this.stand.verz, { geluidUit: this.stand.geluidUit, kwaliteit: this.beeldNaam(), meten: this.meten });
+    if (this.modus !== 'vrij' || this.s.open) return; const voor = this.stand.verz.team[0], k = await this.s.team(this.stand.verz, { geluidUit: this.stand.geluidUit, kwaliteit: this.beeldNaam(), meten: this.meten, gloed: this.heeftGloed });
+    if (k.doe === 'gloed') return this.gloei();
     if (k.doe === 'evo') { await this.s.evolutie(k.m, () => evolueer(this.stand.verz, k.m)); this.nieuweVolger(); } if (k.doe === 'geluid') this.stand.geluidUit = this.g.gedempt = !this.stand.geluidUit; if (k.doe === 'kwaliteit') this.stand.kwaliteit = KEUZES[(KEUZES.indexOf(this.stand.kwaliteit ?? 'auto') + 1) % KEUZES.length]!; if (k.doe === 'meten') this.meten = !this.meten;
     if (k.doe === 'wis' && (await this.s.bericht('', 'Opnieuw beginnen?', 'Je Morfjes en voortgang in dit bos verdwijnen. Je oude Morfjes-game blijft zoals hij is.', 'Nee, terug', 'Ja, wis alles'))) { wis(); this.modus = 'bezig'; location.reload(); return; }
     this.instelling(this.stand, this.meten); if (this.stand.verz.team[0] !== voor) this.nieuweVolger(); this.toonDoel(); this.bewaar(); if (k.doe === 'geluid' || k.doe === 'kwaliteit' || k.doe === 'meten') void this.menu();
@@ -169,7 +170,17 @@ export class Spel {
   }
   private async pak(l: Licht, van: Lichtje) {
     this.bezig(); const a = van.plek.clone(), t0 = performance.now(); this.g.lichtje(aantalLichten(this.op)); this.held.richting = 0; await new Promise<void>((r) => { const s = () => { const k = Math.min(1, (performance.now() - t0) / 800); van.plek.lerpVectors(a, new Vector3(this.x, this.held.plek.y + 1.9, this.z), k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(s); else r(); }; s(); });
-    this.e.cirkel(this.voor(this.held), GROEN, 40, 1.2, 1.4); this.e.uiteen(van.plek, GROEN, 30); van.sterkte = 0; const klaar = vindLicht(this.op, l), op = groei(this.stand.verz, 5), n = aantalLichten(this.op); this.s.groot(`Lichtje ${n} van 3`, '#8ff5d2'); this.volger.plof(0.75, 1.3); await wacht(900); this.vrij(); this.s.melding(klaar ? 'Alle lichtjes gevonden! Terug naar de boom.' : op.length ? op.join(', ') : 'Het lichtje zweeft met je mee.', 3200); this.bewaar();
+    this.e.cirkel(this.voor(this.held), GROEN, 40, 1.2, 1.4); this.e.uiteen(van.plek, GROEN, 30); van.sterkte = 0; const klaar = vindLicht(this.op, l), op = groei(this.stand.verz, 5), n = aantalLichten(this.op); this.bewaar(); this.s.groot(`Lichtje ${n} van 3`, '#8ff5d2'); this.volger.plof(0.75, 1.3); await wacht(900); this.vrij(); this.s.melding(klaar ? 'Alle lichtjes gevonden! Terug naar de boom.' : op.length ? op.join(', ') : 'Het lichtje zweeft met je mee.', 3200); this.bewaar(); if (!this.op.uitleg.gloed) await this.gloei();
+  }
+  private get heeftGloed() { return this.op.gloed === 'open' && groeiKandidaten(this.stand.verz).length > 0; }
+  /** Het groeilicht: één keer een jonge starter laten evolueren, nog voor de baas. Uitstellen kan; dan staat het bij Team. */
+  private async gloei() {
+    if (!this.heeftGloed) return; this.bezig(); const v = this.stand.verz, k = groeiKandidaten(v), wordt = (m: Morf) => SOORT[evoEis(m)!.naar].naam, wie = k.map((m) => `<b>${naam(m)}</b> level ${m.lv} wordt <b>${wordt(m)}</b> level ${Math.max(m.lv, 6)}${v.team.includes(m.id) ? '' : ' (reserve)'}.`).join('<br>');
+    const i = await this.s.bericht(k.length > 1 ? `<div class="gloei">${k.map((m) => prent(m.sp, m.glans)).join('')}</div>` : prent(k[0]!.sp, k[0]!.glans), 'Een groeilicht!', `De lichtjes gloeien samen op en kunnen één jong Morfje laten groeien. Dit kan één keer.<br><br>${wie}`, ...k.map((m) => (k.length > 1 ? `Kies ${naam(m)}` : `Laat ${naam(m)} groeien`)), 'Later'), m = k[i];
+    this.op.uitleg.gloed = 1; if (!m) { this.bewaar(); this.vrij(); this.s.melding('Je bewaart het groeilicht. Je vindt het bij Team.', 3400); return; }
+    // groei en ontvangst gaan in één keer de opslag in: herladen kan het licht niet kwijtmaken of verdubbelen
+    const n = await this.s.evolutie(m, () => { const q = groeilicht(v, m); this.op.gloed = 'klaar'; this.bewaar(); return q; });
+    this.nieuweVolger(); this.vrij(); this.bewaar(); this.s.melding(v.team.includes(n.id) ? `Probeer ${naam(n)} uit tegen een wild Morfje!` : `${naam(n)} zit bij je reserve. Zet hem in je team bij Team.`, 3800);
   }
   private verhaal(dt: number, vrij: boolean) {
     const o = this.op, zoek = o.fase === 'zoek', L = this.lichten, schaal = this.c.cam.userData.schaal as number, t = U.tijd.value;
@@ -211,7 +222,7 @@ export class Spel {
   private async vorstGevecht(opnieuw: boolean) {
     if (opnieuw) this.bezig(); this.nachtDoel = 1; const uit = await this.gevecht({ verhaal: 'vorst', vijand: this.vorst, bij: [0, -47.2], vooraf: 'Breek zijn pantser voordat de RAMP komt!' }); this.vorst.dekking = 1;
     if (uit !== 'gewonnen') { this.g.muziek('dreiging'); this.vrij(); this.s.melding('Hij blijft op je wachten. Verken gerust eerst.', 3400); this.bewaar(); return; }
-    this.op.fase = 'bevrijd'; this.nachtDoel = 0; const v = this.stand.verz, [kx, kz] = this.w.info.kei; v.gezien.knopbeer = 1; const op = [...groei(v, 7), ...groei(v, 7)]; this.c.toon(new Vector3(kx, 1, kz)); this.e.cirkel(this.voor(this.vorst), GROEN, 60, 2, 1.4); await wacht(900);
+    this.op.fase = 'bevrijd'; this.nachtDoel = 0; const v = this.stand.verz, [kx, kz] = this.w.info.kei; v.gezien.knopbeer = 1; const op = [...groei(v, 7), ...groei(v, 7)]; this.bewaar(); this.c.toon(new Vector3(kx, 1, kz)); this.e.cirkel(this.voor(this.vorst), GROEN, 60, 2, 1.4); await wacht(900);
     await this.s.praat('De Oude Mospantser', ['Zijn blik wordt helder. "De ster... zij fluistert," bromt hij. "Honderd jaar sliep ik, en zij maakte me boos wakker."', '"Er zijn er nog vijf zoals ik. Red de anderen."'], 'knopbeer'); this.c.toon(new Vector3(-6.2, 1, -52)); this.poortOpen(false); this.g.beving(); this.c.schud(0.5); await wacht(2300); this.c.toon(null);
     await this.s.bericht(prent('knopbeer'), 'Het bos is wakker', `De wortelpoort is open.${op.length ? '<br><br>' + [...new Map(op.map((q) => [q.split(' is ')[0], q])).values()].join('<br>') : ''}`); await this.evoluties(); this.vrij(); this.bewaar();
   }

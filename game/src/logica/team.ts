@@ -41,7 +41,21 @@ export function evolueer(v: Verzameling, m: Morf): Morf {
   v.team = team;
   if (plek >= 0) v.team[plek] = o.id;
   v.team = [...new Set(v.team)];
+  if (o !== nieuw) for (const d of Object.keys(nieuw.daden) as Daad[]) o.daden[d] = Math.max(o.daden[d], nieuw.daden[d]);
+  // stond de nieuwe vorm al in je team, dan schuift je sterkste reserve in de lege plek
+  if (v.team.length < team.length) { const rest = v.mon.filter((x) => !v.team.includes(x.id)).sort((a, b) => b.lv - a.lv)[0]; if (rest) v.team.push(rest.id); }
   return o;
+}
+/** Het groeilicht: jonge startervormen die er klaar voor zijn, je team eerst. */
+const STARTERS: SoortId[] = ['kooltje', 'drupsel', 'sprietje'];
+export function groeiKandidaten(v: Verzameling): Morf[] {
+  const plek = (m: Morf) => { const i = v.team.indexOf(m.id); return i < 0 ? 9 : i; };
+  return v.mon.filter((m) => STARTERS.includes(m.sp)).sort((a, b) => plek(a) - plek(b) || b.lv - a.lv);
+}
+/** Brengt één Morfje naar zijn evolutielevel en laat hem evolueren. De rest van zijn stapel houdt zijn eigen level. */
+export function groeilicht(v: Verzameling, m: Morf): Morf {
+  const eis = evoEis(m); if (!eis || !STARTERS.includes(m.sp) || !v.mon.includes(m)) return m;
+  const lv = m.lv; m.lv = Math.max(lv, eis.eisen[0]!.nodig); const n = evolueer(v, m); m.lv = lv; return n;
 }
 /** Het hele team groeit mee tot een maximum, zodat grinden niet nodig is. */
 export function groei(v: Verzameling, tot: number): string[] {
