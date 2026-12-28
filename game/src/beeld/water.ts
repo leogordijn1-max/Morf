@@ -25,12 +25,12 @@ void main(){
   /* kringen van zwemmers, stappen en druppels */
   float ring = 0.; for(int i=0;i<${KRINGEN};i++){ vec4 q = kringen[i]; float t = tijd-q.z; if(t<0.||t>2.6||q.w<=0.) continue; vec2 e = p-q.xy; float a = length(e*vec2(1.,1.25)), r = t*1.05+.08; float w = exp(-pow((a-r)*7.,2.))+.55*exp(-pow((a-r*.55)*8.,2.)); w *= q.w*(1.-t/2.6); ring += w; n += e/max(a,.05)*w*.5; }
   float diep = smoothstep(.22,-1.05,d); float z = zonOp(vec3(vW.x,-.2,vW.z), n*.12)*wolk(p); vec3 lt = belicht(z*.95, l.b, 1.);
-  vec3 k = mix(vec3(.09,.44,.38), vec3(.008,.135,.20), diep); k = mix(k, k*1.35+vec3(.0,.035,.03), step(.555,h)*.62); k = mix(k, k*1.5+vec3(.05,.12,.10), step(.655,h+(g2.z-.5)*.25)*.6); k = mix(k, k*.70, step(h,.40)*.55); k *= mix(vec3(1.), lt, .82)*.92;
+  vec3 k = mix(vec3(.05,.46,.46), vec3(.004,.150,.285), diep); k = mix(k, k*1.35+vec3(.0,.035,.03), step(.555,h)*.62); k = mix(k, k*1.5+vec3(.05,.12,.10), step(.655,h+(g2.z-.5)*.25)*.6); k = mix(k, k*.70, step(h,.40)*.55); k *= mix(vec3(1.), lt, .82)*.92;
   float dek = mix(.34, .90, smoothstep(.0,.95,diep));
   /* spiegeling: het echte bos op zijn kop, uitgesmeerd door de golfjes; zonder spiegelbeeld een lucht met donkere oever */
-  vec3 lucht = mix(mix(vec3(.10,.34,.38), vec3(.62,.66,.50), .30*z), vec3(.16,.13,.36), nacht); vec3 sp = lucht;
+  vec3 lucht = mix(mix(vec3(.07,.36,.46), vec3(.62,.70,.58), .28*z), vec3(.16,.13,.36), nacht); vec3 sp = lucht;
 #if KWAL > 0
-  vec2 su = gl_FragCoord.xy/scherm+vec2(n.x*.030, n.y*.055); vec4 s = texture2D(spiegel, su); sp = mix(lucht, s.rgb*vec3(.55,.86,.84), s.a*spiegelen);
+  vec2 su = gl_FragCoord.xy/scherm+vec2(n.x*.030, n.y*.055); vec4 s = texture2D(spiegel, su); sp = mix(lucht, s.rgb*vec3(.48,.86,.92), s.a*spiegelen);
 #else
   sp = mix(lucht, vec3(.05,.16,.13), smoothstep(-1.2,.1,d+n.y*.8)*.8);
 #endif
